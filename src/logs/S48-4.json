@@ -1,0 +1,290 @@
+{
+ "seance": {
+  "chaussure_realise": "Brooks Cascadia 19",
+  "sous": "46,2 km au GPS · 5h29:49 officiel · 1071e au scratch, 116e M0H · estomac difficile sur la fin",
+  "segments": [
+   {
+    "nom": "Départ → Saint-Genou",
+    "role": "12 km a 7:16/km, FC 156.",
+    "duree": 5237,
+    "couleur": "vert",
+    "bloc": "—",
+    "hauteur": 40
+   },
+   {
+    "nom": "Saint-Genou → Soucieu",
+    "role": "14 km a 6:55/km, FC 161.",
+    "duree": 5808,
+    "couleur": "bleu",
+    "bloc": "—",
+    "hauteur": 60
+   },
+   {
+    "nom": "Soucieu → Chaponost",
+    "role": "6 km a 6:48/km, FC 163.",
+    "duree": 2447,
+    "couleur": "orange",
+    "bloc": "—",
+    "hauteur": 72
+   },
+   {
+    "nom": "Chaponost → Lyon",
+    "role": "15 km a 7:18/km, FC 154.",
+    "duree": 6211,
+    "couleur": "rouge",
+    "bloc": "—",
+    "hauteur": 80
+   }
+  ]
+ },
+ "realise": {
+  "statut": "fait",
+  "km": 46.17,
+  "temps": "5:18:13",
+  "allure": "6:54/km",
+  "fc_moy": 158,
+  "fc_max": 193,
+  "re": 756,
+  "cadence": 80,
+  "elevation_gain": 1134,
+  "kcal": 3880,
+  "terrain": "trail",
+  "commentaire": "Realise : 46,17 km en 5:18:13 de deplacement (5:28:22 ecoulees), 6:54/km, FC 158 moy / 193 max, D+ 1134 m, Brooks Cascadia 19.",
+  "pr": 69,
+  "ach": 71,
+  "pr_detail": [],
+  "splits": [
+   {
+    "km": 1,
+    "allure": "6:32",
+    "fc": 138
+   },
+   {
+    "km": 2,
+    "allure": "8:59",
+    "fc": 154
+   },
+   {
+    "km": 3,
+    "allure": "6:57",
+    "fc": 164
+   },
+   {
+    "km": 4,
+    "allure": "6:41",
+    "fc": 160
+   },
+   {
+    "km": 5,
+    "allure": "8:04",
+    "fc": 157
+   },
+   {
+    "km": 6,
+    "allure": "7:47",
+    "fc": 160
+   },
+   {
+    "km": 7,
+    "allure": "5:44",
+    "fc": 158
+   },
+   {
+    "km": 8,
+    "allure": "9:25",
+    "fc": 163
+   },
+   {
+    "km": 9,
+    "allure": "6:02",
+    "fc": 163
+   },
+   {
+    "km": 10,
+    "allure": "6:16",
+    "fc": 150
+   },
+   {
+    "km": 11,
+    "allure": "7:00",
+    "fc": 152
+   },
+   {
+    "km": 12,
+    "allure": "7:50",
+    "fc": 155
+   },
+   {
+    "km": 13,
+    "allure": "8:16",
+    "fc": 161
+   },
+   {
+    "km": 14,
+    "allure": "6:26",
+    "fc": 151
+   },
+   {
+    "km": 15,
+    "allure": "7:22",
+    "fc": 161
+   },
+   {
+    "km": 16,
+    "allure": "6:10",
+    "fc": 159
+   },
+   {
+    "km": 17,
+    "allure": "6:27",
+    "fc": 163
+   },
+   {
+    "km": 18,
+    "allure": "9:38",
+    "fc": 170
+   },
+   {
+    "km": 19,
+    "allure": "6:53",
+    "fc": 163
+   },
+   {
+    "km": 20,
+    "allure": "6:05",
+    "fc": 160
+   },
+   {
+    "km": 21,
+    "allure": "7:20",
+    "fc": 161
+   },
+   {
+    "km": 22,
+    "allure": "5:17",
+    "fc": 165
+   },
+   {
+    "km": 23,
+    "allure": "8:07",
+    "fc": 161
+   },
+   {
+    "km": 24,
+    "allure": "5:27",
+    "fc": 160
+   },
+   {
+    "km": 25,
+    "allure": "5:27",
+    "fc": 158
+   },
+   {
+    "km": 26,
+    "allure": "7:53",
+    "fc": 158
+   },
+   {
+    "km": 27,
+    "allure": "8:12",
+    "fc": 170
+   },
+   {
+    "km": 28,
+    "allure": "5:34",
+    "fc": 161
+   },
+   {
+    "km": 29,
+    "allure": "5:22",
+    "fc": 163
+   },
+   {
+    "km": 30,
+    "allure": "7:31",
+    "fc": 153
+   },
+   {
+    "km": 31,
+    "allure": "8:11",
+    "fc": 165
+   },
+   {
+    "km": 32,
+    "allure": "5:57",
+    "fc": 163
+   },
+   {
+    "km": 33,
+    "allure": "8:19",
+    "fc": 156
+   },
+   {
+    "km": 34,
+    "allure": "6:40",
+    "fc": 161
+   },
+   {
+    "km": 35,
+    "allure": "5:42",
+    "fc": 158
+   },
+   {
+    "km": 36,
+    "allure": "7:19",
+    "fc": 162
+   },
+   {
+    "km": 37,
+    "allure": "7:01",
+    "fc": 162
+   },
+   {
+    "km": 38,
+    "allure": "6:32",
+    "fc": 154
+   },
+   {
+    "km": 39,
+    "allure": "6:58",
+    "fc": 156
+   },
+   {
+    "km": 40,
+    "allure": "6:48",
+    "fc": 150
+   },
+   {
+    "km": 41,
+    "allure": "10:42",
+    "fc": 151
+   },
+   {
+    "km": 42,
+    "allure": "8:17",
+    "fc": 146
+   },
+   {
+    "km": 43,
+    "allure": "7:57",
+    "fc": 151
+   },
+   {
+    "km": 44,
+    "allure": "7:33",
+    "fc": 148
+   },
+   {
+    "km": 45,
+    "allure": "6:58",
+    "fc": 150
+   },
+   {
+    "km": 46,
+    "allure": "5:48",
+    "fc": 155
+   }
+  ],
+  "strava_id": "21161014012"
+ }
+}
