@@ -147,6 +147,8 @@ if ecarts_vol:
 GEAR = {g["modele"]: g["km"] for g in D.get("GEAR", [])}
 for se in A_VENIR:
     ch = se.get("chaussure")
+    if not ch and "PPG" in (se.get("type") or ""):
+        continue  # renfo / PPG : pas de chaussure a prescrire
     if not ch:
         alerte("S5", f"S{se['_wk']} {se['date']} '{se.get('titre')}' : aucune chaussure prescrite")
         continue
