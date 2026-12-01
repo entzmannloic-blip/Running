@@ -36,6 +36,10 @@ function prCelebration(o){if(!o)return'';const pr=o.pr||0,ach=o.ach||0;if(pr+ach
 function fmt(s){const m=Math.floor(s/60),x=s%60;return x?`${m} min ${String(x).padStart(2,'0')}`:`${m} min`;}
 function paceFmt(s){const m=Math.floor(s/60),x=Math.round(s%60);return `${m}:${String(x).padStart(2,'0')}`;}
 function isoWeek(d){d=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);const ys=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil((((d-ys)/86400000)+1)/7);}
+/* Semaine du plan, numérotation continue : 2026-W49…W53 = S49…S53, puis 2027-W01 = S54… (ancre : lundi 9 mars 2026 = S11). */
+function semPlan(d){d=d?new Date(d):new Date();var day=d.getDay()||7,m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(day-1));return 11+Math.round((m-new Date(2026,2,9))/(7*86400000));}
+/* Libellé affiché : la saison 2026-2027 (S49 et suivantes) se numérote S1, S2… comme le plan (docs/saison-2027). */
+function semLib(n){n=+n;return n>=49?n-48:n;}
 
 /* ===== graphes SVG ===== */
 function chartLine(vals,o){o=o||{};const color=o.color||'#F4561D',h=o.h||150,fmtY=o.fmtY||(v=>v),baseline=o.baseline,todayIdx=o.todayIdx,labels=o.labels;
@@ -66,7 +70,7 @@ function svgMountain(){const wks=SEMAINES.filter(s=>s.num>=25);const W=760,h=195
   const tpidx=[];wks.forEach((w,i)=>{const a=i>0?wks[i-1].km:null,b=i<n-1?wks[i+1].km:null;let lab=false;if(a==null||b==null)lab=true;else if((w.km>a&&w.km>=b)||(w.km<a&&w.km<=b))lab=true;if(lab&&![42,37,45,48].includes(w.num))tpidx.push(i);});
   const kmlab=tpidx.map(i=>{const w=wks[i];const up=(i>0)?(w.km>=wks[i-1].km):true;return `<text x="${X(i).toFixed(1)}" y="${(up?Y(w.km)-6:Y(w.km)+13).toFixed(1)}" font-size="8.5" font-weight="700" fill="#A1A1AA" text-anchor="middle">${w.km}</text>`;}).join('');
   const cur=`<circle cx="${X(0).toFixed(1)}" cy="${Y(wks[0].km).toFixed(1)}" r="7" fill="#16a34a" opacity=".25"/><circle cx="${X(0).toFixed(1)}" cy="${Y(wks[0].km).toFixed(1)}" r="3.5" fill="#16a34a"/>`;
-  const cols=wks.map((w,i)=>`<rect x="${(X(i)-(W-2*padX)/n/2).toFixed(1)}" y="0" width="${((W-2*padX)/n).toFixed(1)}" height="${h}" fill="transparent" style="cursor:pointer" onclick="ouvrirSemaine(${w.num})"><title>S${w.num} · ${w.theme} · ${w.km} km</title></rect>`).join('');
+  const cols=wks.map((w,i)=>`<rect x="${(X(i)-(W-2*padX)/n/2).toFixed(1)}" y="0" width="${((W-2*padX)/n).toFixed(1)}" height="${h}" fill="transparent" style="cursor:pointer" onclick="ouvrirSemaine(${w.num})"><title>S${semLib(w.num)} · ${w.theme} · ${w.km} km</title></rect>`).join('');
   return `<svg viewBox="0 0 ${W} ${h}" class="chart-svg"><defs><linearGradient id="mtn" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#CA8A04" stop-opacity=".45"/><stop offset=".55" stop-color="#F4561D" stop-opacity=".2"/><stop offset="1" stop-color="#16a34a" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#mtn)"/><path d="${line}" fill="none" stroke="#52525B" stroke-width="2"/>${mk(42,'','Pic 88',true)}${mk(37,'','USA',false)}${mk(45,'','Nice',true)}${mk(48,'','SaintExpress',false)}${cur}${kmlab}${cols}</svg>`;
 }
 function svgDonut(segs){const tot=segs.reduce((a,s)=>a+s.val,0)||1;let a=-90,paths='';const R=54,r=31,cx=64,cy=64;
@@ -101,9 +105,9 @@ function showTab(t){
   if(t==='plan'){
     window.scrollTo(0,0);
     /* Pendant une transition de vue, on arrive directement sur la semaine en cours (pas de long defilement apres). */
-    if(document.documentElement.dataset.vt){var _cw=isoWeek(new Date());if(document.getElementById('wk-'+_cw))jumpToWeek(_cw,true);}
+    if(document.documentElement.dataset.vt){var _cw=semPlan(new Date());if(document.getElementById('wk-'+_cw))jumpToWeek(_cw,true);}
     else setTimeout(function(){
-      var cur=isoWeek(new Date());
+      var cur=semPlan(new Date());
       if(_ongletActif()==='plan'&&document.getElementById('wk-'+cur))jumpToWeek(cur);
     },60);
   }else{
@@ -154,14 +158,9 @@ function _reFromSeance(s){
   return Math.round(km*coef);
 }
 function _curWeek(){
-  // Semaine du plan basée sur la date réelle. Ancre : 9 mars 2026 = lundi = S11.
-  var now=new Date();
-  var monday=new Date(now);var day=now.getDay()||7;monday.setDate(now.getDate()-(day-1));
-  monday.setHours(0,0,0,0);
-  var anchor=new Date(2026,2,9);anchor.setHours(0,0,0,0); // 9 mars 2026
-  var weeks=Math.round((monday-anchor)/(7*86400000));
-  var wk=11+weeks;
-  return (wk>=1&&wk<=53)?wk:26; // garde-fou : plage plausible sinon fallback
+  // Semaine du plan basée sur la date réelle (numérotation continue au-delà de 2026, voir semPlan).
+  var wk=semPlan(new Date());
+  return (wk>=1&&wk<=120)?wk:26; // garde-fou : plage plausible sinon fallback
 }
 
 function _ckRebuild(){
@@ -501,7 +500,7 @@ function _estimVO2(){
 }
 function computeFormeScore(){
   const today=new Date();today.setHours(0,0,0,0);
-  const curWk=isoWeek(today);
+  const curWk=semPlan(today);
   const DAY=86400000;
 
   // 1. FRAICHEUR (35%) - fatigue residuelle sRPE, auto-calibree
@@ -604,7 +603,7 @@ function computeFormeScore(){
 function _coachNudge(){
   // Copilote : suggestion proactive contextuelle. Retourne null si rien de pertinent (jamais intrusif).
   try{
-    const cur=isoWeek(new Date());
+    const cur=semPlan(new Date());
     const acwr=(typeof _dynamicACWR==='function')?_dynamicACWR():1.0;
     const forme=(typeof computeFormeScore==='function')?computeFormeScore():{score:75};
     // Toutes les séances réellement loggées, triées par date
@@ -649,7 +648,7 @@ function _coachNudge(){
 function _computeStreak(){
   // Signature : nombre de semaines consécutives (jusqu'à la semaine en cours) avec au moins une séance faite.
   try{
-    const cur=isoWeek(new Date());
+    const cur=semPlan(new Date());
     let streak=0;
     for(let w=cur;w>0;w--){
       const ss=SEANCES_BY_WEEK[w];
@@ -709,7 +708,7 @@ function _timelineHTML(){
     const relevant=parsed.filter(p=>p.start<=niceWeek);
     if(!relevant.length)return '';
     const startWk=relevant[0].start;
-    const curWk=isoWeek(new Date());
+    const curWk=semPlan(new Date());
     const totalSpan=Math.max(1,niceWeek-startWk);
     const prog=Math.max(0,Math.min(100,Math.round((curWk-startWk)/totalSpan*100)));
     const curPhase=relevant.find(p=>curWk>=p.start&&curWk<=p.end)||relevant[relevant.length-1];
@@ -722,7 +721,7 @@ function _timelineHTML(){
       return `<div class="tl-seg${isCur?' tl-cur':''}" style="width:${w}%" title="${p.nom}"></div>`;
     }).join('');
     return `<div class="timeline-wrap" onclick="showTab('plan')">
-      <div class="tl-head"><span class="tl-phase">${curPhase.nom}</span><span class="tl-week">S${curWk}</span></div>
+      <div class="tl-head"><span class="tl-phase">${curPhase.nom}</span><span class="tl-week">S${semLib(curWk)}</span></div>
       <div class="tl-track">${segs}<div class="tl-fill" style="width:${prog}%"></div><div class="tl-you" style="left:${prog}%"></div></div>
       <div class="tl-foot"><span>Début S${startWk}</span><span class="tl-goal">${raceName} · J-${jRace} · ${cible}</span></div>
     </div>`;
@@ -832,7 +831,7 @@ function _acSemaine(sc){
         bas='<p class="ac-lb bas">'+mot+'</p>';etat=mot+' prévu'+(mot==='PPG'?'e':'')+(k!=null&&!ppg?', environ '+_acNb(k,0)+' km':'');}}
     jours+='<div class="ac-jour" role="listitem" aria-label="'+nomJ+(auj?" (aujourd'hui)":'')+' : '+etat+'"><p class="ac-lb'+(auj?' auj':'')+'" aria-hidden="true">'+lj+'</p><span aria-hidden="true">'+pt+'</span><span aria-hidden="true">'+bas+'</span></div>';
   }
-  return '<section class="ac-carte" aria-labelledby="ac-sem-t"><div class="ac-sem-t"><h2 class="ac-h2" id="ac-sem-t">Semaine '+sc.num+'</h2><p class="ac-lb">'+_acEsc(sc.theme||'')+'</p></div>'
+  return '<section class="ac-carte" aria-labelledby="ac-sem-t"><div class="ac-sem-t"><h2 class="ac-h2" id="ac-sem-t">Semaine '+semLib(sc.num)+'</h2><p class="ac-lb">'+_acEsc(sc.theme||'')+'</p></div>'
     +'<p class="ac-sem-km"><span class="ac-n ac-n30">'+_acNb(km,1)+'</span><span class="ac-u ac-u15">km</span> · '+faites+' sortie'+(faites>1?'s':'')+' faite'+(faites>1?'s':'')+' sur '+Math.max(prevues,faites)+'</p>'
     +'<div class="ac-jours" role="list">'+jours+'</div></section>';
 }
@@ -872,7 +871,7 @@ function renderHeader(){
   /* Accueil (lot 5, maquette validée le 28/10/2026) : en-tête, analyse du coach (RS.carte), prochaine séance,
      météo, forme du jour et son détail, semaine en cours, courses, année. Les anciens blocs (héros, tuiles,
      capital, nouveautés, frise) ont été retirés au lot 5 avec leur code. */
-  const cur=isoWeek(new Date());const sc=SEMAINES.find(s=>s.num===cur)||SEMAINES[0];
+  const cur=semPlan(new Date());const sc=SEMAINES.find(s=>s.num===cur)||SEMAINES[0];
   const _t=new Date();_t.setHours(0,0,0,0);
   const _ps=prochaineSeance();
   if(_ps)window._psGlobalDiff=Math.round((_ps.d-_t)/86400000);
@@ -885,7 +884,7 @@ function renderHeader(){
   document.getElementById('cd-strip').innerHTML='';
   const _nudge=_coachNudge();
   /* preparation : semaines ecoulees du plan jusqu'a la course cible ; sorties du plan = seances faites avec kilometrage */
-  var _DEB_=24,_FIN_=45;try{var _r0=RACES&&RACES[0];if(_r0&&_r0.semaine)_FIN_=_r0.semaine;}catch(e){}
+  var _DEB_=24,_FIN_=45;try{var _r0=_COURSES_.filter(function(r){return r.semaine;})[0]||(RACES&&RACES[0]);if(_r0&&_r0.semaine){_FIN_=_r0.semaine;if(_r0.debut)_DEB_=_r0.debut;}}catch(e){}
   var _PCT_=Math.max(0,Math.min(100,Math.round((sc.num-_DEB_)/(_FIN_-_DEB_)*100))),_NB_=0;
   try{Object.keys(SEANCES_BY_WEEK).forEach(function(w){(SEANCES_BY_WEEK[w]||[]).forEach(function(s){var r=s.realise;if(r&&(r.statut==='fait'||r.statut==='partiel')&&r.km)_NB_++;});});}catch(e){}
   var _SA_=(typeof SAISON2026!=='undefined')?SAISON2026:null,_rc0_=_COURSES_[0],_ph=(PHASES||[]).filter(function(p){return p.id===sc.phase;})[0];
@@ -1178,14 +1177,14 @@ async function renderMeteo(){
 }
 
 /* ===== PLAN ===== */
-function renderPlan(){const phasesEl=document.getElementById('phases');phasesEl.innerHTML='';const _cur=isoWeek(new Date());
+function renderPlan(){const phasesEl=document.getElementById('phases');phasesEl.innerHTML='';const _cur=semPlan(new Date());
   /* lot 5 : phases sans couleur (un seul accent), semaines en cartes blanches, progression des séances en orange */
   PHASES.forEach((ph,pi)=>{const bloc=document.createElement('section');bloc.className='phase-bloc';bloc.setAttribute('aria-labelledby','ph-'+ph.id);const sems=SEMAINES.filter(s=>s.phase===ph.id);
     const cartes=sems.map(s=>{const ses=SEANCES_BY_WEEK[s.num]||[];const fait=ses.filter(x=>x.realise&&(x.realise.statut==='fait'||x.realise.statut==='partiel')).length;
       const s24=s.num===24,tot=s24?S24R.runs.length:ses.length,f=s24?S24R.runs.length:fait,pct=tot?Math.round(f/tot*100):0,cur=s.num===_cur,fini=!cur&&tot>0&&f===tot;
       const cnt=s24?`${S24R.runs.length} sorties · ${_acNb(S24R.km,1)} km réalisés`:`${f}/${tot} séance${tot>1?'s':''}`;
       return `<div class="sem-carte cliquable${cur?' sem-cur':''}" id="wk-${s.num}" onclick="ouvrirCarte(this,${s.num},null,true)">`
-        +`<div class="sem-tete"><p class="sem-num">Semaine ${s.num}</p>${cur?'<span class="ac-puce or">En cours</span>':fini?`<span class="sem-ok" role="img" aria-label="Semaine terminée">${_acIco('check',14)}</span>`:''}</div>`
+        +`<div class="sem-tete"><p class="sem-num">Semaine ${semLib(s.num)}</p>${cur?'<span class="ac-puce or">En cours</span>':fini?`<span class="sem-ok" role="img" aria-label="Semaine terminée">${_acIco('check',14)}</span>`:''}</div>`
         +`<h3 class="sem-theme">${s.theme}</h3><p class="sem-km"><span class="ac-n">${s.km}</span><span class="ac-u">km</span> · ${s.charge}</p>`
         +(tot?`<div class="sem-prog" aria-hidden="true"><i style="width:${pct}%"></i></div><p class="sem-cnt">${cnt}</p>`:'')+`</div>`;}).join('');
     bloc.innerHTML=`<div class="phase-entete"><p class="phase-lab">Phase ${pi+1} · ${ph.sem}</p><h2 class="phase-nom" id="ph-${ph.id}">${ph.nom}</h2></div><p class="phase-role">${ph.role}</p><div class="sem-grille">${cartes}</div>`;
@@ -1873,7 +1872,7 @@ const S25_CAP=`<strong>Reprise &amp; déblocage.</strong> Le chantier de la sema
 function ouvrirSemaine(num){const s=SEMAINES.find(x=>x.num===num);const ph=PHASES.find(p=>p.id===s.phase);segActif=null;
   if(num===24){topbar.innerHTML=`<span></span>${btnFermer}`;
     const runs=S24R.runs.map((r,i)=>`<div class="seance-carte sc-fait" onclick="ouvrirSeanceS24(${i})"><div class="sc-jour" aria-hidden="true"><span class="ac-lb">${String(r.date).split(' ')[0].toLowerCase()}</span><span class="ac-n">${String(r.date).split(' ')[1]||''}</span></div><div class="seance-info"><div class="seance-nom">${r.titre}</div><div class="seance-desc">${r.desc}</div><div class="seance-tags"><span class="st-chip st-fait">Fait ✓</span><span class="seance-tag">${r.tag}</span><span class="cat-badge cat-classique">Classique</span></div></div><div class="seance-fleche-wrap"><div class="seance-fleche sc-check" aria-hidden="true">${_acIco('check',18)}</div></div></div>`).join('');
-    contenu.innerHTML=`<div class="fs fsw"><header class="fs-sec fs-tete"><p class="ac-lb fs-quand">${ph.nom}</p><h2 class="fs-titre">Semaine ${s.num} · ${s.theme}</h2><p class="fs-sous">Semaine terminée · récupération post-Circaète</p></header>
+    contenu.innerHTML=`<div class="fs fsw"><header class="fs-sec fs-tete"><p class="ac-lb fs-quand">${ph.nom}</p><h2 class="fs-titre">Semaine ${semLib(s.num)} · ${s.theme}</h2><p class="fs-sous">Semaine terminée · récupération post-Circaète</p></header>
       <section class="fs-sec fs-chif" aria-label="La semaine en chiffres"><div class="fs-grille"><div class="fs-st"><p class="ac-lb">Sorties</p><p class="ac-n">${S24R.runs.length}</p></div><div class="fs-st"><p class="ac-lb">Distance</p><p class="ac-n">${_acNb(S24R.km,1)}<span class="ac-u">km</span></p></div></div>
       <button type="button" class="ac-btn ac-btn-2 fs-revoir" onclick="rwOpen('S24')">${_acIco('play',20)}Revoir la semaine</button></section>
       <section class="fs-sec" aria-labelledby="fsw-obj"><h3 class="ac-h2" id="fsw-obj">L’objectif</h3><p class="fs-para fs-gris">${s.objectif}</p></section>
@@ -1915,8 +1914,8 @@ function ouvrirSemaine(num){const s=SEMAINES.find(x=>x.num===num);const ph=PHASE
     const _d=se.date?new Date(se.date+'T12:00:00'):null,_jr=_d?`<div class="sc-jour" aria-hidden="true"><span class="ac-lb">${['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'][_d.getDay()]}</span><span class="ac-n">${_d.getDate()}</span></div>`:`<div class="sc-jour" aria-hidden="true"><span class="ac-lb">séance</span><span class="ac-n">${_i+1}</span></div>`;
     return `<div class="seance-carte${cardClass}" id="sc-${num}-${se.id}" onclick="ouvrirCarte(this,${num},${se.id})">${_jr}<div class="seance-info"><div class="seance-nom">${se.titre}</div><div class="seance-desc">${se.sous}</div>${rs}<div class="seance-tags">${tags.join('')}</div></div><div class="seance-fleche-wrap">${rightEl}</div></div>`;
   }).join('');
-  const _cur=num===isoWeek(new Date()),_rw=(typeof REWINDS!=='undefined'&&REWINDS.some(x=>x.id==='S'+s.num));
-  contenu.innerHTML=`<div class="fs fsw"><header class="fs-sec fs-tete"><p class="ac-lb fs-quand">${ph.nom}</p><h2 class="fs-titre">Semaine ${s.num} · ${s.theme}</h2>`
+  const _cur=num===semPlan(new Date()),_rw=(typeof REWINDS!=='undefined'&&REWINDS.some(x=>x.id==='S'+s.num));
+  contenu.innerHTML=`<div class="fs fsw"><header class="fs-sec fs-tete"><p class="ac-lb fs-quand">${ph.nom}</p><h2 class="fs-titre">Semaine ${semLib(s.num)} · ${s.theme}</h2>`
     +`<div class="fs-puces">${_cur?'<span class="ac-puce or">En cours</span>':''}${s.charge?`<span class="ac-puce ne">Charge ${String(s.charge).toLowerCase()}</span>`:''}</div></header>`
     +`<section class="fs-sec fs-chif" aria-label="La semaine en chiffres"><div class="fs-grille">`
     +`<div class="fs-st"><p class="ac-lb">Volume prévu</p><p class="ac-n">${s.km}<span class="ac-u">km</span></p></div>`
@@ -2429,7 +2428,7 @@ function closeVersionPanel(){const o=document.getElementById('ver-ov');if(o)o.cl
 function checkAutoSync(){
   const today=new Date();today.setHours(0,0,0,0);
   const yest=new Date(today);yest.setDate(today.getDate()-1);
-  const curWk=isoWeek(today);
+  const curWk=semPlan(today);
   for(const wk of[curWk,curWk-1]){
     for(const s of(SEANCES_BY_WEEK[wk]||[])){
       if(!s.date||s.opt)continue;
@@ -4325,7 +4324,7 @@ function fichePrevue(num,se,leg,viz,tts){
   var etat=st==='skipped'?'<p class="fs-para fs-gris">Séance sautée'+(r.reason?' : '+_acEsc(_sansEmoji(r.reason)):'')+'.</p>':st==='manque'?'<p class="fs-para fs-gris">Séance marquée comme manquée.</p>':st==='echec'?'<p class="fs-para fs-gris">'+_acEsc(_sansEmoji(r.commentaire||'Séance annulée.'))+'</p>':'';
   var rev=r.revue?'<section class="fs-sec" aria-labelledby="fp-rev"><div class="fs-coach-t"><span class="fs-coach-ico" aria-hidden="true">'+_acIco('coach',18)+'</span><h3 class="ac-h2" id="fp-rev">L\u2019analyse du coach</h3></div><div class="rev-coach fs-revue-seule">'+r.revue+'</div></section>':'';
   return '<div class="fs fp" data-cle="'+num+'-'+se.id+'">'
-    +'<header class="fs-sec fs-tete"><p class="ac-lb fs-quand">'+(d?_acCap(_acJour(d,true))+' '+d.getFullYear():'Semaine '+num)+'</p>'
+    +'<header class="fs-sec fs-tete"><p class="ac-lb fs-quand">'+(d?_acCap(_acJour(d,true))+' '+d.getFullYear():'Semaine '+semLib(num))+'</p>'
     +'<h2 class="fs-titre">'+_acEsc(se.titre)+'</h2>'+(se.sous?'<p class="fs-sous">'+se.sous+'</p>':'')
     +'<div class="fs-puces">'+puce+(se.type?'<span class="ac-puce ne">'+_acEsc(se.type)+'</span>':'')+(se.cat==='specifique'?'<span class="ac-puce ne">Spécifique</span>':'')+(se.opt?'<span class="ac-puce ne">Optionnelle</span>':'')+'</div></header>'
     +'<section class="fs-sec fs-chif" aria-label="La séance prévue en chiffres"><div class="fs-grille fs-grille-p">'+chif+'</div>'+shoe+fit+(tts||'')+'</section>'+rev
@@ -5193,7 +5192,7 @@ function construitOu(liste){
     lecteur(b.g,b.xs,ds.map(o=>`<b>S${o.w}</b> : ${o.inn} km sur ${o.tot} dans la cible (${Math.round(o.inn/o.tot*100)} %)`),k._lect,b.W,b.T,b.Hh-b.B);anims.push(()=>monte(b.bs));cartes.push(k);}
   // 5. Volume et charge
   const hs0=(window.HIST||[]).slice(-14),hs=[];hs0.forEach((w,i)=>{if(i){const a=+String(hs0[i-1].sem).slice(1),b=+String(w.sem).slice(1);for(let s=a+1;s<b&&b-a<6;s++)hs.push({sem:'S'+s,km:0,re:0});}hs.push(w);});hs.splice(0,Math.max(0,hs.length-12));
-  if(hs.length>=2){const courante=hs[hs.length-1],enCours=courante.sem==='S'+isoWeek(auj)&&auj.getDay()!==0,completes=enCours?hs.slice(0,-1):hs;
+  if(hs.length>=2){const courante=hs[hs.length-1],enCours=courante.sem==='S'+semPlan(auj)&&auj.getDay()!==0,completes=enCours?hs.slice(0,-1):hs;
     const dv=completes.length>=6?moy(completes.slice(-3).map(w=>w.km))/moy(completes.slice(-6,-3).map(w=>w.km))-1:null,v=dv==null||!isFinite(dv)?verdict(null):Math.abs(dv)<.1?{cle:'stable',txt:'Stable'}:{cle:dv>0?'hausse':'baisse',txt:dv>0?'En hausse':'En baisse'};
     const b5=barres({vals:hs.map(w=>w.km),labs:hs.map(w=>w.sem),pas:20,fmt:v=>String(v),pale:enCours?[hs.length-1]:[]}),b6=barres({vals:hs.map(w=>w.re),labs:hs.map(w=>w.sem),Hh:96,pas:500,fmt:v=>String(v),pale:enCours?[hs.length-1]:[]});
     const semN=+String(courante.sem).slice(1),ph=(SEMAINES.find(s=>s.num===semN)||{}).phase,phNom=((window.PHASES||[]).find(p=>p.id===ph)||{}).nom||'',ac=window.ACWR_DATA||{},dern=completes[completes.length-1];

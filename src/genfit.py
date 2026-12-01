@@ -11,10 +11,18 @@ SP_AM=('speed','5:20','5:10')      # allure marathon ~5:15/km
 SP_S30=('speed','4:45','4:35')     # seuil 30 ~4:40/km
 SP_S60=('speed','5:00','4:50')     # seuil 60 ~4:55/km
 SP_EF=('speed','6:25','5:50')      # endurance facile
+SP_10K=('speed','4:45','4:35')     # allure 10 km ~4:40/km
+SP_VMA=('speed','4:25','4:10')     # VMA courte ~4:15/km
+# Cible explicite d'un segment (champ 'cible', saison 2026-2027) ; None = à l'effort (côtes, tests)
+CIBLES={'semi':('speed','5:10','5:00'),'ef':SP_EF,'am':SP_AM,'seuil':SP_S60,'10k':SP_10K,'vma':SP_VMA,'effort':None}
 
 NAME={"seuil":None,"allure-marathon":"Allure marathon","sortie-longue":"Sortie longue",
       "cotes":"Cotes pyramide","test-10km":"Test 10km","deraille":"Prepa Deraille",
-      "footing-lignes":"EF + lignes droites","footing-facile":"Footing facile"}
+      "footing-lignes":"EF + lignes droites","footing-facile":"Footing facile",
+      # saison 2026-2027
+      "lignes-droites":"Lignes droites","fartlek":"Fartlek","cotes-courtes":"Cotes courtes","test-montee":"Test montee",
+      "pyramide":"Pyramide","vma":"VMA 30-30","test-30":"Test 30 min","cotes-longues":"Cotes longues",
+      "urban-trail":"Urban trail","reco-lut":"Reco LUT"}
 
 def seg_to_step(seg, idx, last_idx, stype, sub):
     name=deburr(seg['nom'])[:30]
@@ -26,6 +34,8 @@ def seg_to_step(seg, idx, last_idx, stype, sub):
     elif coul=='orange': kind='rest'
     else: kind='active'
     target=None
+    if 'cible' in seg:
+        return step(name, kind, dur, CIBLES.get(seg['cible']) if kind!='rest' else None)
     if kind=='active':
         if coul=='bleu':
             if stype.startswith('Côtes'):
@@ -49,7 +59,8 @@ def seg_to_step(seg, idx, last_idx, stype, sub):
 
 def wkt_name(wk, slug, sub):
     base = sub if slug=='seuil' else NAME.get(slug) or slug
-    return deburr(f"S{wk} {base}")[:23]
+    lab = int(wk) - 48 if int(wk) >= 49 else wk   # saison 2026-2027 : S49 = S1 du plan, comme dans l'app
+    return deburr(f"S{lab} {base}")[:23]
 
 def build_all(data_path, out_dir):
     d=json.load(open(data_path))
@@ -57,7 +68,7 @@ def build_all(data_path, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     made=[]
     for wk,arr in sbw.items():
-        if not (25<=int(wk)<=53): continue
+        if int(wk)<25: continue
         for s in arr:
             fit=s.get('fit')
             if not fit: continue

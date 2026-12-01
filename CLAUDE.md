@@ -40,11 +40,12 @@ python scripts/release.py      # porte complète (audits Strava, Cockpit…) —
 ```
 - Dossier de travail : `build/` (ignoré par Git), surchargeable par `RUNNING_WORK`. Chemins centralisés dans `src/paths.py`. Sous Windows, définir `PYTHONUTF8=1` pour lancer preflight et les tests à la main.
 - **Reproductibilité** : `gen.py` calcule l'ACWR « à aujourd'hui » ; la date de build est enregistrée dans `data/meta.json` (`BUILT_ON`) et rejouée par `--check` (variable `RUNNING_TODAY`).
-- Sortie attendue de gen.py : « Semaines: 30 | Séances: 141 ».
+- Sortie attendue de gen.py : « Semaines: 43 | Séances: 237 » (S24 → S66, depuis le build 313 ; preflight L06 vérifie que les semaines se suivent).
 - Les copies `src/preflight.py` et `src/release.py` doivent rester identiques à `scripts/` (l'ancien `release.py` les référence) ; consolidation à prévoir.
 
 ## Fichiers clés
 - `src/gen.py` — **données** : plan, séances, chaussures, dossiers, palmarès, CHANGELOG (génère `data.json`)
+- `src/saison2027.py` — séances de la saison 2026-2027 (S49 → S66), importées par gen.py ; champs propres : `jour` (jour fixé), `fitslug`, `nutri`, `chaussure`. Fichiers `.fit` : lancer `python genfit.py` dans `build/` après le build puis copier `build/fit_out/S<n>-*.fit` dans `fit/`
 - `src/datamap.py` — quelles données vont dans quel fichier `data/*.json` (chargés au démarrage : plan, seances, historique, meta ; changelog à la demande)
 - `src/assemble.py` — produit `site/index.html` (page + CSS + script de démarrage) et `site/data/*.json`
 - `src/app.js` — toute la logique JS (servi tel quel à `src/app.js`)
@@ -83,7 +84,8 @@ Accueil · Séances · Cockpit · Courses
 Voir **DESIGN.md** (« Blanc et orange », lot 5) et `src/css.txt :root`. **1 primaire** `--primary:#F4561D` (orange vif ; `--primary-deux:#C2410C` orange encre pour le petit texte) ; états `--ok` `--warn` (ocre) `--danger` ; neutres zinc ; chiffres en Barlow Semi Condensed (`--f-num`, `src/fonts/`, licence OFL, pré-cachée) ; aucun emoji dans l'interface (icônes au trait) ; échelle typo `--t-display…--t-data`. Ne pas réintroduire de couleurs ad hoc. Dégradés par course (dossiers) préservés exprès. Mouvement (P3, build 268) : 120/240/360 ms, transitions de vue (onglets par `goTab`, carte → fiche par `ouvrirCarte`/`fermerAnime`), apparitions au scroll en CSS, barre d'onglets rétractable, graphes tracés, chiffres qui comptent, célébrations par tracé, pas d'haptique ; builds 286-287 : écran de démarrage, entrée de l'Accueil en cascade à l'ouverture (`_acEntree`, `--d-entree` 520 ms, 24 px, 80 ms), fiche de séance en cascade avec chiffres qui comptent (`_ficheEntree`), pastille qui glisse sous l'onglet actif (`_bbPill`, `.bb-pill`) ; tout sous `prefers-reduced-motion` (détail dans DESIGN.md « Mouvement »).
 
 ## Données clés gen.py
-- Plan : S25→S53 (30 semaines, 141 séances)
+- Plan : S25→S48 (saison 2026) puis S49→S66 (saison 2026-2027 jusqu'au LUT, `src/saison2027.py`, plan dans `docs/saison-2027/` sur la branche `docs/plan-saison-2027`)
+- **Semaines au-delà de 2026** : numérotation interne continue (2027-W01 = S54). `semPlan(date)` (app.js) et `lundi_sem(n)` (gen.py) font la conversion ; `semLib(n)` affiche la saison 2026-2027 en S1… S18 (S49 = S1). Ne jamais utiliser `isoWeek()` pour la semaine du plan
 - Courses : `RACES` — Déraille, Nice, SaintExpress
 - Chaussures : `GEAR` (6 paires, `gear_id` Strava ci-dessous) ; palmarès : `PALMARES`
 - Séances loggées : depuis le build 265, un fichier par séance dans `src/logs/` (produit par `scripts/log_seance.py`) ; les plus anciennes restent dans les blocs `if n==NN:` de gen.py. Revues de séance et de semaine, Rewinds : `src/textes/` (voir docs/ENRICHISSEMENT.md)

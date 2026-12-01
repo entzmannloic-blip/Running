@@ -13,13 +13,17 @@ def assign_days(arr):
         else:
             days[i]=slots[si%len(slots)]; si+=1
     return days
+def lundi_sem(weeknum):
+    """Lundi de la semaine du plan. Numérotation continue : 2026-W49…W53 = S49…S53, 2027-W01 = S54…"""
+    return _dt.date.fromisocalendar(2026,weeknum,1) if weeknum<=53 else _dt.date.fromisocalendar(2027,1,1)+_dt.timedelta(weeks=weeknum-54)
 def date_for(arr,weeknum):
     dmap=assign_days(arr)
     for i,s in enumerate(arr):
         if s["type"] in RACE_DATES: s["date"]=RACE_DATES[s["type"]]
         else:
-            d=dmap.get(i,1)
-            s["date"]=_dt.date.fromisocalendar(2026,weeknum,d+1).isoformat()
+            d=s.pop("jour",None)  # jour fixé par le plan (0 = lundi … 6 = dimanche), sinon assign_days
+            if d is None: d=dmap.get(i,1)
+            s["date"]=(lundi_sem(weeknum)+_dt.timedelta(days=d)).isoformat()
 
 # -*- coding: utf-8 -*-
 import json, re
@@ -2821,6 +2825,11 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":312,"date":"1 décembre 2026","sha":"","tag":"L'app passe en 2027 : semaines du plan au-delà de décembre","items":[
+    "SEMAINES : numérotation continue au-delà de 2026 (4 janvier 2027 = semaine 54 en interne). La semaine en cours, l'Accueil, le plan et le Cockpit restent justes en janvier.",
+    "AFFICHAGE : la saison 2026-2027 se lit S1, S2… comme le plan (S1 = semaine du 30 novembre).",
+    "MONTRE : les fichiers .fit peuvent couvrir toute la saison 2027, avec des cibles d'allure VMA et 10 km.",
+    "Aucun changement de données dans cette version : les séances du nouveau plan arrivent dans la suivante."]},
   {"build":311,"date":"1 décembre 2026","sha":"","tag":"Finitions : barre d'onglets, texte du plan, vert plus lisible","items":[
     "BARRE DU BAS : la pastille de l'onglet actif est plus fine, le libellé ne la touche plus.",
     "SEANCES : description des phases à 15 px, titres de semaine à 16 px (un cran net sous les titres de phase).",

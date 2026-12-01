@@ -146,7 +146,7 @@ def run():
         # ── T06 : _curWeek renvoie la bonne semaine (S28 la semaine du 7 juil 2026) ──
         # (test tolerant : doit etre un entier plausible 1-53)
         cw = p.evaluate("typeof _curWeek==='function'?_curWeek():null")
-        check("T06 _curWeek renvoie une semaine valide", isinstance(cw, int) and 1 <= cw <= 53,
+        check("T06 _curWeek renvoie une semaine valide", isinstance(cw, int) and 1 <= cw <= 120,
               f"valeur={cw}")
 
         # ── T07 : le chat coach est retire (decision d'octobre 2026) ──
@@ -492,10 +492,11 @@ def run():
         except Exception as e:
             check("T18 app toujours blanche", False, str(e)[:140])
 
-        # ── T19 : semaines ISO et fin d'annee (S53 deborde sur janvier 2027) ──
+        # ── T19 : semaine du plan au-dela de 2026 (numerotation continue : 4 janv. 2027 = S54, LUT = S66) ──
         import re as _re2
         for iso_date, expected_week in (("2026-12-31T10:00:00", 53), ("2027-01-01T10:00:00", 53),
-                                        ("2027-01-03T23:30:00", 53), ("2027-01-04T08:00:00", 1)):
+                                        ("2027-01-03T23:30:00", 53), ("2027-01-04T08:00:00", 54),
+                                        ("2027-03-15T08:00:00", 64), ("2027-04-04T20:00:00", 66)):
             try:
                 ctxy = b.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
                 ctxy.route("**/*open-meteo.com/**", lambda r: r.abort())
@@ -507,7 +508,7 @@ def run():
                 py_.wait_for_function("typeof showTab==='function'&&!document.getElementById('boot-load')", timeout=10000)
                 py_.wait_for_timeout(600)
                 py_.evaluate("var o=document.getElementById('rwoverlay');if(o)o.style.display='none';")
-                wk = py_.evaluate("isoWeek(new Date())")
+                wk = py_.evaluate("semPlan(new Date())")
                 bad_y = []
                 for v in ("accueil", "plan", "cockpit", "palmares"):
                     py_.evaluate(f"showTab('{v}')")
@@ -515,7 +516,7 @@ def run():
                     txt = py_.evaluate(f"document.getElementById('vue-{v}').innerText")
                     if _re2.search(r"NaN|undefined|Infinity", txt):
                         bad_y.append(v)
-                check(f"T19 {iso_date[:10]} : semaine ISO {expected_week}, 4 vues sans NaN ni erreur",
+                check(f"T19 {iso_date[:10]} : semaine du plan S{expected_week}, 4 vues sans NaN ni erreur",
                       wk == expected_week and not bad_y and not errs_y, f"semaine={wk} vues={bad_y} erreurs={errs_y[:2]}")
                 ctxy.close()
             except Exception as e:

@@ -176,7 +176,7 @@ def check_week_dates():
 
 
 # ─────────────────────────────────────────────────────────────
-# L06 — data.json parse + compteurs attendus (30 semaines / 141 seances)
+# L06 — data.json parse + semaines continues, chaque semaine de seances a sa fiche
 # ─────────────────────────────────────────────────────────────
 def check_data_integrity():
     if not os.path.exists(DATA):
@@ -188,12 +188,15 @@ def check_data_integrity():
         return
     n_sem = len(d.get("SEMAINES", []))
     n_sea = sum(len(v) for v in d.get("SBW", {}).values())
-    if n_sem != 30:
-        warn(f"L06 data : {n_sem} semaines (attendu 30)")
-    if n_sea != 141:
-        warn(f"L06 data : {n_sea} seances (attendu 141)")
-    if n_sem == 30 and n_sea == 141:
-        ok("L06 data : 30 semaines / 141 seances")
+    # Multi-saison (build 312) : plus de compteur fige, on verifie que les semaines se suivent
+    # sans trou et que chaque semaine de seances a sa fiche SEMAINES.
+    nums = sorted(s.get("num") for s in d.get("SEMAINES", []))
+    trous = [n for n in range(nums[0], nums[-1] + 1) if n not in nums] if nums else ["aucune"]
+    orphelines = sorted(set(int(k) for k in d.get("SBW", {})) - set(nums))
+    if trous or orphelines:
+        warn(f"L06 data : semaines manquantes {trous[:5]} / seances sans semaine {orphelines[:5]}")
+    else:
+        ok(f"L06 data : {n_sem} semaines continues (S{nums[0]} a S{nums[-1]}) / {n_sea} seances")
 
 
 # ─────────────────────────────────────────────────────────────
