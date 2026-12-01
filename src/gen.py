@@ -2821,6 +2821,12 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":308,"date":"1 décembre 2026","sha":"","tag":"Accueil : la prochaine séance remonte dans le premier écran","items":[
+    "COACH : sur l'Accueil, l'analyse de la dernière séance se réduit à sa première phrase ; « Lire l'analyse » ouvre le texte complet.",
+    "SEANCE : une fourchette d'allure (5:50-6:25 /km) reste sur une ligne.",
+    "SEMAINE : les libellés sous les jours (manquée, footing, repos) ne se touchent plus.",
+    "BOUTON : « Revoir » a un contour gris foncé, il ne se confond plus avec la carte.",
+    "CLAVIER : un élément qui reçoit le focus ne se cache plus sous la barre d'onglets."]},
   {"build":307,"date":"1 décembre 2026","sha":"","tag":"Accessibilité : focus clavier visible, bouton caché hors du parcours clavier","items":[
     "FOCUS : le contour orange réapparaît quand la page principale reçoit le focus au clavier (il était supprimé).",
     "SEANCES : le bouton « Aller à la semaine en cours », caché hors de l'onglet Séances, n'est plus atteignable au clavier tant qu'il est invisible.",

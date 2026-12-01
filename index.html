@@ -2172,7 +2172,7 @@ svg.tr-go .tr-b{animation:trBarre var(--d-ecran) var(--ease) both;animation-dela
 .ac-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 16px;border:0;border-radius:14px;font:inherit;font-size:19px;font-weight:700;cursor:pointer;transition:transform var(--d-press) var(--ease)}
 .ac-btn:active{transform:scale(.97)}
 .ac-btn-o{background:var(--primary);color:#fff}
-.ac-btn-2{background:var(--bg-card);color:var(--texte);box-shadow:inset 0 0 0 1.5px var(--gris-clair)}
+.ac-btn-2{background:var(--bg-card);color:var(--texte);box-shadow:inset 0 0 0 1.5px var(--texte-trois)}
 .ac-chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
 /* analyse du coach */
 .ac-coach-t{display:flex;align-items:center;gap:12px}
@@ -2885,6 +2885,15 @@ svg.tr-go .tr-b{animation:trBarre var(--d-ecran) var(--ease) both;animation-dela
 @media (prefers-reduced-motion:reduce){.cp{transition:none;transform:none}.cp-charge::before{animation:none}}
 .rs-3d{margin-top:14px}
 .fs-3d{margin-top:var(--sp-4)}
+/* ===== Build 308 : premier écran de l'Accueil (audit Taste, phase 2) ===== */
+/* le verdict du coach se réduit à sa première phrase (app.js) ; « Lire l'analyse » ouvre la fiche complète */
+/* un élément qui prend le focus ne se cache plus sous la barre d'onglets */
+html{scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+/* une fourchette (allure 5:50-6:25) reste sur une ligne */
+.ac-chiffres .ac-n.ac-plage{font-size:18px;white-space:nowrap}
+/* semaine jour par jour : les libellés ne se touchent plus (« manquée », « footing ») */
+.ac-jours{gap:4px}
+.ac-jour .ac-lb.bas{font-size:11px;letter-spacing:-.01em;white-space:nowrap}
 #boot-load,#boot-err{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--gris-fond);color:var(--texte-trois);font-size:var(--t-callout)}
 #boot-err{color:var(--texte)}#boot-load[hidden],#boot-err[hidden]{display:none}
 #boot-load .boot-mark{width:132px;height:66px;overflow:visible}
@@ -2928,7 +2937,7 @@ svg.tr-go .tr-b{animation:trBarre var(--d-ecran) var(--ease) both;animation-dela
 <div id="boot-err" role="alert" hidden><p>Données indisponibles. Vérifie ta connexion puis réessaie.</p><button type="button" class="btn-nav" onclick="location.reload()">Réessayer</button></div>
 <script>
 (function(){
-var V="307",EAGER=["plan", "seances", "historique", "meta"];
+var V="308",EAGER=["plan", "seances", "historique", "meta"];
 function get(f){return fetch("data/"+f+".json?v="+V).then(function(r){if(!r.ok)throw new Error(f+" "+r.status);return r.json();});}
 function fail(){var l=document.getElementById("boot-load");if(l)l.hidden=true;var e=document.getElementById("boot-err");if(e)e.hidden=false;}
 var cl=null;
