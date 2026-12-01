@@ -1649,6 +1649,7 @@ body,.accueil{background:var(--bg-page)}
 main:focus-visible{outline:2px solid var(--primary-deux);outline-offset:-2px}
 /* Lisibilite : le texte courant (phrases, commentaires) est a 13 px minimum ; 12 px reste reserve aux etiquettes */
 .ac-tip-t,.wdg-empty,.note-foot,.ck-hero-sig,.vo2-qual,.dc-sub,.kpi-r{font-size:var(--t-caption)}
+.dc-sub{font-size:15px}
 /* Contraste AA (4,5:1) : le texte utilise les variantes profondes, jamais --primary / --gris / --ok / --danger nus */
 .ck-z-on,.crs-go,.wdg-race-j,.vo2-qual{color:var(--primary-deux)}
 .cal-dow,.ck-kl,#ck-km-lbl,#ck-re-lbl,.ck-ku,.ac-tip-a,.wdg-race-a{color:var(--texte-trois)}
@@ -2056,7 +2057,7 @@ svg.tr-go .tr-b{animation:trBarre var(--d-ecran) var(--ease) both;animation-dela
 .botbar{background:rgba(255,255,255,.92);border-top:1px solid var(--gris-clair)}
 .botbar .bi{min-height:48px;justify-content:center;gap:3px}
 .botbar .bi svg{stroke-width:2}
-.botbar .bi span{font-size:11px;font-weight:600}
+.botbar .bi span{font-size:11px;font-weight:600;line-height:1.1;margin-top:2px}
 .botbar .bi.actif{color:var(--primary-deux)}
 .botbar .bi.actif svg{stroke:var(--primary)}
 .ac-tete{display:block}
@@ -2182,7 +2183,7 @@ svg.tr-go .tr-b{animation:trBarre var(--d-ecran) var(--ease) both;animation-dela
 .phase-entete{display:block;margin:0 0 6px;padding:0;border:0}
 .phase-lab{margin:0;font-size:12px;font-weight:600;color:var(--texte-trois)}
 .phase-nom{margin:2px 0 0;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:var(--texte)}
-.phase-role{margin:0 0 14px;padding:0;font-size:14px;line-height:1.45;color:var(--texte-deux)}
+.phase-role{margin:0 0 14px;padding:0;font-size:15px;line-height:1.45;color:var(--texte-deux)}
 .sem-grille{gap:10px}
 .sem-carte,.sem-carte.cliquable{min-height:0;padding:16px;border:0!important;border-radius:18px;background:var(--bg-card);box-shadow:none!important;overflow:visible}
 .sem-carte.cliquable:hover{transform:none;box-shadow:none}
@@ -2190,7 +2191,7 @@ svg.tr-go .tr-b{animation:trBarre var(--d-ecran) var(--ease) both;animation-dela
 .sem-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
 .sem-num{margin:0;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--texte-trois)}
 .sem-ok{width:24px;height:24px;border-radius:50%;background:var(--ok-fond);color:var(--ok-deux);display:grid;place-items:center}
-.sem-theme{margin:6px 0 8px;font-size:17px;font-weight:700;line-height:1.25;color:var(--texte)}
+.sem-theme{margin:6px 0 8px;font-size:16px;font-weight:700;line-height:1.25;color:var(--texte)}
 .sem-km{margin:0;font-size:14px;font-weight:500;color:var(--texte-deux)}
 .sem-km .ac-n{display:inline;font-size:22px}
 .sem-prog{height:6px;margin-top:12px;border-radius:99px;background:var(--primary-fond);overflow:hidden}
@@ -2345,7 +2346,7 @@ svg.tr-go .tr-b{animation:trBarre var(--d-ecran) var(--ease) both;animation-dela
 .ck-kd{margin-top:4px!important;font-size:13px;font-weight:650;color:var(--texte-deux)}
 #vue-cockpit .ck-toggle{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0 0;padding:4px;border-radius:12px;background:var(--gris-fond)}
 #vue-cockpit .ck-tg{min-height:44px;border:0;border-radius:9px;background:none;font-size:13px;font-weight:650;color:var(--texte-deux);box-shadow:none}
-#vue-cockpit .ck-tg.ck-on{background:var(--bg-card);color:var(--texte);box-shadow:0 1px 3px rgba(24,24,27,.12)}
+#vue-cockpit .ck-tg.ck-on{background:var(--bg-card);color:var(--texte);box-shadow:0 0 0 1px var(--ligne-forte),0 1px 3px rgba(24,24,27,.12)}
 .ck-sous-t{margin-top:20px!important}
 .ck-semsvg{display:block;margin-top:6px}
 .ck-semsvg .ck-ax text{font-size:12px;font-weight:600;fill:var(--texte-trois)}
@@ -2568,7 +2569,7 @@ svg.tr-go .tr-b{animation:trBarre var(--d-ecran) var(--ease) both;animation-dela
    Entrées plus amples que le reste (--d-entree, 24 px, 80 ms d'écart) : c'est le moment où l'app « s'ouvre ». */
 :root{--d-entree:520ms}
 .botbar .bi{position:relative}
-.bb-pill{position:absolute;left:0;top:0;width:56px;height:32px;border-radius:16px;background:var(--primary-fond);opacity:0;pointer-events:none;transition:transform var(--d-ecran) var(--ease)}
+.bb-pill{position:absolute;left:0;top:0;width:56px;height:28px;border-radius:14px;background:var(--primary-fond);opacity:0;pointer-events:none;transition:transform var(--d-ecran) var(--ease)}
 .bb-pill.on{opacity:1}
 .bb-pill.bb-pill-fixe,:root[data-vt] .bb-pill{transition:none}
 :root[data-vt="fwd"] .bb-pill,:root[data-vt="back"] .bb-pill{view-transition-name:bb-pill}

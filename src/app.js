@@ -3917,7 +3917,7 @@ function soumettreQuickLog(){
     card.classList.add('sc-fait');
     const b=card.querySelector('.ql-btn');
     if(b)b.outerHTML='<div class="seance-fleche sc-check">✓</div>';
-    const nom=card.querySelector('.seance-nom');if(nom)nom.style.color=_tc('#15703A');
+    const nom=card.querySelector('.seance-nom');if(nom)nom.style.color=_tc('#166534');
     const info=card.querySelector('.seance-info');
     if(info&&!info.querySelector('.ql-real'))
       info.querySelector('.seance-desc').insertAdjacentHTML('afterend',

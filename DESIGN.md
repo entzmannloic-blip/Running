@@ -10,7 +10,7 @@ colors:
   allure: ["#FCCDB0", "#F9A070", "#F4561D", "#C2410C", "#7C2D12"]
   zones: ["#FDE3D3", "#FBB089", "#F4561D", "#C2410C", "#7C2D12"]
   ok: "#16A34A"
-  ok-deux: "#15703A"
+  ok-deux: "#166534"
   ok-fond: "#E8F6ED"
   warn: "#CA8A04"
   warn-deux: "#8F5A07"

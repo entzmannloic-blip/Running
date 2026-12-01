@@ -10,7 +10,7 @@
   --z1:#FDE3D3;--z2:#FBB089;--z3:#F4561D;--z4:#C2410C;--z5:#7C2D12;
   /* ===== ÉTATS sémantiques (un sens chacun) : aplat · texte · bordure · fond =====
      L'ocre remplace l'ambre (trop proche de l'orange). */
-  --ok:#16A34A;--ok-deux:#15703A;--ok-clair:#BBF7D0;--ok-fond:#E8F6ED;
+  --ok:#16A34A;--ok-deux:#166534;--ok-clair:#BBF7D0;--ok-fond:#E8F6ED;
   --warn:#CA8A04;--warn-deux:#8F5A07;--warn-clair:#F1DFA6;--warn-fond:#FDF5DB;
   --danger:#DC2626;--danger-deux:#B91C1C;--danger-clair:#FECACA;--danger-fond:#FDECEC;
   /* ===== NEUTRES — zinc (sans bleu) ===== */

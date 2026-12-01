@@ -2821,6 +2821,11 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":311,"date":"1 décembre 2026","sha":"","tag":"Finitions : barre d'onglets, texte du plan, vert plus lisible","items":[
+    "BARRE DU BAS : la pastille de l'onglet actif est plus fine, le libellé ne la touche plus.",
+    "SEANCES : description des phases à 15 px, titres de semaine à 16 px (un cran net sous les titres de phase).",
+    "COCKPIT : texte du découplage à 15 px ; le choix actif (« 8 sem. ») a un contour.",
+    "COULEUR : le vert des textes « réalisé » est un peu plus foncé (contraste 7:1)."]},
   {"build":310,"date":"1 décembre 2026","sha":"","tag":"Séances, Cockpit, Courses : en-têtes alignés, focus clavier plus net","items":[
     "ALIGNEMENT : le titre et la date des vues Séances, Cockpit et Courses, et les en-têtes de phase du plan, s'alignent sur le bord des cartes.",
     "CLAVIER : le contour de focus passe à l'orange encre, lisible aussi sur le fond gris des onglets du Cockpit."]},
