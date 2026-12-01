@@ -767,7 +767,7 @@ function _acChiffre(cle,v){v=String(v==null?'':v).trim();if(!v)return '';
   var m=v.match(/^([~≈]?\s?\d[\d.,:]*(?:\s?[-–]\s?\d[\d.,:]*)?)\s*(\/km|km|min|bpm|h)?(.*)$/);
   if(!m||(!m[2]&&m[3].trim().length>2))return '<div><p class="ac-lb">'+_acEsc(lib)+'</p><p class="ac-txt-v">'+_acEsc(v)+'</p></div>';
   var u=m[2]||(cle==='RPE'?'/10':cle==='FC'?'bpm':'');
-  return '<div><p class="ac-lb">'+_acEsc(lib)+'</p><p class="ac-n ac-n22">'+_acEsc(m[1].replace(/\s/g,''))+(u?'<span class="ac-u">'+u+'</span>':'')+'</p></div>';}
+  return '<div><p class="ac-lb">'+_acEsc(lib)+'</p><p class="ac-n ac-n22'+(/\d\s?[-–]\s?\d/.test(m[1])?' ac-plage':'')+'">'+_acEsc(m[1].replace(/\s/g,''))+(u?'<span class="ac-u">'+u+'</span>':'')+'</p></div>';}
 function _acEstPPG(se){return /PPG|renfo|mobilit|gainage|repos/i.test((se.type||'')+' '+(se.titre||'')+' '+((se.metriques||{}).Type||''));}
 function _acFait(se){var r=se.realise;return !!(r&&(r.statut==='fait'||r.statut==='partiel'));}
 function _acKmPrevu(se){var m=String((se.metriques||{}).Distance||'').match(/(\d+(?:[.,]\d+)?)/);return m?parseFloat(m[1].replace(',','.')):null;}
@@ -5279,7 +5279,7 @@ function carte(){const el=document.getElementById('ac-coach');if(!el)return;cons
     if(q&&rw.debut){const dt=new Date(rw.debut),a=new Date(),hier=new Date(a);hier.setDate(a.getDate()-1);const meme=(x,y)=>x.toDateString()===y.toDateString();
       const hm=`${dt.getHours()}:${String(dt.getMinutes()).padStart(2,'0')}`,lieu=String(rw.lieu||'').split(',')[0].trim();
       q.textContent=(meme(dt,a)?'Aujourd’hui':meme(dt,hier)?'Hier':leJour(s.date).replace(/^./,c=>c.toUpperCase()))+` à ${hm}`+(lieu?` · ${lieu}`:'');}
-    if(v){const t=(rw.coach&&rw.coach.verdict)||'';if(t)v.innerHTML=t;else v.remove();}
+    if(v){const t=(rw.coach&&rw.coach.verdict)||'';if(t){v.innerHTML=t;/* build 308 : sur l'Accueil, la première phrase seulement (le texte complet est dans la fiche) */const tx=v.textContent.trim(),ph=tx.match(/^.{20,220}?[.!?](?=\s|$)/);if(ph&&ph[0].length<tx.length)v.textContent=ph[0];}else v.remove();}
     if(P){const rows=prevu(se);P.innerHTML=['Allure','FC','Distance'].map(n=>rows.find(x=>x.nom===n)).filter(x=>x&&x.etat&&!/NaN|undefined|Infinity/.test(String(x.ecart)+x.reel)).map(x=>x.etat==='ok'
       ?`<span class="ac-puce ok">${_acIco('check',13)}${x.nom} dans la cible</span>`
       :`<span class="ac-puce wa">${x.nom==='FC'&&se.realise.fc_moy?`FC ${se.realise.fc_moy} · ${x.ecart}`:`${x.nom} ${x.ecart}`}</span>`).join('');}})
