@@ -482,7 +482,7 @@ button.hm-cell{cursor:pointer;-webkit-tap-highlight-color:rgba(59,130,246,.4)}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .cb-orb{animation:none!important}
 }
-:focus-visible{outline:2px solid var(--bleu);outline-offset:2px;border-radius:8px}
+:focus-visible{outline:2px solid var(--primary-deux);outline-offset:2px;border-radius:8px}
 /* lien d'évitement clavier */
 .skip-link{position:absolute;left:0;top:0;z-index:200;display:inline-flex;align-items:center;min-height:44px;background:#18181B;color:#fff;padding:0 16px;border-radius:0 0 10px 0;font-weight:700;font-size:.875rem;transform:translateY(-110%)}
 .skip-link:focus{transform:none}
@@ -1389,7 +1389,7 @@ body,.accueil{background:var(--bg-page)}
   padding:8px 4px;border-radius:9px;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ck-z-on{background:var(--bg-card);color:var(--primary-deux);box-shadow:0 1px 3px rgba(0,0,0,.09)}
-.ck-z:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.ck-z:focus-visible{outline:2px solid var(--primary-deux);outline-offset:1px}
 /* compactage des lignes de tendance : 66px -> 46px */
 .dc-row{padding:5px 0}
 .dc-t{font-size:var(--t-data)}
@@ -2377,10 +2377,10 @@ svg.tr-go .tr-b{animation:trBarre var(--d-ecran) var(--ease) both;animation-dela
 #vue-plan{max-width:1000px;margin:0 auto}
 #phases{padding-top:12px}
 .phase-bloc{margin-bottom:28px}
-.phase-entete{display:block;margin:0 0 6px;padding:0 4px;border:0}
+.phase-entete{display:block;margin:0 0 6px;padding:0;border:0}
 .phase-lab{margin:0;font-size:12px;font-weight:600;color:var(--texte-trois)}
 .phase-nom{margin:2px 0 0;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:var(--texte)}
-.phase-role{margin:0 0 14px;padding:0 4px;font-size:14px;line-height:1.45;color:var(--texte-deux)}
+.phase-role{margin:0 0 14px;padding:0;font-size:14px;line-height:1.45;color:var(--texte-deux)}
 .sem-grille{gap:10px}
 .sem-carte,.sem-carte.cliquable{min-height:0;padding:16px;border:0!important;border-radius:18px;background:var(--bg-card);box-shadow:none!important;overflow:visible}
 .sem-carte.cliquable:hover{transform:none;box-shadow:none}
@@ -2482,7 +2482,7 @@ svg.tr-go .tr-b{animation:trBarre var(--d-ecran) var(--ease) both;animation-dela
 .fsw .seance-liste .seance-carte.sc-fait:first-child,.fsw .seance-liste .seance-carte.sc-skipped:first-child{border-top:0!important}
 .sc-skipped{background:none!important;border:0!important;border-top:1px solid var(--gris-clair)!important;opacity:1}
 .sc-skipped .seance-nom{color:var(--texte-deux)}
-.vue-tete{padding:14px 4px 6px}
+.vue-tete{padding:14px 0 6px}
 .vue-titre{margin:4px 0 0;font-family:var(--f-num);font-size:34px;font-weight:800;letter-spacing:-.01em;line-height:1.05;color:var(--texte)}
 .ac-btn{text-decoration:none}
 .fs .sd-section{margin:20px 0 8px;padding:0;border:0;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:none;color:var(--texte)}
@@ -2937,7 +2937,7 @@ html{scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 <div id="boot-err" role="alert" hidden><p>Données indisponibles. Vérifie ta connexion puis réessaie.</p><button type="button" class="btn-nav" onclick="location.reload()">Réessayer</button></div>
 <script>
 (function(){
-var V="309",EAGER=["plan", "seances", "historique", "meta"];
+var V="310",EAGER=["plan", "seances", "historique", "meta"];
 function get(f){return fetch("data/"+f+".json?v="+V).then(function(r){if(!r.ok)throw new Error(f+" "+r.status);return r.json();});}
 function fail(){var l=document.getElementById("boot-load");if(l)l.hidden=true;var e=document.getElementById("boot-err");if(e)e.hidden=false;}
 var cl=null;
