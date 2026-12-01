@@ -40,6 +40,12 @@ USAGE
 import json, re, sys
 import statistics as st
 
+def _sem_plan(d):
+    """Semaine du plan, numérotation continue (lundi 9 mars 2026 = S11 ; 2027-W01 = S54)."""
+    import datetime as _d
+    return 11 + ((d - _d.timedelta(days=d.weekday())) - _d.date(2026, 3, 9)).days // 7
+
+
 DATA = 'data.json'
 from paths import html_url  # noqa: E402
 HTML = 'site/index.html'
@@ -56,7 +62,7 @@ def semaine_courante():
     defaut qu'il est cense detecter.
     """
     import datetime, json as _json
-    iso = datetime.date.today().isocalendar()[1]
+    iso = _sem_plan(datetime.date.today())
     try:
         d = _json.load(open(DATA))
         # On se cale sur la derniere semaine effectivement LOGGEE, pas sur la

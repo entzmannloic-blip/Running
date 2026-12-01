@@ -21,6 +21,12 @@ import json
 import re
 import sys
 
+def _sem_plan(d):
+    """Semaine du plan, numérotation continue (lundi 9 mars 2026 = S11 ; 2027-W01 = S54)."""
+    import datetime as _d
+    return 11 + ((d - _d.timedelta(days=d.weekday())) - _d.date(2026, 3, 9)).days // 7
+
+
 HTML = html_url()
 D = json.load(open(os.path.join(WORK, "data.json"), encoding="utf-8"))
 
@@ -212,7 +218,7 @@ for s_ in D["SEMAINES"]:
 # Un Rewind est un document HISTORIQUE : celui de S32 cite legitimement
 # l'ACWR de fin S32. On ne controle donc que le Rewind de la semaine en
 # cours, s'il existe -- pas simplement le dernier de la liste.
-_cur = dt.date.today().isocalendar()[1]
+_cur = _sem_plan(dt.date.today())
 _rw = [r for r in D.get("REWINDS", []) if r.get("id") == f"S{_cur}"]
 if _rw:
     rw = _rw[0]
@@ -313,7 +319,7 @@ try:
 
         # semaine courante
         cw = p.evaluate("typeof _curWeek==='function'?_curWeek():null")
-        cmp("semaine courante", dt.date.today().isocalendar()[1], cw, tol=0)
+        cmp("semaine courante", _sem_plan(dt.date.today()), cw, tol=0)
 
         if errs:
             ECARTS.append(f"erreurs JS pendant le calcul des KPI : {errs[0]}")

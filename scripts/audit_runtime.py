@@ -23,6 +23,12 @@ import sys
 # seance (une par semaine + toutes celles de la semaine courante) au lieu
 # des 132, ce qui ramene la duree de ~90 s a ~25 s. Le mode complet reste
 # la reference et doit etre lance sans argument.
+def _sem_plan(d):
+    """Semaine du plan, numérotation continue (lundi 9 mars 2026 = S11 ; 2027-W01 = S54)."""
+    import datetime as _d
+    return 11 + ((d - _d.timedelta(days=d.weekday())) - _d.date(2026, 3, 9)).days // 7
+
+
 RAPIDE = "--rapide" in sys.argv
 
 HTML = html_url()
@@ -190,7 +196,7 @@ def run():
         # ═══ 7. COHERENCE AFFICHEE : semaine courante ═══
         print("── 7. Coherence de la semaine courante ...")
         cw = p.evaluate("typeof _curWeek==='function'?_curWeek():null")
-        attendu = _dt.date.today().isocalendar()[1]
+        attendu = _sem_plan(_dt.date.today())
         if cw != attendu:
             ano("R9", f"_curWeek() renvoie {cw} — attendu {attendu} ({_dt.date.today().isoformat()})")
 

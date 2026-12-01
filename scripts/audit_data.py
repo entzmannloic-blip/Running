@@ -21,6 +21,12 @@ import re
 import datetime as dt
 from collections import Counter, defaultdict
 
+def _sem_plan(d):
+    """Semaine du plan, numérotation continue (lundi 9 mars 2026 = S11 ; 2027-W01 = S54)."""
+    import datetime as _d
+    return 11 + ((d - _d.timedelta(days=d.weekday())) - _d.date(2026, 3, 9)).days // 7
+
+
 DATA = os.path.join(WORK, "data.json")
 APPJS = os.path.join(WORK, "app.js")
 
@@ -52,7 +58,7 @@ for se in toutes:
     except Exception:
         bug("A1", f"S{se['_wk']} '{se.get('titre')}' : date illisible {se['date']!r}")
         continue
-    iso = dd.isocalendar()[1]
+    iso = _sem_plan(dd)
     if iso != se["_wk"]:
         bug("A1", f"S{se['_wk']} '{se.get('titre')}' date {se['date']} tombe en semaine ISO {iso}")
 
@@ -188,7 +194,7 @@ for wk in semaines_avec_seances_loggees:
     # La semaine EN COURS n'a pas encore de revue, c'est normal : elle
     # s'ecrit une fois la semaine bouclee. Le 'pass' precedent ne sautait
     # pas l'iteration, la semaine courante etait donc signalee a tort.
-    if wk == TODAY.isocalendar()[1]:
+    if wk == _sem_plan(TODAY):
         continue
     if wk not in sem_revue:
         bug("B1", f"S{wk} a des seances loggees mais AUCUNE revue de coach")
