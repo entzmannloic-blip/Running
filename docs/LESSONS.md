@@ -237,3 +237,9 @@ Les fichiers de travail `/tmp` sont volatils. Pour repartir :
 - Cause : le navigateur de test lit la vraie date du jour ; l'app change de comportement une fois la course passée.
 - Correctif : `scripts/test_regression.py` décale la date (`Date`) du navigateur au 8 novembre 2026, minuteurs réels (une fausse horloge complète faisait échouer les cartes T34 en CI). À rediscuter après le 28 novembre (SaintExpress) si la date figée devient trompeuse.
 - Suite (14 novembre 2026, build 302) : la première séance loguée plus d'un jour après la date figée faisait échouer T23 (carte du coach masquée : sa séance est « dans le futur » pour le navigateur de test). T23 ne garde plus que les Rewinds antérieurs à la date du test avant de redessiner la carte.
+
+## Service externe en panne (1er décembre 2026, build 307)
+
+- Symptôme : `verify` échouait sur T01 et T13 (« Failed to load resource: … 503 (Service Unavailable) »), deux fois de suite, sur une PR qui ne touchait que le CSS.
+- Cause : l'API météo (open-meteo) répondait 503 en CI. Le message de console ne contient pas l'URL, donc le filtre `"open-meteo" not in m.text` ne l'écartait pas.
+- Correctif : `scripts/test_regression.py` ignore aussi « Failed to load resource » quand la `location` du message est un hôte autre que le serveur local du test. Une vraie erreur JS ou un fichier local manquant échouent toujours.
