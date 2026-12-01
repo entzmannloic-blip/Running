@@ -2821,6 +2821,9 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":309,"date":"1 décembre 2026","sha":"","tag":"Accueil : titres à une seule taille, date alignée sur les cartes","items":[
+    "TITRES : le nom de la séance analysée devient le titre de la carte du coach (20 px, comme les autres cartes) ; « Le coach a analysé ta séance » redevient une étiquette.",
+    "ALIGNEMENT : la date en tête de l'Accueil s'aligne sur le texte des cartes."]},
   {"build":308,"date":"1 décembre 2026","sha":"","tag":"Accueil : la prochaine séance remonte dans le premier écran","items":[
     "COACH : sur l'Accueil, l'analyse de la dernière séance se réduit à sa première phrase ; « Lire l'analyse » ouvre le texte complet.",
     "SEANCE : une fourchette d'allure (5:50-6:25 /km) reste sur une ligne.",

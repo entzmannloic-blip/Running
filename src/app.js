@@ -893,7 +893,7 @@ function renderHeader(){
     +'<header class="ac-tete"><div class="ac-tete-l"><p class="ac-date">'+_acCap(_acJour(new Date(),true))+'</p>'
     +(_rc0_?'<span class="ac-puce or">'+_acEsc(_acCourtCourse(_rc0_))+' J-'+_rc0_.dn+'</span>':'')+'</div></header>'
     +_acSemaine(sc)
-    +'<section class="ac-carte ac-coach" id="ac-coach" aria-labelledby="ac-coach-h" hidden></section>'
+    +'<section class="ac-carte ac-coach" id="ac-coach" aria-labelledby="ac-coach-titre ac-coach-h" hidden></section>'
     +_acProchaine(_ps)
     +'<div id="wdg-meteo-slot">'+_wMeteo()+'</div>'
     +_acForme(_FORME_,_nudge)+_formeDetail
@@ -5268,8 +5268,8 @@ function carte(){const el=document.getElementById('ac-coach');if(!el)return;cons
   const titre=mt?mt[1]:t0,note=mt?mt[2].charAt(0).toUpperCase()+mt[2].slice(1):'',km=+r.km,al=String(r.allure||'').match(/^(\d+:\d\d)/);
   const ch=[['Distance',km>0?fN(km,2):null,'km'],['Allure',al?al[1]:null,'/km'],['Temps',r.temps||null,'']].filter(x=>x[1]);
   el.innerHTML=`<div class="ac-coach-t"><span class="ac-coach-ico" aria-hidden="true">${_acIco('rewind',20)}</span>`
-    +`<div class="ac-min"><h2 class="ac-coach-h" id="ac-coach-h">Le coach a analysé ta séance</h2><p class="ac-lb" id="ac-coach-quand">${_acEsc(leJour(s.date))}</p></div></div>`
-    +`<h3 class="ac-coach-titre">${_acEsc(titre)}</h3>${note?`<p class="ac-coach-note">${_acEsc(note)}</p>`:''}`
+    +`<div class="ac-min"><p class="ac-coach-h" id="ac-coach-h">Le coach a analysé ta séance</p><p class="ac-lb" id="ac-coach-quand">${_acEsc(leJour(s.date))}</p></div></div>`
+    +`<h2 class="ac-coach-titre" id="ac-coach-titre">${_acEsc(titre)}</h2>${note?`<p class="ac-coach-note">${_acEsc(note)}</p>`:''}`
     +`<div class="ac-chiffres">${ch.map(x=>`<div><p class="ac-lb">${x[0]}</p><p class="ac-n ac-n28">${_acEsc(x[1])}${x[2]?`<span class="ac-u">${x[2]}</span>`:''}</p></div>`).join('')}</div>`
     +`<p class="ac-coach-verdict" id="ac-coach-verdict"></p><div class="ac-puces" id="ac-coach-puces"></div>`
     +`<div class="ac-coach-btns"><button type="button" class="ac-btn ac-btn-o" onclick="ouvrirSeance('${w}',${i})">Lire l'analyse</button>`
