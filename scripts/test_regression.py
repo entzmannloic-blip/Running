@@ -84,10 +84,15 @@ def run():
         b = figer_date(pw.chromium.launch())
         p = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
         p.on("pageerror", lambda e: js_errors.append(str(e)[:200]))
-        # on ignore les erreurs reseau (meteo bloquee en sandbox)
+        # on ignore les erreurs reseau (meteo bloquee en sandbox) et les reponses en erreur
+        # d'un service externe (ex. open-meteo en 503) : le message n'a pas l'URL, sa location oui
+        def _externe(m):
+            u = (m.location or {}).get("url") or ""
+            return u.startswith("http") and not u.startswith(HTML.split("/index")[0].rstrip("/") + "/")
         p.on("console", lambda m: js_errors.append("console:" + m.text[:150])
              if m.type == "error" and "net::" not in m.text and "fetch" not in m.text.lower()
-             and "open-meteo" not in m.text else None)
+             and "open-meteo" not in m.text
+             and not ("Failed to load resource" in m.text and _externe(m)) else None)
 
         # ── T01 : l'app se charge sans erreur JS fatale ──
         p.goto(HTML, wait_until="load", timeout=20000)
