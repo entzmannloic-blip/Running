@@ -484,8 +484,8 @@ button.hm-cell{cursor:pointer;-webkit-tap-highlight-color:rgba(59,130,246,.4)}
 }
 :focus-visible{outline:2px solid var(--bleu);outline-offset:2px;border-radius:8px}
 /* lien d'évitement clavier */
-.skip-link{position:absolute;left:-9999px;top:0;z-index:200;background:#18181B;color:#fff;padding:10px 16px;border-radius:0 0 10px 0;font-weight:700;font-size:.875rem}
-.skip-link:focus{left:0}
+.skip-link{position:absolute;left:0;top:0;z-index:200;display:inline-flex;align-items:center;min-height:44px;background:#18181B;color:#fff;padding:0 16px;border-radius:0 0 10px 0;font-weight:700;font-size:.875rem;transform:translateY(-110%)}
+.skip-link:focus{transform:none}
 /* ===== Lot 1 — État vide réutilisable (ton boule de cristal) ===== */
 .empty-note{display:flex;gap:10px;align-items:flex-start;font-size:.8125rem;line-height:1.55;color:var(--texte-deux);
   background:var(--gris-fond);border:1px dashed var(--gris-clair);border-radius:12px;padding:12px 12px;margin-top:12px}
@@ -994,8 +994,8 @@ button.hm-cell{cursor:pointer;-webkit-tap-highlight-color:rgba(59,130,246,.4)}
 .crs-nom{font-size:.875rem;font-weight:700;color:var(--texte)}
 .crs-date{font-size:.75rem;color:var(--texte-trois)}
 .crs-go{flex:0 0 auto;font-size:.8125rem;font-weight:700;color:var(--primary-deux)}
-.fab-jump-week{position:fixed;bottom:92px;right:16px;z-index:95;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,#F4561D,#C2410C);color:#fff;border:none;border-radius:99px;padding:13px 20px;font-size:.9rem;font-weight:800;letter-spacing:.02em;box-shadow:0 6px 22px rgba(244,86,29,.55),0 0 0 3px rgba(244,86,29,.18);cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;pointer-events:none;transform:translateY(8px) scale(.96);transition:opacity .22s,transform .22s}
-.fab-jump-week.tab-plan-active.visible{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
+.fab-jump-week{position:fixed;bottom:92px;right:16px;z-index:95;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,#F4561D,#C2410C);color:#fff;border:none;border-radius:99px;padding:13px 20px;font-size:.9rem;font-weight:800;letter-spacing:.02em;box-shadow:0 6px 22px rgba(244,86,29,.55),0 0 0 3px rgba(244,86,29,.18);cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px) scale(.96);transition:opacity .22s,transform .22s,visibility 0s .22s}
+.fab-jump-week.tab-plan-active.visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition:opacity .22s,transform .22s,visibility 0s}
 @media(prefers-reduced-motion:reduce){.fab-jump-week{transition:opacity .01s}}
 /* ===== Cockpit hero metric (Sprint 2) ===== */
 .ck-hero{display:flex;align-items:stretch;justify-content:space-between;gap:var(--sp-4);background:linear-gradient(135deg,#18181B,#1e3a5f);border-radius:var(--rayon-lg);padding:var(--sp-5) var(--sp-5);margin-bottom:var(--sp-3);cursor:pointer;box-shadow:0 8px 24px rgba(24,24,27,.28);transition:transform .16s,box-shadow .16s}
@@ -1843,7 +1843,8 @@ body,.accueil{background:var(--bg-page)}
 .upd-banner button{min-height:44px;padding:0 var(--sp-4);border:none;border-radius:var(--rayon-pill);background:var(--primary);color:var(--blanc);font:inherit;font-weight:var(--fw-bold);cursor:pointer}
 /* Accessibilite : texte reserve aux lecteurs d'ecran, cible du lien d'evitement */
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-main:focus{outline:none}
+/* build 307 : plus de main:focus{outline:none} ; le focus clavier sur la page principale se voit */
+main:focus-visible{outline:2px solid var(--primary-deux);outline-offset:-2px}
 /* Lisibilite : le texte courant (phrases, commentaires) est a 13 px minimum ; 12 px reste reserve aux etiquettes */
 .ac-tip-t,.wdg-empty,.note-foot,.ck-hero-sig,.vo2-qual,.dc-sub,.kpi-r{font-size:var(--t-caption)}
 /* Contraste AA (4,5:1) : le texte utilise les variantes profondes, jamais --primary / --gris / --ok / --danger nus */
@@ -1923,7 +1924,8 @@ main:focus{outline:none}
 /* Barre d'onglets qui se rétracte (le bouton « En cours » la suit) */
 .botbar{transition:transform var(--d-etat) var(--ease)}
 .botbar.bb-cache{transform:translateY(calc(100% + 2px))}
-.fab-jump-week{transition:opacity var(--d-etat) var(--ease),transform var(--d-etat) var(--ease),translate var(--d-etat) var(--ease)}
+.fab-jump-week{transition:opacity var(--d-etat) var(--ease),transform var(--d-etat) var(--ease),translate var(--d-etat) var(--ease),visibility 0s var(--d-etat)}
+.fab-jump-week.tab-plan-active.visible{transition:opacity var(--d-etat) var(--ease),transform var(--d-etat) var(--ease),translate var(--d-etat) var(--ease),visibility 0s}
 .upd-banner{transition:translate var(--d-etat) var(--ease)}
 :root.bb-off .fab-jump-week,:root.bb-off .upd-banner{translate:0 calc(64px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){.botbar.bb-cache{transform:none}:root.bb-off .fab-jump-week,:root.bb-off .upd-banner{translate:none}}
@@ -2926,7 +2928,7 @@ svg.tr-go .tr-b{animation:trBarre var(--d-ecran) var(--ease) both;animation-dela
 <div id="boot-err" role="alert" hidden><p>Données indisponibles. Vérifie ta connexion puis réessaie.</p><button type="button" class="btn-nav" onclick="location.reload()">Réessayer</button></div>
 <script>
 (function(){
-var V="306",EAGER=["plan", "seances", "historique", "meta"];
+var V="307",EAGER=["plan", "seances", "historique", "meta"];
 function get(f){return fetch("data/"+f+".json?v="+V).then(function(r){if(!r.ok)throw new Error(f+" "+r.status);return r.json();});}
 function fail(){var l=document.getElementById("boot-load");if(l)l.hidden=true;var e=document.getElementById("boot-err");if(e)e.hidden=false;}
 var cl=null;

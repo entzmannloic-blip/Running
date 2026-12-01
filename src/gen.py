@@ -2821,6 +2821,10 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":307,"date":"1 décembre 2026","sha":"","tag":"Accessibilité : focus clavier visible, bouton caché hors du parcours clavier","items":[
+    "FOCUS : le contour orange réapparaît quand la page principale reçoit le focus au clavier (il était supprimé).",
+    "SEANCES : le bouton « Aller à la semaine en cours », caché hors de l'onglet Séances, n'est plus atteignable au clavier tant qu'il est invisible.",
+    "CLAVIER : le lien « Aller au contenu » fait 44 px de haut et ne part plus à 9999 px hors de l'écran."]},
   {"build":306,"date":"28 novembre 2026","sha":"","tag":"Log S48 seance 4 : SAINTEXPRESS 45 km du 28/11","items":[
     "SEANCE : S48 seance 4 loggee depuis Strava : SAINTEXPRESS 45 km, 46,17 km en 5:18:13 (6:54/km), FC 158/193, D+ 1134 m, Cascadia 19.",
     "CHAUSSURES : Cascadia 19 a 351 km.",
