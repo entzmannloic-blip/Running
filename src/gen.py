@@ -2295,7 +2295,7 @@ COUL={p["id"]:p["c"] for p in PHASES}
 # Strava et alerte des que l'ecart depasse 5 km.
 # Derniere resynchronisation : 28/08/2026.
 GEAR=[
-  {"marque":"HOKA","modele":"Clifton 10","km":1285},
+  {"marque":"HOKA","modele":"Clifton 10","km":1295},
   {"marque":"ASICS","modele":"Novablast 5 J","km":942},
   {"marque":"ASICS","modele":"Novablast 5 V","km":253},
   {"marque":"ASICS","modele":"Gel Pulse 16","km":240},
@@ -2822,6 +2822,9 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":314,"date":"5 decembre 2026","sha":"","tag":"Log S49 seance 2 : Sortie libre au ressenti du 05/12","items":[
+    "SEANCE : S49 seance 2 loggee depuis Strava : Sortie libre au ressenti, 10,01 km en 52:01 (5:12/km), FC 163/188, D+ 32 m, 4 °C, Clifton 10.",
+    "CHAUSSURES : Clifton 10 a 1295 km."]},
   {"build":313,"date":"1 décembre 2026","sha":"","tag":"Saison 2027 : le nouveau plan jusqu'au LUT","items":[
     "SÉANCES : les 18 semaines du nouveau plan (30 novembre → LUT du 4 avril), en 3 blocs : récupération et fondations, construction générale, spécifique LUT. Elles remplacent la régénération de fin de saison.",
     "FICHES : chaque séance clé et chaque sortie longue reprend le plan (but, échauffement, corps, retour au calme, critère de réussite, que faire si ça ne va pas) ; renfos A et B par phase ; footings vallonnés avec leur jeu du jeudi ; bonus en option.",
