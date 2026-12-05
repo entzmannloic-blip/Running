@@ -1,0 +1,105 @@
+{
+ "seance": {
+  "chaussure_realise": "HOKA Clifton 10",
+  "date": "2026-12-05",
+  "titre": "Sortie libre au ressenti",
+  "sous": "10 km sans regarder la montre, finish appuyé",
+  "segments": [
+   {
+    "nom": "Allure libre",
+    "role": "6 km a 5:26/km, FC 158.",
+    "duree": 1958,
+    "couleur": "bleu",
+    "bloc": "—",
+    "hauteur": 60
+   },
+   {
+    "nom": "Accélération",
+    "role": "3 km a 5:02/km, FC 170.",
+    "duree": 906,
+    "couleur": "orange",
+    "bloc": "—",
+    "hauteur": 72
+   },
+   {
+    "nom": "Finish",
+    "role": "Km 10 a 4:22/km, FC 180.",
+    "duree": 262,
+    "couleur": "rouge",
+    "bloc": "—",
+    "hauteur": 80
+   }
+  ]
+ },
+ "realise": {
+  "statut": "fait",
+  "temp": 4,
+  "km": 10.01,
+  "temps": "52:01",
+  "allure": "5:12/km",
+  "fc_moy": 163,
+  "fc_max": 188,
+  "re": 149,
+  "cadence": 171,
+  "elevation_gain": 32,
+  "kcal": 791,
+  "terrain": "route",
+  "commentaire": "Realise : 10,01 km en 52:01 de deplacement, 5:12/km, FC 163 moy / 188 max, D+ 32 m, 4 °C, HOKA Clifton 10.",
+  "pr": 3,
+  "ach": 4,
+  "pr_detail": [],
+  "splits": [
+   {
+    "km": 1,
+    "allure": "5:37",
+    "fc": 147
+   },
+   {
+    "km": 2,
+    "allure": "5:23",
+    "fc": 156
+   },
+   {
+    "km": 3,
+    "allure": "5:31",
+    "fc": 161
+   },
+   {
+    "km": 4,
+    "allure": "5:24",
+    "fc": 160
+   },
+   {
+    "km": 5,
+    "allure": "5:24",
+    "fc": 161
+   },
+   {
+    "km": 6,
+    "allure": "5:19",
+    "fc": 162
+   },
+   {
+    "km": 7,
+    "allure": "5:03",
+    "fc": 169
+   },
+   {
+    "km": 8,
+    "allure": "5:06",
+    "fc": 170
+   },
+   {
+    "km": 9,
+    "allure": "4:57",
+    "fc": 172
+   },
+   {
+    "km": 10,
+    "allure": "4:22",
+    "fc": 180
+   }
+  ],
+  "strava_id": "21235107992"
+ }
+}
