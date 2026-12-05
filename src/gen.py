@@ -426,12 +426,9 @@ W(46,[ef(5,35,recovery=True), ef(7,45,recovery=True), ef(8,50), renfo(opt=True)]
 W(47,[ef(10,60), trailsess(14,110,"relief & descente","Réveil trail : montées/descentes, technique."), ef(11,66,strides=True), trailsess(18,140,"longue trail nocturne","Sortie longue trail, portion de nuit pour la SaintExpress.")])
 # SaintExpress
 W(48,[ef(8,50), trailsess(10,75,"activation nocturne","Mise en jambe trail + frontale, court."), ef(6,38,recovery=True), race("saintexpress")])
-# Régénération
-W(49,[ef(8,50,recovery=True), ef(10,62), ef(12,75,desc="Course libre, sans montre si tu veux.")])
-W(50,[ef(10,62,strides=True), ef(11,66), ef(12,75), longrun(16,100,fuel=False,desc="On réveille doucement la longue.")])
-W(51,[ef(11,66,strides=True), thresh(11,64,2,8,"Première qualité de la base d'hiver."), ef(12,72), longrun(18,108,fuel=False)])
-W(52,[ef(10,62,recovery=True), ef(11,66,strides=True), ef(12,75), renfo(opt=True)])
-W(53,[ef(9,55,recovery=True), ef(11,66), ef(12,75,desc="Bilan de saison, cap vers 2027.")])
+# Saison 2026-2027 (plan docs/saison-2027) : S49 = plan S1 (30 nov. 2026) -> S66 = LUT (4 avril 2027)
+from saison2027 import SEMAINES27, META27, PHASES27, CLASSIQUE27
+for _n27, _ss27 in SEMAINES27.items(): W(_n27, _ss27)
 
 def rpe_num(s):
     r=s["metriques"].get("RPE","")
@@ -439,6 +436,7 @@ def rpe_num(s):
     nums=[float(x) for x in re.findall(r"\d+\.?\d*", r)]
     return round(sum(nums)/len(nums),1) if nums else 5.0
 CLASSIQUE={"EF aérobie","EF + technique","Récupération active","PPG — dos, gainage, chaîne post.","Mobilité","Sortie longue"}
+CLASSIQUE|=CLASSIQUE27
 def cat_of(s): return "classique" if s["type"] in CLASSIQUE else "specifique"
 
 import re as _re
@@ -570,8 +568,8 @@ for n,ss in WEEKS.items():
     arr=[]
     for i,s in enumerate(ss):
         s=dict(s); s["num"]=i+1; s["id"]=i+1; s["rpe"]=rpe_num(s); s["cat"]=cat_of(s); s["realise"]={"statut":"a_faire"}; arr.append(s)
-    for s,sh in zip(arr, assign_shoes(arr,n)): s["chaussure"]=sh
-    for s in arr: s["nutrition"]=nutrition_for(s)
+    for s,sh in zip(arr, assign_shoes(arr,n)): s["chaussure"]=s.get("chaussure") or sh  # saison 2027 : chaussure fixée par la séance si besoin
+    for s in arr: s["nutrition"]=s.pop("nutri",None) or nutrition_for(s)
     date_for(arr, n)
     if n==25:
         arr[3]["date"]="2026-06-18"   # sortie longue avancée au jeudi (départ vendredi chez parents)
@@ -601,7 +599,7 @@ for n,ss in WEEKS.items():
           "commentaire":"Footing facile 10,1 km en 1h pile, allure régulière ~5:56/km le long des berges. Effort relatif 58 (plus bas que S25-1) — un vrai easy.",
           "pr":0,"ach":0,"pr_detail":[],
           "revue":_REVUE_FICHIER}
-    elif 26<=n<=53:
+    elif 26<=n<=48:
         _FT={"Seuil (puissance aérobie)":"seuil","Spécifique marathon":"allure-marathon",
              "Sortie longue":"sortie-longue","Sortie longue spécifique":"sortie-longue",
              "Spécifique trail (vallonné)":"deraille",
@@ -620,6 +618,9 @@ for n,ss in WEEKS.items():
         # Renfo jamais realise : statut clarifie retroactivement pour qu'il ne
         # reste pas indefiniment en 'a faire' six semaines apres la date.
         arr[3]["realise"]={"statut":"skipped","km":0,"temps":"—","allure":"—","fc_moy":0,"fc_max":0,"re":0,"rpe_ressenti":0,"commentaire":"Non réalisée — semaine de canicule persistante (40 °C le jour, 30 °C la nuit) ayant déjà coûté deux séances. Le renforcement n'a pas été rattrapé.","pr":0,"ach":0,"pr_detail":[],"revue":_REVUE_FICHIER}
+    for s in arr:  # saison 2027 : fichier .fit des séances clés (src/genfit.py)
+        _sl27=s.pop("fitslug",None)
+        if _sl27: s["fit"]=f"fit/S{n}-{s['num']}-{_sl27}.fit"
     SEANCES_BY_WEEK[str(n)]=arr
     if n==27:
         arr[0]["date"]="2026-06-29"
@@ -1085,12 +1086,8 @@ META=[
 (46,'transition','Récup marathon',22,'Légère','100 % facile',"Récupération marathon très progressive : footings très faciles, mobilité."),
 (47,'transition','Rappels trail',55,'Modérée','≈ 80 % facile · 20 % trail',"Réveil trail : descente, nocturne — sert aussi le D+ de la SaintExpress."),
 (48,'saintexpress','Semaine SaintExpress',60,'Course','—',"Mise en jambe + SaintExpress 45 km (28-29 nov). Objectif B, au plaisir. (15 km + 45 km course.)"),
-(49,'regen','Coupure active',30,'Légère','100 % facile',"Récupération de fin de saison : course libre."),
-(50,'regen','Reprise libre',42,'Légère','≈ 95 % facile',"Footings plaisir, on réécoute le corps."),
-(51,'regen','Base d\'hiver',50,'Modérée','≈ 85 % facile · 15 % qualité',"Remise en route de la base aérobie + première qualité."),
-(52,'regen','Fêtes — entretien',38,'Légère','100 % facile',"Entretien léger pendant les fêtes."),
-(53,'regen','Bilan & 2027',30,'Légère','≈ 95 % facile',"Clôture de saison, bilan, pistes 2027."),
 ]
+META+=META27
 SEMAINES=[{"num":n,"phase":p,"theme":t,"km":k,"statut":"ouverte","charge":c,"repartition":r,"objectif":o} for (n,p,t,k,c,r,o) in META]
 # Revues de semaine post-bilan
 
@@ -2278,8 +2275,8 @@ PHASES=[
  {"id":'affutage',"nom":'Affûtage marathon',"c":YELLOW,"sem":'S44 – S45',"role":"Décharge progressive (Bosquet) : volume en baisse, intensité courte maintenue, fraîcheur pour le 8 nov."},
  {"id":'transition',"nom":'Transition & bascule trail',"c":TEAL,"sem":'S46 – S47',"role":"Récup marathon progressive puis réveil des jambes de trail."},
  {"id":'saintexpress',"nom":'SaintExpress 45 km',"c":RED,"sem":'S48',"role":"Objectif B sur les acquis : nocturne, hivernal, au plaisir."},
- {"id":'regen',"nom":'Régénération fin de saison',"c":'#A1A1AA',"sem":'S49 – S53',"role":"Décompression, course libre, entretien de la base, cap vers 2027."},
 ]
+PHASES+=PHASES27
 COUL={p["id"]:p["c"] for p in PHASES}
 # ═══════════════════════════════════════════════════════════════════
 # GEAR — kilometrage du parc chaussures
@@ -2305,7 +2302,7 @@ GEAR=[
   {"marque":"Brooks","modele":"Cascadia 19","km":351},
   {"marque":"ASICS","modele":"Magic Speed 4","km":93},
 ]
-RACES=[{"nom":"Run In Lyon — Semi","date":"2026-10-04","dossier":"runinlyon"},{"nom":"Marathon de Nice","date":"2026-11-08","dossier":"nice"},{"nom":"SaintExpress","date":"2026-11-28","dossier":"saintexpress"}]
+RACES=[{"nom":"Run In Lyon — Semi","date":"2026-10-04","dossier":"runinlyon"},{"nom":"Marathon de Nice","date":"2026-11-08","dossier":"nice"},{"nom":"SaintExpress","date":"2026-11-28","dossier":"saintexpress"},{"nom":"LUT — Lyon Urban Trail","date":"2027-04-04","semaine":66,"debut":49},{"nom":"SaintéLyon 80 km","date":"2027-11-27"}]
 
 # ===== DOSSIERS DE COURSE (modale au clic sur le badge) =====
 DOSSIERS={
@@ -2825,6 +2822,12 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":313,"date":"1 décembre 2026","sha":"","tag":"Saison 2027 : le nouveau plan jusqu'au LUT","items":[
+    "SÉANCES : les 18 semaines du nouveau plan (30 novembre → LUT du 4 avril), en 3 blocs : récupération et fondations, construction générale, spécifique LUT. Elles remplacent la régénération de fin de saison.",
+    "FICHES : chaque séance clé et chaque sortie longue reprend le plan (but, échauffement, corps, retour au calme, critère de réussite, que faire si ça ne va pas) ; renfos A et B par phase ; footings vallonnés avec leur jeu du jeudi ; bonus en option.",
+    "ZONES : les FC et allures du plan sont converties vers tes zones de l'app (footings ≤ 150, EF 5:50-6:25/km).",
+    "MONTRE : fichier .fit pour chaque séance clé et chaque sortie longue.",
+    "COURSES : LUT (4 avril) et SaintéLyon 80 km (27 novembre) dans À venir, dates à confirmer."]},
   {"build":312,"date":"1 décembre 2026","sha":"","tag":"L'app passe en 2027 : semaines du plan au-delà de décembre","items":[
     "SEMAINES : numérotation continue au-delà de 2026 (4 janvier 2027 = semaine 54 en interne). La semaine en cours, l'Accueil, le plan et le Cockpit restent justes en janvier.",
     "AFFICHAGE : la saison 2026-2027 se lit S1, S2… comme le plan (S1 = semaine du 30 novembre).",
