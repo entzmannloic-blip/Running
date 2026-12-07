@@ -177,4 +177,25 @@ Les corrections sont regroupées en lots, dans l'ordre où les séances arrivent
 
 ---
 
+## 6. Les décisions de Loïc (7 décembre 2026)
+
+| Question | Réponse | Ce que fait la phase 2 |
+|---|---|---|
+| Chaussures | Pas de chaussures neuves : le parc actuel reste | Réaffecter les footings selon les conventions (Gel Pulse 16, Novablast 5 J, Clifton 10 pour les décrassages courts) et réserver la Novablast 5 V à la reco et au LUT. Corriger `assign_shoes` en conséquence. |
+| Volume de l'hiver | **Accepté** | Sortie longue de S13 (28/02) à 2h45-3h, ~1 000 m D+ ; S17 en semaine complète (~45 km). |
+| Reco du Pilatrail, sam. 1er mai | **Accepté** (« pourquoi pas ») | 4 h sur le tracé en S22 ; repli : 4 h dans les Monts du Lyonnais avec la plus longue descente disponible. |
+| Reco du LUT, sam. 27 mars | **Compliqué** : semaine qui suit le mariage (19-21 mars) | Proposition à confirmer ci-dessous. |
+| Pic du bloc 3 (58-60 km), test montée n°3 le 13 avril | Pas de réponse explicite | Propositions de l'audit retenues par défaut, à confirmer au lot 3. |
+
+**Reco du LUT : la proposition (à confirmer).**
+- **Avancer la reco au dimanche 14 mars (S15)**, à la place de la sortie longue de S15, qui contenait déjà 2 × 10' à effort de course : la charge est équivalente (~2 h, ~700 m D+).
+  - Départ à 9 h, petit-déjeuner à l'heure du jour J.
+  - 30' à allure de course sur le parcours du 25 km ; si la trace 2027 n'est pas encore publiée, sur les sections connues (Fourvière, Saint-Jean, Croix-Rousse, escaliers).
+  - Ravitaillement répété comme le jour J (40', 1h20).
+- **Pourquoi c'est bien à J-21.** Il reste 3 semaines pour ajuster l'allure, le ravito et les chaussures. Le mariage n'est pas pris en sandwich entre deux grosses séances.
+- **S17 (22-28 mars), semaine complète.** La sortie longue devient libre de jour : 1h45-2h vallonnée dans Lyon, avec escaliers et 2 × 10' à effort de course, le jour qui convient après le mariage. C'est le dernier stimulus spécifique, sans contrainte de date.
+- **Variante.** Découper la reco en sections du parcours dans les footings vallonnés du jeudi, de S11 à S15. Cela répond aussi au manque d'escaliers relevé par l'audit.
+
+---
+
 *Sources des dates : site officiel du Lyon Urban Trail (35 km et format 2027), Lyon Capitale, Sas Départ ; agenda du Département de la Loire, Loire Tourisme, Sportips et Werun pour le Pilatrail ; la date 2027 de la SaintéLyon n'était pas publiée le 7 décembre 2026.*
