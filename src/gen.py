@@ -2822,6 +2822,8 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":317,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : audit coach du plan","items":[
+    "DOCUMENTATION : audit de coaching du plan 2026-2027 (113 séances, du 30 novembre au LUT) : cohérence de chaque séance, périodisation jusqu'au Pilatrail et à la SaintéLyon, corrections proposées. Aucun changement visible dans l'app."]},
   {"build":316,"date":"7 décembre 2026","sha":"","tag":"Lisibilité : textes plus contrastés","items":[
     "LISIBILITÉ : les textes secondaires gris clair passent en gris plus foncé, et les valeurs en vert, ocre ou orange du Cockpit prennent leur teinte foncée : tout se lit mieux au soleil.",
     "DOSSIER DE COURSE : les altitudes et les kilomètres du profil du parcours sont enfin lisibles (ils étaient minuscules), pastilles du plan de course plus contrastées.",
