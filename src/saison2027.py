@@ -178,6 +178,13 @@ _RA = {
         ("Squat bulgare lesté · 6 / jambe", "Descente 3 s, remontée dynamique. Sac de {C} selon le repère de charge."),
         ("Step-down lesté, marche haute · 8 / jambe", "Descente contrôlée."),
         ("Mollets 1 jambe lestés, descente 3 s · 12 / jambe", "Tendons d'Achille pour les escaliers.")]),
+    4: ("Phase 4 · excentrique descente", 25, [  # bloc 3 (S22 →) : avancée pour le Pilatrail (audit A, §6.3)
+        ("Échauffement", "3' : montées de genoux + 10 squats légers."),
+        ("Step-down lent lesté, marche haute · 8 / jambe", "Descente en 4-5 s, genou dans l'axe du pied, remontée sur les deux jambes. Le geste exact de la descente, freiné et contrôlé."),
+        ("Squat excentrique 5 s · 8", "Sac de {C}. Descente en 5 s jusqu'aux cuisses parallèles, remontée normale. Les quadriceps apprennent à freiner sous charge."),
+        ("Fente arrière depuis une marche · 8 / jambe", "Debout sur une marche, grand pas en arrière vers le bas, descente contrôlée en 3 s : la « fente descendante », celle des marches hautes de sentier."),
+        ("Réceptions depuis une marche · 5", "{S} séries : se laisser tomber d'une marche de 30-40 cm, réception sur deux pieds, souple et silencieuse, genoux dans l'axe, tenir 2 s. Pas de rebond : on apprend à amortir."),
+        ("Mollets 1 jambe lestés, descente 3 s · 12 / jambe", "Talon dans le vide au bord d'une marche : les mollets freinent aussi dans les descentes raides.")]),
 }
 _RB = {
     1: ("Phase 1", [("Planche · 40 s", "Corps aligné, fessiers serrés."), ("Planche latérale · 30 s / côté", "Hanche haute."),
@@ -211,7 +218,7 @@ def renfoA(phase, jour, tours=3, note="", pourquoi="Quadriceps et mollets anti-d
     ex = [(_plus(a, plus), b.replace("{S}", str(series)).replace("{C}", charge)) for a, b in ex]
     if sans:  # exercice retiré de cette séance (par début de nom)
         ex = [e for e in ex if not e[0].startswith(sans)]
-    circuit = (f"{tours} tours" if phase < 3 else f"circuit force {tours} tours") + ", 1' de récup entre les tours, sans pause entre les exercices d'un tour."
+    circuit = (f"{tours} tours" if phase < 3 else f"circuit force {tours} tours" if phase == 3 else f"circuit excentrique {tours} tours") + ", 1' de récup entre les tours, sans pause entre les exercices d'un tour."
     struct = [ex[0], ("Circuit", circuit + (" " + note if note else ""))] + ex[1:]
     return fiche(f"Renfo A — {nom}", "PPG — renfo A (force)", f"Force des jambes et excentrique · {tours} tours", 0, mins, jour, pourquoi,
                  _st(*struct), "Le muscle qui freine, comme en descente : ta réserve de quadriceps pour la 2e moitié de la SaintéLyon.",
@@ -292,7 +299,7 @@ def test_montee(jour, n, but, critere, sinon, course=False, km=9, dur=60):
 
 
 def longue(dur, km, dplus, lieu, jour, but, corps, critere, sinon, prises=(), echauf="15' en Z1-Z2.", w=15, retour="10' en Z1.", c=10,
-           titre=None, extra=(), blocs=None, nutri=None, shoe=CASC, benef=None, fill=64):
+           titre=None, extra=(), blocs=None, nutri=None, shoe=CASC, benef=None, fill=64, allure=P_EF, fc=F_EF):
     s = [sg("Échauffement", echauf, w, cible="ef")]
     t = w
     fin_corps = dur - c
@@ -324,7 +331,7 @@ def longue(dur, km, dplus, lieu, jour, but, corps, critere, sinon, prises=(), ec
                  benef or "La séance la plus importante pour la SaintéLyon : durée, dénivelé, nutrition.",
                  "Si ça ne va pas : " + sinon + " Douleur qui modifie ta foulée : on coupe.",
                  [{"titre": "Critère de réussite", "texte": critere},
-                  {"titre": "Marche active", "texte": MARCHE}], accent=OCRE, fill=fill, rpe="4-5", typm="Longue", dplus=dplus,
+                  {"titre": "Marche active", "texte": MARCHE}], accent=OCRE, fill=fill, rpe="4-5", typm="Longue", dplus=dplus, allure=allure, fc=fc,
                  segs=s, fit="sortie-longue", nutri=nutri, shoe=shoe,
                  legende=[{"c": GREEN, "l": "Facile / EF"}] + ([{"c": GRIS, "l": "Prise alimentaire"}] if prises else [])
                  + ([{"c": PRIM, "l": "Effort course"}] if blocs else []))
@@ -758,6 +765,264 @@ def _lut():
 
 SEMAINES27[66].append(_lut())
 
+# ── BLOC 3 — Trail & montagne → Pilatrail (S19-S25, 5 avril → 23 mai) ──
+# Esquisse de l'audit coach (docs/saison-2027/AUDIT-COACH.md §3.2, audit A §6.3), validée par Loïc le 7/12/2026 :
+# 1 semaine de récupération, 4 de charge, 2 d'affûtage ; pic à ~59 km et ~2 100 m D+ (et non 65-80 km) ;
+# sortie longue 1h30 → 2h45 → 3h15 → 4 h (reco du 1er mai) → week-end choc ; descente dédiée en S21 ;
+# renfo excentrique dès S22 ; nutrition 50 → 60-70 g/h ; allure Pilatrail = plafond de FC (provisoire, recalé au lot 2).
+PLAF = "FC ≤ 150 sur le plat, ≤ 160 en montée"
+FC_PLAF = "≤ 150 plat · ≤ 160 montée"
+
+
+def _al(km, dur):
+    """Allure moyenne réaliste d'une sortie en montagne (marche comprise) : 25 km en 240 min -> '~9:36/km de moyenne (FC plafonnée)'."""
+    t = dur * 60 / km
+    return f"~{int(t // 60)}:{int(t % 60):02d}/km de moyenne, marche comprise (FC plafonnée)"  # plafond provisoire de l'allure ultra (audit A §7) : à recaler au lot 2
+C_PLAF = {"titre": "L'allure Pilatrail",
+          "texte": f"{PLAF}, marche active dès ~15 % de pente ou dès que la FC dépasse le plafond. C'est l'allure de 6-7 h d'effort, et le brouillon de celle de la SaintéLyon : "
+                   "la SaintExpress, courue à FC 158 de moyenne, a montré ce que coûte une allure trop haute."}
+
+
+def _n_course(titre, g, prises_txt, solide=None, eau="500-750 ml par heure, avec du sel (boisson d'effort ou pastilles) au-delà de 3 h."):
+    items = [("Prises", prises_txt), ("Quantité", g)]
+    if solide:
+        items.append(("Solide salé", solide))
+    items += [("Eau", eau),
+              ("Où", "Dans les passages calmes : montée en marche ou plat, FC sous ~150. Jamais en pleine descente ni à FC haute : c'est la leçon de la SaintExpress."),
+              ("Carnet", "Produit, quantité, heure, FC au moment de la prise, tolérance. Le menu du 23 mai se décide sur ces notes.")]
+    return _nutri(titre, *items)
+
+
+def descente(jour):
+    s = (_ech(20, lignes=2)
+         + sum([[sg(f"Descente {i + 1}/6", "3' de descente rapide et relâchée : pas courts et rapides, pieds légers, regard 5-10 m devant.", 3, "bleu", "effort", "×6")]
+                + ([sg(f"Remontée {i + 1}", "~5' de remontée en marche active, Z2.", 5, "orange")] if i < 5 else []) for i in range(6)], [])
+         + [sg("Retour au calme", "10' en Z1 sur le plat.", 10, cible="ef")])
+    return cle("Descentes 6 × 3'", "Descente — excentrique", "6 × 3' de descente rapide sur sentier · remontée en marche active", 11, 78, jour,
+               "La première vraie séance de descente du printemps, à 5 semaines du Pilatrail. Les quadriceps s'adaptent dès la première grosse séance de descente : "
+               "les courbatures des suivantes (reco, week-end choc, course) seront bien moindres. C'est pour ça qu'elle arrive tôt, et pas la semaine de course.",
+               "20' en Z2 jusqu'en haut d'un sentier de 8-12 % (Monts d'Or : Mont Cindre ou Mont Thou ; à défaut, les chemins de Fourvière) + 3' de gammes + 2 lignes droites.",
+               "6 × 3' de descente rapide sur sentier roulant, RPE 6-7 : pas courts et rapides (fréquence avant amplitude), pieds légers et silencieux, regard 5-10 m devant, "
+               "bras un peu écartés pour l'équilibre, buste légèrement en avant (jamais en arrière, assis sur les talons). Remontée en marche active (~5', Z2) : c'est la récup. "
+               "~400 m de descente au total.",
+               "10' en Z1 sur le plat.",
+               "La 6e descente aussi rapide et aussi silencieuse que la 1re, sans douleur au genou.",
+               "4 descentes au lieu de 6. Douleur au genou ou sous la rotule → stop, retour en marchant.",
+               s, "descente", accent=PRIM, fill=62, rpe="6-7", allure="rapide en descente, à l'aise", fc="Z2-Z3 (la FC monte peu en descente)",
+               typm="Descente", shoe=CASC, dplus=400,
+               extra=[("Les courbatures", "Elles culminent 24 à 72 h après (jeudi-vendredi) : c'est normal et c'est le but. Jeudi, on ne descend pas vite. Elles ne doivent plus être là dimanche.")],
+               benef="Les quadriceps apprennent à freiner : c'est ce qui décidera du Pilatrail (finir en courant les descentes) et de la SaintéLyon, qui finit en descente vers Lyon.")
+
+
+def seuil_cote(jour):
+    s = _ech(15) + reps(3, "Seuil en côte", "10' en montée de 4-6 %, haut de Z3-bas de Z4, RPE 7.", 10, 5, "Redescente au trot (~5').", cible="effort") \
+        + [sg("Retour au calme", "10' en Z1.", 10, cible="ef")]
+    return cle("Seuil en côte 3 × 10'", "Seuil en côte (puissance aérobie)", "3 × 10' en faux-plat montant, confortablement dur", 12, 70, jour,
+               "Le seuil en montée, c'est ce qui rend l'allure Pilatrail confortable : plus ton seuil monte, plus le plafond de 160 en montée devient une allure facile. "
+               "Après le seuil sur le plat (S14) et les côtes longues (S15), on assemble les deux.",
+               "15' en Z2 + 3' de gammes + 3 lignes droites, jusqu'au pied d'une longue montée de 4-6 %.",
+               "3 × 10' en montée régulière de 4-6 %, haut de Z3 à bas de Z4 (160-172), RPE 7 : « confortablement dur », tu pourrais dire 3-4 mots. "
+               "En courant du début à la fin (la pente est douce). Récup en redescendant au trot (~5').",
+               "10' en Z1.", "Le 3e bloc au même effort et au même point d'arrivée (± 50 m) que le 1er, sans dépasser 172.", "2 × 10', ou 3 × 8'.",
+               s, "seuil-cote", accent=GRIS, fill=70, rpe="7", fc="haut de Z3-bas de Z4 (160-172)", typm="Seuil côte", shoe=CASC, dplus=400,
+               extra=[("Le parcours", "Une longue route ou piste en faux-plat montant de 4-6 % sur 2 km environ (Monts d'Or, côté Saint-Cyr ou Saint-Didier). Pas de montée trouvée : 3 × 10' sur tapis à 5 %.")],
+               benef="Élever le seuil en montée : l'allure Pilatrail devient plus facile, et le plafond de FC de la SaintéLyon aussi.")
+
+
+def cotes_pilat(jour):
+    s = _ech(15) + reps(5, "Montée", "3' en montée à effort Pilatrail : FC ≤ 160, marche active si la pente dépasse ~15 %.", 3, 3, "Redescente au trot.", coul="bleu") \
+        + [sg("Descente propre", "10' de descente continue, relâchée, à l'allure de course.", 10, "bleu", "effort"), sg("Retour au calme", "10' en Z1.", 10, cible="ef")]
+    return cle("Montées à effort Pilatrail 5 × 3' + 10' de descente", "Spécifique trail", "Répéter l'allure de course en montée et en descente · sans fatigue", 10, 67, jour,
+               "À 12 jours de la course, on ne construit plus : on répète. 5 montées au plafond de FC du jour J, puis une longue descente à l'allure de course, pour que le geste "
+               "et le rythme soient automatiques le 23 mai.",
+               "15' en Z2 + 3' de gammes + 3 lignes droites, jusqu'au pied d'une côte de 8-15 % (Fourvière ou Monts d'Or).",
+               "5 × 3' en montée à effort Pilatrail : " + PLAF.split(", ")[1] + ", course lente ou marche active selon la pente. Récup en redescendant au trot (~3'). "
+               "Puis 10' de descente continue à l'allure de course : relâché, pas courts, regard loin.",
+               "10' en Z1.", "Les 5 montées sous 160 sans y penser, et une descente fluide du début à la fin.",
+               "3 montées, et la descente en 5'.",
+               s, "effort-pilat", accent=PRIM, fill=52, rpe="5-6", fc="≤ 160 en montée", typm="Effort Pilatrail", shoe=CASC, dplus=350,
+               benef="Automatiser l'allure de course en montée et en descente, sans fatigue avant l'affûtage.")
+
+
+def rappel_z3(jour):
+    s = _ech(15) + reps(4, "Côte", "2' en côte, Z3 (154-167), RPE 6-7.", 2, 2, "Redescente en marchant.") + [sg("Retour au calme", "10' en Z1.", 10, cible="ef")]
+    return cle("Rappel côte 4 × 2' en Z3", "Côtes — force / économie", "Garder du tonus à J-5 · 4 × 2' en Z3", 7, 44, jour,
+               "Une touche d'intensité à J-5, sans fatigue : les jambes restent vives sans rien demander à la réserve.",
+               "15' en Z2 + 3' de gammes + 3 lignes droites, jusqu'au pied d'une côte.",
+               "4 × 2' en côte, Z3 (154-167), RPE 6-7 : soutenu, jamais à fond. Récup en redescendant en marchant.",
+               "10' en Z1.", "Tu finis avec l'impression d'en avoir gardé, sans courbatures le lendemain.",
+               "jambes lourdes ou nuit courte → 4 lignes droites sur le plat, sans côte.",
+               s, "rappel-cotes", fill=48, rpe="6-7", fc="Z3 (154-167)", typm="Rappel côtes",
+               benef="Rappel d'intensité à J-5, sans fatigue.")
+
+
+SEMAINES27[67] = [  # S19 · 5 → 11 avril (récupération du LUT)
+    recup(30, 5, MER, "Footing de reprise 30'", "Le premier footing après le LUT, si les jambes sont d'accord. Courbatures encore marquées → 30-45' de marche à la place.",
+          extra=("Lundi et mardi", "Repos : marche 30-45' si tu en as envie. Mardi soir, bilan du bloc 2. Pas de renfo avant jeudi.")),
+    footing(45, 7.5, JEU, "La foulée revient, toujours sans forcer."),
+    renfoA(3, JEU, tours=2, series=2, charge="6-8 kg", sans="Sauts", note="Sans les sauts, sac de 6-8 kg : on relance la force sans chocs, 4 jours après le LUT.",
+           pourquoi="Reprendre la force sans chocs, 4 jours après le LUT."),
+    footing(40, 6.5, SAM, "Du volume facile, sur le plat."),
+    renfoB(3, SAM),
+    longue(90, 13, 400, "Monts d'Or", DIM,
+           "Retrouver la durée et les chemins, 7 jours après le LUT, sans rien construire : c'est le pont vers la reprise trail de lundi.",
+           "1h05 en Z2 vallonné sur chemins, marche active dans les pentes raides. Une prise à 45' pour garder l'habitude.",
+           "Tu finis frais, avec l'envie d'en faire plus. Aucune douleur.", "1h15, ou 1 h sur le plat si les jambes du LUT sont encore là.",
+           prises=(45,), nutri=_n_sl("Une prise à 45' (30 g).", g="30 g"), titre="Sortie vallonnée 1h30 · Monts d'Or",
+           benef="Retrouver la durée et les sentiers après le LUT, sans fatigue."),
+]
+SEMAINES27[68] = [  # S20 · 12 → 18 avril (reprise trail)
+    footing(55, 8.5, LUN, "5e mesure de la boucle, 8 jours après le LUT.", boucle=True),
+    renfoB(3, LUN),
+    test_montee(MAR, 3, "Mesurer l'hiver entier, 9 jours après le LUT, dans les mêmes conditions de fraîcheur que les n°1 et n°2 (après une semaine légère).",
+                "Chrono plus rapide que le n°2, ou même chrono avec une FC moyenne plus basse.",
+                "jambes encore lourdes du LUT, pluie ou vent fort → décale au jeudi 15 (et le footing vallonné au mardi). Un test ne vaut que s'il est comparable."),
+    renfoA(3, MER, tours=2, series=2, charge="8-10 kg", note="Retour à la phase 3 complète, sauts compris, sac de 8-10 kg.",
+           pourquoi="Retrouver la force et les sauts avant la descente de S21."),
+    vallonne(65, 9.5, JEU, "marche active", "5 × 4' en côte mixte à Fourvière (montée du Chemin-Neuf, escaliers) : course tant que la pente est douce, marche active dès qu'elle dépasse ~15 %, "
+             "FC ≤ 160. Buste penché, mains sur les cuisses, petits pas rapides. Redescente en trottinant.",
+             "Au Pilatrail, tu marcheras 2 h sur 6 : la marche active devient une allure de travail, pas un repos.", lieu="Fourvière / Saint-Just"),
+    longue(165, 21, 1000, "Monts du Lyonnais", DIM,
+           "La reprise trail : 1 000 m de D+ et 2h45, la plus longue depuis S13. On remet la durée et le dénivelé avant d'ajouter la descente la semaine prochaine.",
+           f"2h20 en Z2 sur chemins, à l'allure Pilatrail ({PLAF}), marche active dans les pentes raides. Prises toutes les 40' (30-35 g, ~50 g/h), ~500 ml d'eau par heure.",
+           "FC sous le plafond dans les montées grâce à la marche, les 4 prises passées sans gêne, et des quadriceps encore présents dans la dernière descente.",
+           "2h15 et ~700 m si les jambes sont lourdes.", prises=(40, 80, 120, 150),
+           nutri=_n_sl("Toutes les 40' (40', 1h20, 2h, 2h30) : 30-35 g par prise, ~50 g/h.", "~500 ml par heure.", g="30-35 g par prise (~50 g/h)"),
+           extra=[("Pas de bonus cette semaine", "La reprise du D+ suffit : 4 semaines sous 47 km viennent de passer, on remonte d'une marche à la fois.")],
+           titre="Sortie longue 2h45 · Monts du Lyonnais", allure=_al(21, 165), fc=FC_PLAF),
+]
+SEMAINES27[69] = [  # S21 · 19 → 25 avril (charge 1 : la descente)
+    footing(55, 9, LUN, "Le footing qui décide de la suite du bloc : jambes lourdes ou douleur > 3/10 ce matin → on refait S20 cette semaine, sans la descente (voir la semaine)."),
+    renfoB(3, LUN),
+    descente(MAR),
+    renfoA(3, MAR, tours=2, series=2, charge="8-10 kg", sans="Step-down", note="Le soir, sans step-down : la descente du matin a fait tout le travail excentrique.",
+           pourquoi="Jour dur vraiment dur, sans doubler l'excentrique."),
+    vallonne(60, 8.5, JEU, "marche active", "4 × 3' de marche active rapide en montée raide, FC ≤ 160, redescente en marchant ou en trottinant très lentement : "
+             "les quadriceps encore raides de mardi ne descendent pas vite cette semaine.",
+             "Monter beaucoup, descendre peu : on travaille la marche pendant que les quadriceps récupèrent.", lieu="Fourvière / Saint-Just"),
+    recup(30, 5, VEN, "Option : footing récup 30'", "Si les quadriceps sont encore raides de mardi, c'est lui qui les détend. Sinon, repos.", opt=True),
+    longue(195, 23, 1050, "Monts du Lyonnais", DIM,
+           "3h15, plus longue que tout l'hiver, et le passage à 60 g/h : l'estomac s'entraîne comme les jambes. La descente de mardi compte dans le D+ de la semaine.",
+           f"2h50 en Z2 à l'allure Pilatrail ({PLAF}), marche active dans les pentes raides. Une prise de 30 g toutes les 30' (60 g/h), 500-750 ml d'eau par heure. "
+           "Dans chaque descente, les consignes de mardi : pas courts, pieds légers, regard loin.",
+           "Les 6 prises passées sans gêne, FC moyenne ≤ 150, et des descentes encore propres dans la dernière heure.",
+           "2h45 et ~800 m (jamais moins de 2h30).", prises=(30, 60, 90, 120, 150, 180),
+           nutri=_n_course("Nutrition : passage à 60 g/h", "30 g par prise, 60 g/h", "Toutes les 30' (6 prises), les produits que tu prévois pour le Pilatrail."),
+           titre="Sortie longue 3h15 · Monts du Lyonnais", allure=_al(23, 195), fc=FC_PLAF),
+]
+SEMAINES27[70] = [  # S22 · 26 avril → 2 mai (charge 2 : la reco du Pilatrail)
+    footing(45, 7.5, LUN),
+    renfoB(3, LUN),
+    seuil_cote(MAR),
+    renfoA(4, MAR, tours=2, series=2, charge="8-10 kg", note="Le soir. 1re séance excentrique : charges légères, la lenteur de la descente compte plus que le poids. "
+           "Courbatures probables 24 à 72 h : elles seront passées samedi.",
+           pourquoi="Passer à l'excentrique spécifique de la descente, 4 semaines avant le Pilatrail."),
+    vallonne(50, 7.5, JEU, pourquoi="Du vallonné facile, sans jeu : la reco est samedi, les jambes doivent y arriver fraîches."),
+    longue(240, 25, 1500, "tracé du Pilatrail", SAM,
+           "La répétition générale : 4 h sur le tracé, à l'heure de la course, avec tout le matériel et le menu du jour J. La plus longue sortie de ta vie avant le 23 mai, "
+           "et ta première vraie grosse descente en montagne, 3 semaines avant : les quadriceps auront le temps de s'adapter.",
+           f"3h35 à l'allure Pilatrail ({PLAF}), marche active dès ~15 % de pente. Une prise de 30-35 g toutes les 30' (60-70 g/h), 500-750 ml d'eau par heure. "
+           "Dans chaque longue descente : pas courts, regard loin, relâché, sans freiner sur les talons.",
+           "Les 7 prises passées sans gêne, FC moyenne ≤ 150, et des quadriceps encore capables de courir la dernière descente.",
+           "3 h si les jambes sont lourdes ou la météo mauvaise (jamais moins de 2h45). Douleur au genou en descente → on marche les descentes et on raccourcit.",
+           prises=(30, 60, 90, 120, 150, 180, 210), echauf="15' en marche active puis trot très lent : on s'échauffe dans la 1re montée, comme le jour J.",
+           nutri=_n_course("Répétition du ravito Pilatrail", "30-35 g par prise, 60-70 g/h", "Toutes les 30' (7 prises), avec les produits du jour J.",
+                           solide="Un premier essai : quelques crackers ou un morceau de pain et de fromage à 2 h, en marchant."),
+           extra=[("Départ et trajet", "Départ à 8 h comme le jour J (Véranne est à ~1h15 de Lyon) : petit-déjeuner de course vers 5 h, celui que tu prendras le 23 mai."),
+                  ("Parcours", "Le tracé officiel (trace GPX sur le site de la course) : en priorité la deuxième moitié, celle où se jouent les descentes. "
+                               "Repère où marcher, les longues descentes, les endroits où manger, les ravitos."),
+                  ("Matériel", "Tout ce que tu porteras le 23 mai : sac ou ceinture, flasques, veste, frontale si le règlement l'exige, chaussures. Vérifie l'usure des Cascadia 19 (~700 km)."),
+                  ("Plan B", "Trajet impossible : 4 h dans les Monts du Lyonnais avec la plus longue descente disponible, au moins 400-500 m d'un seul tenant.")],
+           titre="Reco du Pilatrail · 4 h sur le tracé", allure=_al(25, 240), fc=FC_PLAF, fill=78,
+           benef="Répéter la course : heure, matériel, menu, allure et descentes, 3 semaines avant."),
+    recup(30, 4.5, DIM, "Footing récup 30'", "Le lendemain de la reco, très lentement : repartir sur jambes fatiguées, premier pas vers le week-end choc. Courbatures marquées → 45' de marche."),
+]
+SEMAINES27[71] = [  # S23 · 3 → 9 mai (Ascension jeu. 6) — le pic : week-end choc
+    footing(50, 8, LUN, "Encore un peu de la reco dans les jambes : vraiment facile."),
+    renfoB(3, LUN),
+    footing(55, 9, MAR, "La seule touche d'intensité de la semaine : courte, pour garder la force sans fatigue avant le week-end choc.", cotes=6),
+    renfoA(4, MAR, tours=3, series=2, charge="10-12 kg", note="Le soir. Le seul circuit excentrique complet du bloc : 3 tours si les courbatures de la reco sont passées, sinon 2.",
+           pourquoi="Construire la réserve de quadriceps, 18 jours avant la course."),
+    vallonne(50, 7.5, JEU, pourquoi="Jeudi de l'Ascension : du vallonné facile, rien de plus. Le week-end choc arrive samedi."),
+    longue(180, 21, 1200, "Pilat ou Monts du Lyonnais", SAM,
+           "Jour 1 du week-end choc : 3 h avec le menu complet du jour J, solide salé compris. L'idée n'est pas la durée, c'est d'enchaîner demain sur jambes fatiguées, "
+           "comme la 2e moitié du Pilatrail.",
+           f"2h35 à l'allure Pilatrail ({PLAF}), marche active dès ~15 %. Une prise toutes les 30' (60-70 g/h), du solide salé à 1h30 et 2h30.",
+           "Le menu complet passé sans gêne, et l'envie de repartir demain.", "2h30 et ~900 m.",
+           prises=(30, 60, 90, 120, 150),
+           nutri=_n_course("Menu du jour J (week-end choc, jour 1)", "30-35 g par prise, 60-70 g/h", "Toutes les 30' (5 prises).",
+                           solide="À 1h30 et 2h30 : crackers, pain et fromage, ou ce que tu as toléré à la reco. On le mange en marchant, en montée."),
+           extra=[("Si tu fais le pont", "Le choc peut se faire jeudi 6 et vendredi 7 : le week-end devient repos samedi et footing de 40' dimanche.")],
+           titre="Week-end choc 1/2 · 3 h", allure=_al(21, 180), fc=FC_PLAF),
+    longue(110, 13, 700, None, DIM,
+           "Jour 2 du week-end choc : repartir fatigué, et finir par une descente technique sur jambes lourdes. C'est la situation exacte des dernières heures du Pilatrail.",
+           "1h15 en Z2 vallonné, marche active dans les pentes raides, puis 15' de descente propre : pas courts, regard loin, relâché, sans freiner sur les talons.",
+           "La descente finale courue propre, sans perdre la technique, malgré la fatigue d'hier.", "1h30 sans la descente finale si les quadriceps sont trop raides.",
+           prises=(45,), blocs=(85, [(15, "bleu", "Descente technique", "15' de descente propre sur jambes fatiguées : pas courts, regard loin, relâché.")]),
+           nutri=_n_sl("Une prise à 45' (30-35 g).", g="30-35 g"), titre="Week-end choc 2/2 · 1h50 · fin en descente technique",
+           benef="Courir et descendre sur jambes fatiguées : la fin du Pilatrail, et un avant-goût de la SaintéLyon."),
+]
+SEMAINES27[72] = [  # S24 · 10 → 16 mai (affûtage, −30 %)
+    recup(40, 6, LUN, "Footing récup 40'", "Le lendemain du week-end choc : faire circuler, rien d'autre. Courbatures marquées → marche."),
+    renfoB(3, LUN),
+    cotes_pilat(MAR),
+    renfoA(4, MAR, tours=2, series=2, charge="8-10 kg", note="Le soir, le dernier avant la course : 2 tours, charges −20 %, rien de nouveau.",
+           pourquoi="Entretenir l'excentrique sans en construire, 12 jours avant."),
+    footing(50, 8, JEU, "Garder la foulée vive pendant que le volume baisse.", lignes=4),
+    longue(120, 14, 800, "Monts d'Or", SAM,
+           "La dernière sortie longue : 2 h avec exactement le matériel et le menu du 23 mai. Plus rien ne change après.",
+           f"1h35 à l'allure Pilatrail ({PLAF}). Une prise toutes les 30' avec les produits du jour J.",
+           "Rien n'a gêné : ni le sac, ni les chaussures, ni l'estomac.", "1h30.", prises=(30, 60, 90),
+           nutri=_n_course("Dernier test du menu", "30-35 g par prise, 60-70 g/h", "Toutes les 30', les produits du jour J, rien de neuf."),
+           extra=[("Matériel", "Sac, flasques, veste, chaussures du jour J : tout ce qui gêne aujourd'hui se règle cette semaine, pas la veille.")],
+           titre="Sortie longue 2 h · dernier test du matériel", allure=_al(14, 120), fc=FC_PLAF),
+    footing(40, 6, DIM, "Le bonus ajoute du volume facile, jamais de l'intensité.", opt=True, titre="Bonus : footing EF 40'"),
+]
+SEMAINES27[73] = [  # S25 · 17 → 23 mai (lun. de Pentecôte) — semaine du Pilatrail
+    footing(40, 6.5, LUN, "Lundi de Pentecôte : un footing facile, jambes fraîches."),
+    renfoB(3, LUN, note="Sans ajouter de charge. Le seul renfo de la semaine, à 6 jours de la course."),
+    rappel_z3(MAR),
+    footing(30, 5, JEU, "Garder la foulée vive, sans fatigue.", lignes=4),
+    footing(20, 3, SAM, "Les jambes restent éveillées, et ça calme les nerfs avant le trajet.", lignes=3, opt=True,
+            titre="Déblocage 20' + 3 lignes droites (ou repos)"),
+]
+
+
+def _pilatrail():
+    return fiche("Pilatrail — Tour des Crêts · 42 km / ~2 400 m D+", "Course — Objectif Pilat",
+                 "Ta première course de plus de 6 h · finir en courant les descentes", 42, 390, DIM,
+                 "Courir le Pilatrail comme une course B avec consigne : allure d'endurance, FC plafonnée, ravito suivi, et des jambes dans les descentes jusqu'au bout. "
+                 "C'est ta première course de plus de 6 h : tout ce que tu y apprends (allure, estomac, quadriceps) sert directement la SaintéLyon.",
+                 _st(("Objectif", "Pas de chrono : estimation 6h15-7 h (calcul à partir de la SaintExpress et du Gypaète). Ta consigne, c'est la FC, la marche et le ravito, pas le temps."),
+                     ("La veille", "Dîner normal, riche en glucides, sans excès de fibres ni d'alcool. Sac prêt : dossard, matériel obligatoire (liste du règlement 2027), "
+                                   "produits du ravito comptés. Coucher tôt ; Véranne est à ~1h15 de Lyon (départ vers 5h45, ou nuit sur place)."),
+                     ("Le matin", "Le petit-déjeuner de la reco, vers 5 h, 3 h avant le départ de 8 h. ~500 ml d'eau en petites gorgées."),
+                     ("Échauffement", "10' de marche et 5' de trot très lent. Le vrai échauffement, c'est la première montée, en dedans."),
+                     ("0 → 2 h · en dedans", f"{PLAF}. Marche active dès ~15 % de pente ou dès que la FC dépasse 160. Laisse partir les autres : tu les retrouveras dans les descentes."),
+                     ("2 h → 4h30 · ton allure", "Même plafond. Une prise toutes les 30', du solide salé toutes les 2 h. Descentes propres, sans freiner fort."),
+                     ("Après 4h30 · les descentes", "Tu accélères seulement si les quadriceps répondent dans les descentes ; sinon tu gardes l'allure. L'objectif, c'est de finir en courant les descentes."),
+                     ("Descentes", "Pas courts et rapides, regard loin, bras écartés, buste légèrement en avant. Dans les longues descentes, varie les appuis, et marche quelques pas si les cuisses brûlent."),
+                     ("Après le Pilatrail", "1 jour de récup par 10 km : 4 jours sans course (marche), puis 30' en Z1 si les courbatures sont passées. "
+                                            "Bilan du bloc 3 le mardi 25 mai. Le bloc 4 (été) démarre lundi 24 par la récupération.")),
+                 "Valider le bloc 3 (durée, D+, descentes, nutrition) et poser la première pierre de l'allure SaintéLyon.",
+                 "Repère FC : au-dessus de 160 dans la première heure = trop vite, marche. Coup de moins bien → marche, mange, bois. Crampe → marche, sel et boisson. "
+                 "Estomac qui coince → arrête de manger 15', petites gorgées d'eau, reprends avec du liquide sucré, puis du solide salé quand la FC est basse. "
+                 "Douleur qui modifie ta foulée → règle n°4 : on s'arrête, l'objectif de l'année reste la SaintéLyon. Fièvre ou malade le matin → pas de départ.",
+                 [{"titre": "Critère de réussite", "texte": "Les descentes de la dernière heure courues propres, aucune prise sautée (60-70 g/h), FC moyenne ≤ 150, et l'envie de repartir."},
+                  C_PLAF,
+                  {"titre": "Date, parcours et repli", "texte": "Dimanche 23 mai 2027, Véranne (Loire), départ 8 h, 42 km / ~2 400 m D+ : à confirmer à la publication du parcours 2027 "
+                                                                "(barrières horaires, ravitos, matériel obligatoire). Course complète : un trail de 35-45 km avec 1 800-2 500 m D+ entre mi-mai et mi-juin, même consigne."},
+                  {"titre": "Chaussures", "texte": "Les Cascadia 19 auront ~700-800 km au Pilatrail. Vérifie la semelle à la reco du 1er mai : si elle est lisse, une paire trail neuve, rodée sur au moins 50 km avant la course."}],
+                 accent=ROUGE, fill=100, rpe="5 → 7", allure="endurance active (FC plafonnée)", fc="≤ 150 plat · ≤ 160 montée", typm="Course B", dplus=2400,
+                 nutri=_n_course("Ravito Pilatrail (~6h30 d'effort)", "60-70 g de glucides/h, la dose validée à la reco et au week-end choc",
+                                 "Une prise de 30-35 g toutes les 30', dès la 30e minute.",
+                                 solide="Toutes les 2 h, ce que tu as toléré à la reco et au week-end choc, en marchant, en montée.",
+                                 eau="500-750 ml par heure selon la chaleur, avec du sel au-delà de 3 h. Remplis les flasques à chaque ravito (positions sur le road-book 2027)."),
+                 shoe=CASC, legende=[{"c": ROUGE, "l": "Course"}])
+
+
+SEMAINES27[73].append(_pilatrail())
+
 # ── Zones recalées après le test 30' (lot 2 de l'audit coach, voir docs/saison-2027/LOT2-APRES-TEST.md) ──
 # Les FC et allures de S9 à S18 sont écrites en dur (valeurs provisoires issues des zones de l'app). Après le test 30' du
 # 21/01/2027, on remplit ZONES_APRES_TEST : { texte provisoire : texte recalé }. Le remplacement s'applique à tous les
@@ -837,7 +1102,29 @@ META27 = [
      "Bilan pré-LUT (dim. 28/03) : effort et FC des 2 blocs, escaliers, nutrition, fatigue post-mariage, sommeil, date et inscription LUT confirmées. On fixe l'objectif chrono et la consigne de course."),
     (66, 'bloc2', 'Semaine du LUT', 23, 'Course', 'Affûtage + course',
      "Affûter : on baisse le volume, on garde un rappel d'intensité, pour être au départ frais, vif et confiant. ~23 km + LUT 25 km (~48 km), D+ ~1 200 m. Lundi la boucle de référence et le seul renfo de la semaine, mardi un rappel de 4-5 × 1' en côte (non chronométré), samedi un déblocage, dimanche le LUT. "
-     "Bilan du bloc 2 (mar. 6/04) : le LUT (chrono, tiers, ravito), test montée n°1 → n°2, boucle × 4, renfos faits. Le test montée n°3 se fait mardi 13/04. On construit ensuite le bloc 3 (Trail & montagne → Pilatrail)."),
+     "Bilan du bloc 2 (mar. 6/04) : le LUT (chrono, tiers, ravito), test montée n°1 → n°2, boucle × 4, renfos faits. Le test montée n°3 se fait mardi 13/04. Le bloc 3 (Trail & montagne → Pilatrail) démarre lundi 5 avril."),
+    (67, 'bloc3', 'Récupérer du LUT', 32, 'Légère', '100 % facile',
+     "Digérer le LUT : lundi et mardi en marche, reprise mercredi en Z1, Renfo A sans sauts jeudi, et une sortie vallonnée de 1h30 dimanche pour retrouver les chemins. D+ ~450 m. "
+     "Bilan du bloc 2 (mar. 6/04) : le LUT (chrono, tiers, ravito), boucle × 4, renfos faits, tolérance des gels. On y confirme la reco du Pilatrail du 1er mai."),
+    (68, 'bloc3', 'Reprise trail', 48, 'Modérée', '≈ 90 % facile · test',
+     "Remettre du D+ en volume et de la durée : test montée n°3 mardi (l'hiver entier mesuré), marche active en côte jeudi, sortie longue de 2h45 et ~1 000 m dimanche à 50 g/h. "
+     "48 km, D+ ~1 400 m, ~5h40 de course. Pas de bonus : la reprise du dénivelé suffit."),
+    (69, 'bloc3', 'La descente', 51, 'Soutenue', '≈ 85 % facile · 15 % qualité',
+     "Charge 1 : la première vraie séance de descente (6 × 3' sur sentier) et une sortie longue de 3h15 à 60 g/h. 51 km (56 avec l'option), D+ ~1 700 m, ~6h30 de course. "
+     "Garde-fou (lundi 19) : douleur > 3/10 ou jambes lourdes → on refait S20 sans la descente, la semaine S23 est supprimée et S22 devient le pic."),
+    (70, 'bloc3', 'La reco', 57, 'Élevée', '≈ 85 % facile · 15 % qualité',
+     "Charge 2 : seuil en côte mardi, premier renfo excentrique, et 4 h de reco sur le tracé du Pilatrail samedi 1er mai (férié), avec le matériel, l'heure et le menu du jour J. "
+     "57 km, D+ ~2 100 m, ~7h15 de course. Reco impossible : 4 h dans les Monts du Lyonnais avec la plus longue descente disponible."),
+    (71, 'bloc3', 'Week-end choc', 59, 'Élevée', '≈ 90 % facile · week-end choc',
+     "Le pic : enchaîner sur jambes fatiguées. Samedi 3 h avec le menu complet (solide salé compris), dimanche 1h50 avec une fin en descente technique. "
+     "59 km, D+ ~2 200 m, ~7h30 de course. Ascension jeudi 6 : footing vallonné facile. Si tu fais le pont, le choc peut passer au jeudi-vendredi."),
+    (72, 'bloc3', 'Affûtage', 38, 'Modérée', '≈ 90 % facile · répétition',
+     "Début d'affûtage (−30 %) : on garde la répétition de l'allure de course (5 montées au plafond de FC + 10' de descente) et une dernière sortie de 2 h avec tout le matériel du jour J. "
+     "38 km (44 avec le bonus), D+ ~1 200 m. Plus rien ne change après samedi."),
+    (73, 'bloc3', 'Semaine du Pilatrail', 19, 'Course', 'Affûtage + course',
+     "Arriver frais, vif et confiant : ~19 km + Pilatrail 42 km / ~2 400 m D+ dimanche 23 mai, départ 8 h à Véranne. Lundi de Pentecôte footing et le seul renfo, mardi 4 × 2' en côte, "
+     "jeudi lignes droites, samedi déblocage. Consigne : allure d'endurance, FC plafonnée, 60-70 g/h, finir en courant les descentes. "
+     "Bilan du bloc 3 (mar. 25/05) : la course (FC, ravito, descentes), test montée n°3, renfos faits. On construit ensuite le bloc 4 (été, grosse journée)."),
 ]
 
 PHASES27 = [
@@ -846,7 +1133,8 @@ PHASES27 = [
     {"id": 'bloc1', "nom": 'Bloc 1 · Construction générale', "c": PRIM, "sem": 'S5 – S14',
      "role": "Gros moteur aérobie, force (renfo + côtes courtes), apprendre à courir lentement. Test terrain des zones en janvier. Sortie longue jusqu'à 2h30, puis 2h50 en S13."},
     {"id": 'bloc2', "nom": 'Bloc 2 · Spécifique LUT', "c": OCRE, "sem": 'S15 – S18',
-     "role": "Puissance en côte, seuil, relances et descentes d'escaliers. Mariage en S16 (semaine allégée), sortie vallonnée dans Lyon en S17, LUT le 4 avril."},
+     "role": "Puissance en côte, seuil, relances et descentes d'escaliers. Mariage en S16 (semaine allégée), sortie vallonnée dans Lyon en S17, LUT le 4 avril."},    {"id": 'bloc3', "nom": 'Bloc 3 · Trail & montagne → Pilatrail', "c": ROUGE, "sem": 'S19 – S25',
+     "role": "Basculer vers le trail en 7 semaines : D+ en volume (450 → 2 200 m), descentes et renfo excentrique, sorties longues de 2h45 à 4 h (reco du tracé le 1er mai), week-end choc, nutrition à 60-70 g/h. Pic à ~59 km, Pilatrail le 23 mai."},
 ]
 
 CLASSIQUE27 = {"PPG — renfo A (force)", "PPG — renfo B (gainage)", "EF + technique", "EF aérobie", "Récupération active", "Sortie longue"}

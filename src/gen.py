@@ -2839,6 +2839,11 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":320,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : le bloc 3 vers le Pilatrail","items":[
+    "SÉANCES : les 7 semaines du bloc 3 (S19 à S25, du 5 avril au Pilatrail du 23 mai) : récupération du LUT, reprise trail avec le test montée n°3, séance de descente, seuil en côte, reco de 4 h sur le tracé le 1er mai, week-end choc, affûtage en 2 semaines. Pic à ~59 km et ~2 200 m D+, sans dépasser +10 % de volume d'une semaine à l'autre.",
+    "RENFO : nouvelle phase excentrique (step-down lent, squat excentrique, fente descendante, réceptions) dès S22, pour les descentes du Pilatrail.",
+    "NUTRITION : 50 g/h en S20, 60 g/h en S21, puis le menu de course à 60-70 g/h avec du solide salé ; allure Pilatrail chiffrée par un plafond de FC (provisoire, recalé après le test 30').",
+    "COURSES : fiche du Pilatrail (consigne par tranches de temps, ravito, descentes, repli si complet) ; la phase « Bloc 3 » apparaît dans le plan."]},
   {"build":319,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : prépare le recalage des zones","items":[
     "DONNÉES : mécanisme prêt pour recaler en une PR les FC et allures de S9 à S18 après le test 30' du 21 janvier (aucun changement visible tant que le test n'est pas fait)."]},
   {"build":318,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : corrections du lot 1 de l'audit coach","items":[
