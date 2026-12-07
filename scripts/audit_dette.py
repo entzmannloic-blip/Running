@@ -75,7 +75,8 @@ if proj.get("mp_goal") and cible:
                         f"l'allure donne {sec_allure/3600:.2f} h, la cible {sec_cible/3600:.2f} h")
 
 # ══ 4. CHAUSSURE RETIREE PRESCRITE SUR DES SEANCES A VENIR ═════
-RETIREES = ["Clifton 10"]
+# Decision de Loic (7 dec. 2026) : pas de chaussures neuves, la Clifton 10 reste en service (decrassages courts).
+RETIREES = []
 for wk, arr in D["SBW"].items():
     for s in arr:
         ch = s.get("chaussure") or ""

@@ -22,7 +22,7 @@ NAME={"seuil":None,"allure-marathon":"Allure marathon","sortie-longue":"Sortie l
       # saison 2026-2027
       "lignes-droites":"Lignes droites","fartlek":"Fartlek","cotes-courtes":"Cotes courtes","test-montee":"Test montee",
       "pyramide":"Pyramide","vma":"VMA 30-30","test-30":"Test 30 min","cotes-longues":"Cotes longues",
-      "urban-trail":"Urban trail","reco-lut":"Reco LUT"}
+      "urban-trail":"Urban trail","sortie-lyon":"Sortie Lyon","rappel-cotes":"Rappel cotes"}
 
 def seg_to_step(seg, idx, last_idx, stype, sub):
     name=deburr(seg['nom'])[:30]
