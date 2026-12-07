@@ -2822,6 +2822,10 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":316,"date":"7 décembre 2026","sha":"","tag":"Lisibilité : textes plus contrastés","items":[
+    "LISIBILITÉ : les textes secondaires gris clair passent en gris plus foncé, et les valeurs en vert, ocre ou orange du Cockpit prennent leur teinte foncée : tout se lit mieux au soleil.",
+    "DOSSIER DE COURSE : les altitudes et les kilomètres du profil du parcours sont enfin lisibles (ils étaient minuscules), pastilles du plan de course plus contrastées.",
+    "COCKPIT : chiffres du graphique Fitness · Fatigue · Forme plus grands ; badge de version plus lisible."]},
   {"build":315,"date":"7 décembre 2026","sha":"","tag":"Outils : un référentiel UX/UI pour les audits d'interface","items":[
     "OUTILS : ajout du skill UI/UX Pro Max (règles d'accessibilité, de navigation mobile, de graphiques et de mouvement) pour les audits d'interface faits avec Claude. Aucun changement visible dans l'app."]},
   {"build":314,"date":"5 decembre 2026","sha":"","tag":"Log S49 seance 2 : Sortie libre au ressenti du 05/12","items":[

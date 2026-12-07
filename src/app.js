@@ -50,16 +50,16 @@ function chartLine(vals,o){o=o||{};const color=o.color||'#F4561D',h=o.h||150,fmt
   let line='',area='',lastX=0;idx.forEach((p,k)=>{const cx=X(p[0]),cy=Y(p[1]);if(k===0){line=`M ${cx.toFixed(1)} ${cy.toFixed(1)}`;area=`M ${cx.toFixed(1)} ${(h-padB).toFixed(1)} L ${cx.toFixed(1)} ${cy.toFixed(1)}`;}else{line+=` L ${cx.toFixed(1)} ${cy.toFixed(1)}`;area+=` L ${cx.toFixed(1)} ${cy.toFixed(1)}`;}lastX=cx;});
   area+=` L ${lastX.toFixed(1)} ${(h-padB).toFixed(1)} Z`;
   let bl='';if(baseline!=null){const by=Y(baseline);bl=`<line x1="${pad}" y1="${by.toFixed(1)}" x2="${W-12}" y2="${by.toFixed(1)}" stroke="#DC2626" stroke-dasharray="4 4" stroke-width="1.2"/><text x="${W-14}" y="${(by-4).toFixed(1)}" font-size="9" fill="#DC2626" text-anchor="end">seuil 1.5</text>`;}
-  let td='';if(todayIdx!=null){const tx=X(todayIdx);td=`<line x1="${tx.toFixed(1)}" y1="${padT}" x2="${tx.toFixed(1)}" y2="${h-padB}" stroke="#A1A1AA" stroke-dasharray="3 3"/><text x="${tx.toFixed(1)}" y="9" font-size="8.5" fill="#A1A1AA" text-anchor="middle">aujourd'hui</text>`;}
+  let td='';if(todayIdx!=null){const tx=X(todayIdx);td=`<line x1="${tx.toFixed(1)}" y1="${padT}" x2="${tx.toFixed(1)}" y2="${h-padB}" stroke="#A1A1AA" stroke-dasharray="3 3"/><text x="${tx.toFixed(1)}" y="9" font-size="8.5" fill="#6B6B74" text-anchor="middle">aujourd'hui</text>`;}
   /* L'id du degrade etait derive de la seule couleur : deux graphiques de
      meme teinte produisaient deux <linearGradient> avec le MEME id, et
      url(#id) resolvait alors toujours vers le premier — remplissage errone
      sur le second. Un compteur global garantit l'unicite. */
   _gradSeq=(_gradSeq||0)+1;
   const gid='g'+color.replace('#','')+'_'+_gradSeq;
-  const yl=`<text x="2" y="${(Y(max)+8).toFixed(1)}" font-size="9" fill="#A1A1AA">${fmtY(max)}</text><text x="2" y="${(Y(min)+2).toFixed(1)}" font-size="9" fill="#A1A1AA">${fmtY(min)}</text>`;
-  let xl='';if(labels){xl=idx.filter((_,k)=>k%Math.ceil(idx.length/6)===0).map(p=>`<text x="${X(p[0]).toFixed(1)}" y="${h-6}" font-size="8" fill="#A1A1AA" text-anchor="middle">${labels[p[0]]||''}</text>`).join('');}
-  let ann='';if(o.annotate){const pp=[];for(let i=0;i<vals.length;i++){if(vals[i]==null)continue;const a=(i>0?vals[i-1]:null),b=(i<vals.length-1?vals[i+1]:null);let lab=false,up=true;if(a==null||b==null){lab=true;up=(b!=null?vals[i]>=b:(a!=null?vals[i]>=a:true));}else if(vals[i]>a&&vals[i]>=b){lab=true;up=true;}else if(vals[i]<a&&vals[i]<=b){lab=true;up=false;}if(lab)pp.push({i,up});}ann=pp.map(p=>`<text x="${X(p.i).toFixed(1)}" y="${(p.up?Y(vals[p.i])-6:Y(vals[p.i])+13).toFixed(1)}" font-size="9" font-weight="700" fill="#A1A1AA" text-anchor="middle">${fmtY(vals[p.i])}</text>`).join('');}
+  const yl=`<text x="2" y="${(Y(max)+8).toFixed(1)}" font-size="9" fill="#6B6B74">${fmtY(max)}</text><text x="2" y="${(Y(min)+2).toFixed(1)}" font-size="9" fill="#6B6B74">${fmtY(min)}</text>`;
+  let xl='';if(labels){xl=idx.filter((_,k)=>k%Math.ceil(idx.length/6)===0).map(p=>`<text x="${X(p[0]).toFixed(1)}" y="${h-6}" font-size="8" fill="#6B6B74" text-anchor="middle">${labels[p[0]]||''}</text>`).join('');}
+  let ann='';if(o.annotate){const pp=[];for(let i=0;i<vals.length;i++){if(vals[i]==null)continue;const a=(i>0?vals[i-1]:null),b=(i<vals.length-1?vals[i+1]:null);let lab=false,up=true;if(a==null||b==null){lab=true;up=(b!=null?vals[i]>=b:(a!=null?vals[i]>=a:true));}else if(vals[i]>a&&vals[i]>=b){lab=true;up=true;}else if(vals[i]<a&&vals[i]<=b){lab=true;up=false;}if(lab)pp.push({i,up});}ann=pp.map(p=>`<text x="${X(p.i).toFixed(1)}" y="${(p.up?Y(vals[p.i])-6:Y(vals[p.i])+13).toFixed(1)}" font-size="9" font-weight="700" fill="#6B6B74" text-anchor="middle">${fmtY(vals[p.i])}</text>`).join('');}
   return `<svg viewBox="0 0 ${W} ${h}" class="chart-svg"><defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".32"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>${bl}<path d="${area}" fill="url(#${gid})"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>${td}${ann}${yl}${xl}</svg>`;
 }
 function svgMountain(){const wks=SEMAINES.filter(s=>s.num>=25);const W=760,h=195,padT=24,padB=26,padX=10,n=wks.length,maxKm=92;
@@ -68,7 +68,7 @@ function svgMountain(){const wks=SEMAINES.filter(s=>s.num>=25);const W=760,h=195
   const area=`M ${X(0).toFixed(1)} ${h-padB} `+wks.map((w,i)=>`L ${X(i).toFixed(1)} ${Y(w.km).toFixed(1)} `).join('')+`L ${X(n-1).toFixed(1)} ${h-padB} Z`;
   const mk=(num,emoji,lab,up)=>{const i=wks.findIndex(w=>w.num===num);if(i<0)return'';const cx=X(i),cy=Y(wks[i].km);return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.5" fill="#fff" stroke="#52525B" stroke-width="2"/><text x="${cx.toFixed(1)}" y="${(up?cy-8:cy+15).toFixed(1)}" font-size="12" text-anchor="middle">${emoji}</text><text x="${cx.toFixed(1)}" y="${up?(cy-21).toFixed(1):(h-7)}" font-size="8.5" fill="#6B6B74" text-anchor="middle" font-weight="700">${lab}</text>`;};
   const tpidx=[];wks.forEach((w,i)=>{const a=i>0?wks[i-1].km:null,b=i<n-1?wks[i+1].km:null;let lab=false;if(a==null||b==null)lab=true;else if((w.km>a&&w.km>=b)||(w.km<a&&w.km<=b))lab=true;if(lab&&![42,37,45,48].includes(w.num))tpidx.push(i);});
-  const kmlab=tpidx.map(i=>{const w=wks[i];const up=(i>0)?(w.km>=wks[i-1].km):true;return `<text x="${X(i).toFixed(1)}" y="${(up?Y(w.km)-6:Y(w.km)+13).toFixed(1)}" font-size="8.5" font-weight="700" fill="#A1A1AA" text-anchor="middle">${w.km}</text>`;}).join('');
+  const kmlab=tpidx.map(i=>{const w=wks[i];const up=(i>0)?(w.km>=wks[i-1].km):true;return `<text x="${X(i).toFixed(1)}" y="${(up?Y(w.km)-6:Y(w.km)+13).toFixed(1)}" font-size="8.5" font-weight="700" fill="#6B6B74" text-anchor="middle">${w.km}</text>`;}).join('');
   const cur=`<circle cx="${X(0).toFixed(1)}" cy="${Y(wks[0].km).toFixed(1)}" r="7" fill="#16a34a" opacity=".25"/><circle cx="${X(0).toFixed(1)}" cy="${Y(wks[0].km).toFixed(1)}" r="3.5" fill="#16a34a"/>`;
   const cols=wks.map((w,i)=>`<rect x="${(X(i)-(W-2*padX)/n/2).toFixed(1)}" y="0" width="${((W-2*padX)/n).toFixed(1)}" height="${h}" fill="transparent" style="cursor:pointer" onclick="ouvrirSemaine(${w.num})"><title>S${semLib(w.num)} · ${w.theme} · ${w.km} km</title></rect>`).join('');
   return `<svg viewBox="0 0 ${W} ${h}" class="chart-svg"><defs><linearGradient id="mtn" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#CA8A04" stop-opacity=".45"/><stop offset=".55" stop-color="#F4561D" stop-opacity=".2"/><stop offset="1" stop-color="#16a34a" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#mtn)"/><path d="${line}" fill="none" stroke="#52525B" stroke-width="2"/>${mk(42,'','Pic 88',true)}${mk(37,'','USA',false)}${mk(45,'','Nice',true)}${mk(48,'','SaintExpress',false)}${cur}${kmlab}${cols}</svg>`;
@@ -1237,7 +1237,7 @@ function calHTML(){
   const _emptyCal=_mLogged?'':'<div class="empty-note"><span class="en-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg></span><span>Aucune séance loguée sur ce mois pour l\'instant — les jours se colorent en <strong>vert</strong> dès que tu réalises une séance. Dis-moi « j\'ai fait la séance X de la semaine Y » et le mois prend vie.</span></div>';
   return '<div class="cal-head"><button class="cal-nav" onclick="calNav(-1)" aria-label="Mois précédent">‹</button><div class="cal-title">'+MN[m]+' '+y+'</div><button class="cal-nav" onclick="calNav(1)" aria-label="Mois suivant">›</button></div>'+
     '<div class="cal-grid">'+cells+'</div>'+
-    '<div class="cal-legend"><span><i class="cal-lg cal-g"></i>Réalisé</span><span><i class="cal-lg cal-o"></i>Non réalisé</span><span><i class="cal-lg cal-x"></i>À venir</span><span style="opacity:.45;margin-left:auto">build '+((typeof CHANGELOG!=='undefined'&&CHANGELOG.length)?CHANGELOG[0].build:'')+'</span></div>'+_emptyCal;
+    '<div class="cal-legend"><span><i class="cal-lg cal-g" aria-hidden="true"></i>Réalisé</span><span><i class="cal-lg cal-o" aria-hidden="true"></i>Non réalisé</span><span><i class="cal-lg cal-x" aria-hidden="true"></i>À venir</span><span style="opacity:.45;margin-left:auto">build '+((typeof CHANGELOG!=='undefined'&&CHANGELOG.length)?CHANGELOG[0].build:'')+'</span></div>'+_emptyCal;
 }
 function calNav(d){calMonth.setMonth(calMonth.getMonth()+d);const w=document.getElementById('cal-inner');if(w)w.innerHTML=calHTML();}
 
@@ -1436,8 +1436,8 @@ function renderDash(){const el=document.getElementById('dash-contenu');const _SP
     const W=700,h=110,padL=36,padB=28,bw=60,gap=14;
     const bars=MONTHLY.map((m,i)=>{const x=padL+i*(bw+gap);const bh=(m[key]/max)*(h-padB-10);const y=h-padB-bh;
       return `<rect x="${x}" y="${y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="5" fill="${col}" opacity=".85"/>
-        <text x="${(x+bw/2).toFixed(1)}" y="${(y-4).toFixed(1)}" font-size="9.5" font-weight="700" fill="#A1A1AA" text-anchor="middle">${fmtV(m[key])}</text>
-        <text x="${(x+bw/2).toFixed(1)}" y="${h-10}" font-size="9" fill="#A1A1AA" text-anchor="middle">${m.m}</text>`;}).join('');
+        <text x="${(x+bw/2).toFixed(1)}" y="${(y-4).toFixed(1)}" font-size="9.5" font-weight="700" fill="#6B6B74" text-anchor="middle">${fmtV(m[key])}</text>
+        <text x="${(x+bw/2).toFixed(1)}" y="${h-10}" font-size="9" fill="#6B6B74" text-anchor="middle">${m.m}</text>`;}).join('');
     return `<svg viewBox="0 0 ${W} ${h}" class="chart-svg">${bars}</svg>`;
   }
 
@@ -1646,7 +1646,7 @@ function s24Chart(splits){const n=splits.length,W=720,h=190,padL=8,padR=8,padT=2
   const bars=splits.map((s,i)=>{const sp=1000/s[0];const bh=(sp-sMin)/(sMax-sMin)*(h-padT-padB);const x=padL+i*bw,y=h-padB-bh;
     const pm=Math.floor(s[0]/60),ps=Math.round(s[0]%60);
     return `<rect x="${(x+2).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-4).toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="#F4561D" opacity=".55"/>
-      <text x="${(x+bw/2).toFixed(1)}" y="${(h-padB+11).toFixed(1)}" font-size="7.6" fill="#A1A1AA" text-anchor="middle">${pm}:${String(ps).padStart(2,'0')}</text>
+      <text x="${(x+bw/2).toFixed(1)}" y="${(h-padB+11).toFixed(1)}" font-size="7.6" fill="#6B6B74" text-anchor="middle">${pm}:${String(ps).padStart(2,'0')}</text>
       <text x="${(x+bw/2).toFixed(1)}" y="${(h-padB+21).toFixed(1)}" font-size="6.8" fill="#D4D4D8" text-anchor="middle">km${i+1}</text>`;}).join('');
   const HY=v=>padT+(h-padT-padB)*(1-(v-hMin)/(hMax-hMin));
   const line='M '+hrs.map((v,i)=>`${(padL+i*bw+bw/2).toFixed(1)} ${HY(v).toFixed(1)}`).join(' L ');
@@ -1673,7 +1673,7 @@ function rwAuto(){const last=REWINDS[REWINDS.length-1];if(!last)return;const d=n
 function dosProfilSVG(D,ac){
   const pts=D.profil_pts; if(!pts||!pts.length)return '';
   const n=pts.length,dist=D.profil_dist||24.06;
-  const W=620,H=172,padL=32,padR=10,padT=18,padB=20;
+  const W=620,H=196,padL=64,padR=10,padT=34,padB=32;
   const plotW=W-padL-padR,plotH=H-padT-padB;
   const mn=Math.min(...pts),mx=Math.max(...pts);
   const lo=Math.max(0,Math.floor((mn-15)/100)*100),hi=Math.ceil((mx+15)/100)*100;
@@ -1681,13 +1681,13 @@ function dosProfilSVG(D,ac){
   let d=`M ${X(0).toFixed(1)} ${Y(pts[0]).toFixed(1)}`;
   for(let i=1;i<n;i++)d+=` L ${X(i).toFixed(1)} ${Y(pts[i]).toFixed(1)}`;
   const area=d+` L ${X(n-1).toFixed(1)} ${(padT+plotH).toFixed(1)} L ${X(0).toFixed(1)} ${(padT+plotH).toFixed(1)} Z`;
-  const yl=[lo,hi].map(v=>`<line x1="${padL}" y1="${Y(v).toFixed(1)}" x2="${W-padR}" y2="${Y(v).toFixed(1)}" class="dp-grid"/><text x="${padL-5}" y="${(Y(v)+3).toFixed(1)}" class="dp-ax" text-anchor="end">${v}</text>`).join('');
+  const yl=[lo,hi].map(v=>`<line x1="${padL}" y1="${Y(v).toFixed(1)}" x2="${W-padR}" y2="${Y(v).toFixed(1)}" class="dp-grid"/><text x="${padL-8}" y="${(Y(v)-5).toFixed(1)}" class="dp-ax" text-anchor="end">${v}</text>`).join('');
   const pasKm=dist>30?10:8,kms=[];for(let k=0;k<=dist+0.01;k+=pasKm)kms.push(k);
-  const xl=kms.map(km=>{const xx=padL+Math.min(km,dist)/dist*plotW;return `<text x="${xx.toFixed(1)}" y="${H-5}" class="dp-ax" text-anchor="middle">${km}</text>`;}).join('');
+  const xl=kms.map(km=>{const xx=padL+Math.min(km,dist)/dist*plotW;return `<text x="${xx.toFixed(1)}" y="${H-6}" class="dp-ax" text-anchor="${xx>W-padR-30?'end':'middle'}">${km}</text>`;}).join('');
   let mi=0;for(let i=0;i<n;i++)if(pts[i]>pts[mi])mi=i;
   const sx=X(mi),sy=Y(pts[mi]);
-  const sum=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.4" fill="${ac}"/><text x="${sx.toFixed(1)}" y="${(sy-7).toFixed(1)}" class="dp-mk" text-anchor="middle">${pts[mi]} m</text>`;
-  return `<svg class="dos-prof" viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil réel du parcours"><style>.dp-ax{font:600 9px system-ui;fill:#A1A1AA}.dp-grid{stroke:#E7E7EA;stroke-width:1}.dp-mk{font:700 9.5px system-ui;fill:${ac}}</style>${yl}<path class="dp-area" d="${area}" fill="${ac}" opacity="0.13"/><path class="dp-line" pathLength="1" d="${d}" fill="none" stroke="${ac}" stroke-width="2.4" stroke-linejoin="round"/>${sum}${xl}</svg><div class="dos-prof-cap">Profil réel (trace GPX officielle) · altitude (m) en ordonnée, distance (km) en abscisse · point le plus haut ${pts[mi]} m vers le km ${Math.round(mi/(n-1)*dist)}</div>`;
+  const sum=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.4" fill="${ac}"/><text x="${sx.toFixed(1)}" y="${(sy-10).toFixed(1)}" class="dp-mk" text-anchor="middle">${pts[mi]} m</text>`;
+  return `<svg class="dos-prof" viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil réel du parcours"><style>.dp-ax{font:600 24px system-ui;fill:#6B6B74}.dp-grid{stroke:#E7E7EA;stroke-width:1}.dp-mk{font:700 24px system-ui;fill:${ac}}</style>${yl}<path class="dp-area" d="${area}" fill="${ac}" opacity="0.13"/><path class="dp-line" pathLength="1" d="${d}" fill="none" stroke="${ac}" stroke-width="2.4" stroke-linejoin="round"/>${sum}${xl}</svg><div class="dos-prof-cap">Profil réel (trace GPX officielle) · altitude (m) en ordonnée, distance (km) en abscisse · point le plus haut ${pts[mi]} m vers le km ${Math.round(mi/(n-1)*dist)}</div>`;
 }
 /* ===== Checklist J-7 par course ===== */
 const CK_SECS={deraille:[
@@ -2646,9 +2646,9 @@ function _pmcRender(win){
   const zy=(pt+ch/2).toFixed(1);
   const cP='M'+data.map((d,i)=>`${xS(i).toFixed(1)},${yS(d.ctl).toFixed(1)}`).join('L');
   const aP='M'+data.map((d,i)=>`${xS(i).toFixed(1)},${yS(d.atl).toFixed(1)}`).join('L');
-  const lbls=data.map((d,i)=>(i===0||i===n-1||i===Math.floor(n/2))?`<text x="${xS(i).toFixed(1)}" y="${H-2}" text-anchor="middle" font-size="9" fill="#6B6B74">${d.wk}</text>`:'').join('');
+  const lbls=data.map((d,i)=>(i===0||i===n-1||i===Math.floor(n/2))?`<text x="${xS(i).toFixed(1)}" y="${H-2}" text-anchor="middle" font-size="11" fill="#6B6B74">${d.wk}</text>`:'').join('');
   const last=data[n-1];
-  const endLbls=`<text x="${(pl+cw+3).toFixed(1)}" y="${yS(last.ctl).toFixed(1)}" font-size="9" fill="#C2410C">${last.ctl.toFixed(0)}</text><text x="${(pl+cw+3).toFixed(1)}" y="${yS(last.atl).toFixed(1)}" font-size="9" fill="#CA8A04">${last.atl.toFixed(0)}</text><text x="${(pl+cw+3).toFixed(1)}" y="${tS(last.tsb).toFixed(1)}" font-size="9" fill="${last.tsb>=0?'#16a34a':'#DC2626'}">${last.tsb>=0?'+':''}${last.tsb.toFixed(0)}</text>`;
+  const endLbls=`<text x="${(pl+cw+3).toFixed(1)}" y="${yS(last.ctl).toFixed(1)}" font-size="11" fill="#C2410C">${last.ctl.toFixed(0)}</text><text x="${(pl+cw+3).toFixed(1)}" y="${yS(last.atl).toFixed(1)}" font-size="11" fill="#8F5A07">${last.atl.toFixed(0)}</text><text x="${(pl+cw+3).toFixed(1)}" y="${tS(last.tsb).toFixed(1)}" font-size="11" fill="${last.tsb>=0?'#166534':'#B91C1C'}">${last.tsb>=0?'+':''}${last.tsb.toFixed(0)}</text>`;
   svg.innerHTML=`${bars}<line x1="${pl}" y1="${zy}" x2="${pl+cw}" y2="${zy}" stroke="rgba(107,107,116,.3)" stroke-dasharray="3,3" stroke-width="1"/><path d="${cP}" stroke="#F4561D" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="${aP}" stroke="#CA8A04" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="4,2"/>${lbls}${endLbls}`;
   const wrap=document.getElementById('ckPMCW');if(!wrap)return;
   wrap.onpointermove=ev=>{const r=wrap.getBoundingClientRect(),idx=Math.max(0,Math.min(n-1,Math.round((ev.clientX-r.left-pl)/cw*(n-1))));const d=data[idx];const tt=document.getElementById('ckPMCT');if(tt)tt.textContent=`${d.wk} · Fitness ${d.ctl.toFixed(0)} · Fatigue ${d.atl.toFixed(0)} · Forme ${d.tsb>=0?'+':''}${d.tsb.toFixed(0)}`;};
@@ -2693,7 +2693,7 @@ function _ckLine(svgId,wrapId,ttId,xlId,weeks,series,fmt,opt){
   if(!series.length||!allV.length){
     const svg=document.getElementById(svgId);
     if(svg){svg.setAttribute('viewBox',`0 0 300 ${H}`);
-      svg.innerHTML=`<text x="150" y="${H/2}" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="#A1A1AA">Pas de donnée fiable sur cette période</text>`;}
+      svg.innerHTML=`<text x="150" y="${H/2}" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="#6B6B74">Pas de donnée fiable sur cette période</text>`;}
     _ckXL(xlId,weeks);
     return;
   }
@@ -2782,7 +2782,7 @@ function _ckOpenRun(i){
     wrap.onmouseleave=()=>{wrap.onmousemove=null;endM();};
   } else {
     const svg=el.querySelector('#ck-m-svg');svg.setAttribute('viewBox','0 0 300 140');
-    svg.innerHTML='<text x="150" y="62" text-anchor="middle" fill="#A1A1AA" font-size="11.5">Graphique détaillé non disponible</text><text x="150" y="82" text-anchor="middle" fill="#D4D4D8" font-size="10">pour cette sortie — les chiffres ci-dessus sont fiables</text>';
+    svg.innerHTML='<text x="150" y="62" text-anchor="middle" fill="#6B6B74" font-size="11.5">Graphique détaillé non disponible</text><text x="150" y="82" text-anchor="middle" fill="#D4D4D8" font-size="10">pour cette sortie — les chiffres ci-dessus sont fiables</text>';
   }
 }
 function _ckRenderAll(win){
@@ -2868,7 +2868,7 @@ function _ckRenderAll(win){
   _ckLine('ckPACE','ckPACEW','ckPACET','ckPACEX',D.PACE[W].w,[{v:D.PACE[W].ef,color:'#16a34a',lbl:'EF'},{v:D.PACE[W].am,color:'#F4561D',lbl:'AM'},{v:D.PACE[W].se,color:'#CA8A04',lbl:'Seuil'}],_ckSmin,{h:95,fill:false});
   // Zones FC
   const z=D.FCZ[W],H=100,n=z.length,gap=300/n,bw=gap*0.5,mxz=Math.max(...z.map(x=>x[2]));
-  let fcs='';z.forEach((zone,i)=>{const x=i*gap+gap*0.25,h=zone[2]/mxz*(H-22);fcs+=`<rect class="ck-fcb" data-i="${i}" x="${x}" y="${H-h-10}" width="${bw}" height="${h}" rx="3" fill="${zone[1]}"/><text x="${x+bw/2}" y="${H-h-14}" text-anchor="middle" font-size="11" font-weight="700" fill="${zone[1]}">${zone[2]}%</text><text x="${x+bw/2}" y="${H-1}" text-anchor="middle" font-size="9" fill="#A1A1AA">${zone[0]}</text>`;});
+  let fcs='';z.forEach((zone,i)=>{const x=i*gap+gap*0.25,h=zone[2]/mxz*(H-22);fcs+=`<rect class="ck-fcb" data-i="${i}" x="${x}" y="${H-h-10}" width="${bw}" height="${h}" rx="3" fill="${zone[1]}"/><text x="${x+bw/2}" y="${H-h-14}" text-anchor="middle" font-size="11" font-weight="700" fill="${zone[1]}">${zone[2]}%</text><text x="${x+bw/2}" y="${H-1}" text-anchor="middle" font-size="9" fill="#6B6B74">${zone[0]}</text>`;});
   const fcSvg=document.getElementById('ckFC');fcSvg.setAttribute('viewBox',`0 0 300 ${H}`);fcSvg.innerHTML=fcs;
   document.getElementById('ck-fc-sub').textContent=z[1][2]+'% en Z2 · '+W+' sem.';
   fcSvg.querySelectorAll('.ck-fcb').forEach(b=>b.addEventListener('click',()=>{const zone=z[+b.dataset.i];const ranges={'Z1':'<134 bpm','Z2':'134-154','Z3':'154-167','Z4+':'>167 bpm'};document.getElementById('ck-fc-info').innerHTML=`<strong style="color:${zone[1]}">${zone[0]}</strong> · ${ranges[zone[0]]} · ${zone[2]}%`;}));
@@ -3132,7 +3132,7 @@ async function _effRender(){
     <div class="eff-main"><span class="eff-val">${pace145(cur.ef)}<span class="eff-unit">/km</span></span><span class="eff-lbl">à 145 bpm cette semaine</span></div>
     <svg viewBox="0 0 ${W} ${H}" class="eff-spark"><polyline points="${pts}" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/><circle cx="${W}" cy="${H-4-((cur.ef-mn)/rg)*(H-10)}" r="3.5" fill="var(--primary)"/></svg>
     <div class="eff-weeks">${series.map(s=>'S'+s.wk).join(' · ')}</div>
-    <div class="eff-delta" style="color:${deltaCol}">${deltaTxt}</div>
+    <div class="eff-delta" style="color:${_tc(deltaCol)}">${deltaTxt}</div>
     ${corrected?'':'<div class="eff-warn">Météo historique indisponible — courbe non corrigée de la chaleur, à lire avec prudence.</div>'}`;
 }
 async function _heatRender(){
@@ -3237,7 +3237,7 @@ function _decoupRender(){
       '<div class="dc-main"><div class="dc-t">'+r.titre+'</div>'+
       '<div class="dc-s">'+fdate(r.date)+' \u00b7 '+_acNb(+r.km,2)+' km \u00b7 '+r.d.temp+' \u00b0C \u00b7 attendu ~'+r.d.attendu+' %</div></div>'+
       '<div class="dc-track"><div class="dc-fill" style="width:'+Math.min(100,r.d.pct/MAXG*100)+'%;background:'+vv.c+'"></div></div>'+
-      '<div class="dc-v" style="color:'+vv.c+'">'+num(r.d.pct)+' %</div></div>';
+      '<div class="dc-v" style="color:'+_tc(vv.c)+'">'+num(r.d.pct)+' %</div></div>';
   }).join('');
   el.innerHTML=
     '<div class="dc-hero"><span class="dc-val" style="color:'+_tc(v.c)+'">'+num(d.pct)+' %</span>'+
@@ -3450,7 +3450,7 @@ function _profilRender(){
     if(p[0]>CX+12)an='start';else if(p[0]<CX-12)an='end';
     var court=a.k==='ALLURE MARATHON'?'ALL. MARATHON':a.k;
     svg+='<text class="pr-lbl" x="'+p[0].toFixed(1)+'" y="'+p[1].toFixed(1)+'" text-anchor="'+an+'">'+court+'</text>';
-    svg+='<text class="pr-val" x="'+p[0].toFixed(1)+'" y="'+(p[1]+11).toFixed(1)+'" text-anchor="'+an+'" fill="'+_profilCouleur(a.v)+'">'+a.v+'</text>';});
+    svg+='<text class="pr-val" x="'+p[0].toFixed(1)+'" y="'+(p[1]+11).toFixed(1)+'" text-anchor="'+an+'" style="fill:'+_tc(_profilCouleur(a.v))+'">'+a.v+'</text>';});
   var tri=A.slice().sort(function(x,y){return y.v-x.v;});
   var scelle=false; /* lot 5 : la carte de profil s'affiche d'emblée (plus de sceau ni d'animation en boucle) */
   var rangs=[[90,'Élite'],[80,'Compétiteur'],[65,'Affûté'],[50,'Régulier'],[0,'Coureur']];
@@ -3469,7 +3469,7 @@ function _profilRender(){
     '<div class="pr-list">'+A.map(function(a){var c=_profilCouleur(a.v);
       return '<div class="pr-row"><div class="pr-n" style="color:'+c+'">'+a.k+'</div>'+
         '<div class="pr-track"><div class="pr-fill" data-w="'+a.v+'" style="width:'+(scelle?0:a.v)+'%;background:'+c+'"></div></div>'+
-        '<div class="pr-v" style="color:'+c+'">'+a.v+'</div></div>'+
+        '<div class="pr-v" style="color:'+_tc(c)+'">'+a.v+'</div></div>'+
         '<div class="pr-d">'+a.d+'</div>';}).join('')+'</div>'+
     '<div class="dc-note">Échelle amateur : <strong>1 = débutant, 99 = très bon amateur</strong>. '+
     'L\'indice Nice pondère les axes selon leur importance pour le marathon — la montagne y compte pour zéro. '+
@@ -4094,7 +4094,7 @@ function coachDebrief(num,se){
 function svgZonesFC(hi){
   const Z=[['Z1','Récup / EF','<134','#FDE3D3'],['Z2','Endurance','134-154','#FBB089'],['Z3','Tempo / AM','154-167','#F4561D'],['Z4','Seuil','167-177','#C2410C'],['Z5','VO2max','>177','#7C2D12']];
   const w=300,bh=34,gap=4,x0=8;let bars='',labs='';const bw=(w-x0*2-gap*4)/5;
-  Z.forEach((z,i)=>{const x=x0+i*(bw+gap);const on=hi===i;bars+=`<rect x="${x}" y="14" width="${bw}" height="${bh}" rx="5" fill="${z[3]}" opacity="${on?1:.3}"/>${on?`<rect x="${x}" y="14" width="${bw}" height="${bh}" rx="5" fill="none" stroke="${z[3]}" stroke-width="2.5"/>`:''}`;labs+=`<text x="${x+bw/2}" y="62" text-anchor="middle" font-size="9" font-weight="700" fill="${on?z[3]:'#A1A1AA'}">${z[0]}</text><text x="${x+bw/2}" y="73" text-anchor="middle" font-size="7.5" fill="#A1A1AA">${z[2]}</text>`;});
+  Z.forEach((z,i)=>{const x=x0+i*(bw+gap);const on=hi===i;bars+=`<rect x="${x}" y="14" width="${bw}" height="${bh}" rx="5" fill="${z[3]}" opacity="${on?1:.3}"/>${on?`<rect x="${x}" y="14" width="${bw}" height="${bh}" rx="5" fill="none" stroke="${z[3]}" stroke-width="2.5"/>`:''}`;labs+=`<text x="${x+bw/2}" y="62" text-anchor="middle" font-size="9" font-weight="700" fill="${on?z[3]:'#A1A1AA'}">${z[0]}</text><text x="${x+bw/2}" y="73" text-anchor="middle" font-size="7.5" fill="#6B6B74">${z[2]}</text>`;});
   return `<svg viewBox="0 0 ${w} 82" class="theo-svg" role="img" aria-label="Zones de fréquence cardiaque">${bars}${labs}</svg>`;
 }
 function svg8020(){
@@ -4103,43 +4103,43 @@ function svg8020(){
     <rect x="212" y="14" width="34" height="30" rx="5" fill="#CA8A04" opacity=".35"/>
     <rect x="250" y="14" width="42" height="30" rx="5" fill="#DC2626"/><text x="271" y="33" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">20 %</text>
     <text x="229" y="58" text-anchor="middle" font-size="8" font-weight="700" fill="#CA8A04">zone grise</text>
-    <text x="229" y="68" text-anchor="middle" font-size="7.5" fill="#A1A1AA">le piège</text>
+    <text x="229" y="68" text-anchor="middle" font-size="7.5" fill="#6B6B74">le piège</text>
     <path d="M229 44 L229 50" stroke="#CA8A04" stroke-width="1.5"/>
-    <text x="108" y="86" text-anchor="middle" font-size="8" fill="#A1A1AA">récupération + construction du moteur</text>
-    <text x="271" y="86" text-anchor="middle" font-size="8" fill="#A1A1AA">stimulus</text>
+    <text x="108" y="86" text-anchor="middle" font-size="8" fill="#6B6B74">récupération + construction du moteur</text>
+    <text x="271" y="86" text-anchor="middle" font-size="8" fill="#6B6B74">stimulus</text>
   </svg>`;
 }
 function svgGlycogen(){
   return `<svg viewBox="0 0 300 130" class="theo-svg" role="img" aria-label="Glycogène et le mur">
     <line x1="34" y1="10" x2="34" y2="100" stroke="#D4D4D8" stroke-width="1"/><line x1="34" y1="100" x2="292" y2="100" stroke="#D4D4D8" stroke-width="1"/>
-    <text x="6" y="20" font-size="8" fill="#A1A1AA">100%</text><text x="14" y="103" font-size="8" fill="#A1A1AA">0</text>
-    <text x="150" y="122" text-anchor="middle" font-size="8.5" fill="#A1A1AA">distance (km) →</text>
-    <text x="18" y="60" font-size="8" fill="#A1A1AA" transform="rotate(-90 18 60)">glycogène</text>
+    <text x="6" y="20" font-size="8" fill="#6B6B74">100%</text><text x="14" y="103" font-size="8" fill="#6B6B74">0</text>
+    <text x="150" y="122" text-anchor="middle" font-size="8.5" fill="#6B6B74">distance (km) →</text>
+    <text x="18" y="60" font-size="8" fill="#6B6B74" transform="rotate(-90 18 60)">glycogène</text>
     <rect x="210" y="10" width="82" height="90" fill="#DC2626" opacity=".08"/>
     <text x="251" y="48" text-anchor="middle" font-size="9" font-weight="800" fill="#DC2626">LE MUR</text>
     <path d="M34 14 C120 30, 180 78, 215 100" fill="none" stroke="#DC2626" stroke-width="2.5"/>
     <text x="120" y="78" font-size="8" font-weight="700" fill="#DC2626">sans fueling</text>
     <path d="M34 14 C140 28, 240 52, 292 64" fill="none" stroke="#16a34a" stroke-width="2.5"/>
     <text x="200" y="44" font-size="8" font-weight="700" fill="#16a34a">avec fueling</text>
-    <text x="206" y="113" font-size="7.5" fill="#A1A1AA">~30-32 km</text>
+    <text x="206" y="113" font-size="7.5" fill="#6B6B74">~30-32 km</text>
   </svg>`;
 }
 function svgDerive(){
   return `<svg viewBox="0 0 300 120" class="theo-svg" role="img" aria-label="Dérive cardiaque">
     <line x1="30" y1="10" x2="30" y2="92" stroke="#D4D4D8" stroke-width="1"/><line x1="30" y1="92" x2="292" y2="92" stroke="#D4D4D8" stroke-width="1"/>
-    <text x="150" y="112" text-anchor="middle" font-size="8.5" fill="#A1A1AA">temps →</text>
+    <text x="150" y="112" text-anchor="middle" font-size="8.5" fill="#6B6B74">temps →</text>
     <line x1="30" y1="60" x2="292" y2="60" stroke="#F4561D" stroke-width="2.5" stroke-dasharray="0"/>
     <text x="200" y="54" font-size="8" font-weight="700" fill="#C2410C">allure (constante)</text>
     <path d="M30 50 C120 48, 200 38, 292 22" fill="none" stroke="#DC2626" stroke-width="2.5"/>
     <text x="120" y="36" font-size="8" font-weight="700" fill="#DC2626">FC (qui monte)</text>
-    <text x="60" y="84" font-size="7.5" fill="#A1A1AA">→ découplage = fatigue / chaleur / déshydratation</text>
+    <text x="60" y="84" font-size="7.5" fill="#6B6B74">→ découplage = fatigue / chaleur / déshydratation</text>
   </svg>`;
 }
 function svgLactate(){
   return `<svg viewBox="0 0 300 120" class="theo-svg" role="img" aria-label="Courbe du lactate">
     <line x1="30" y1="10" x2="30" y2="92" stroke="#D4D4D8" stroke-width="1"/><line x1="30" y1="92" x2="292" y2="92" stroke="#D4D4D8" stroke-width="1"/>
-    <text x="150" y="112" text-anchor="middle" font-size="8.5" fill="#A1A1AA">intensité / allure →</text>
-    <text x="12" y="50" font-size="8" fill="#A1A1AA" transform="rotate(-90 12 50)">lactate</text>
+    <text x="150" y="112" text-anchor="middle" font-size="8.5" fill="#6B6B74">intensité / allure →</text>
+    <text x="12" y="50" font-size="8" fill="#6B6B74" transform="rotate(-90 12 50)">lactate</text>
     <path d="M30 86 C120 84, 170 78, 200 64 C225 52, 250 26, 285 14" fill="none" stroke="#F4561D" stroke-width="2.5"/>
     <line x1="200" y1="14" x2="200" y2="92" stroke="#CA8A04" stroke-width="1.5" stroke-dasharray="4 3"/>
     <text x="200" y="106" text-anchor="middle" font-size="8" font-weight="700" fill="#CA8A04">SEUIL</text>
@@ -4284,19 +4284,19 @@ function svgCote(){
     <defs><marker id="ar" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L6 3.5 L0 7 Z" fill="#CA8A04"/></marker></defs>
     <text x="158" y="44" font-size="8" font-weight="700" fill="#CA8A04">pousse contre</text>
     <text x="158" y="54" font-size="8" font-weight="700" fill="#CA8A04">la gravité</text>
-    <text x="60" y="115" font-size="8" fill="#A1A1AA">+ de fibres recrutées · tendons = ressort · 0 stress vitesse</text>
+    <text x="60" y="115" font-size="8" fill="#6B6B74">+ de fibres recrutées · tendons = ressort · 0 stress vitesse</text>
   </svg>`;
 }
 function svgRiegel(){
   return `<svg viewBox="0 0 300 124" class="theo-svg" role="img" aria-label="Prédiction de performance">
     <line x1="34" y1="12" x2="34" y2="96" stroke="#D4D4D8" stroke-width="1"/><line x1="34" y1="96" x2="288" y2="96" stroke="#D4D4D8" stroke-width="1"/>
-    <text x="14" y="26" font-size="8" fill="#A1A1AA">temps</text>
+    <text x="14" y="26" font-size="8" fill="#6B6B74">temps</text>
     <path d="M50 84 C120 78, 200 60, 278 22" fill="none" stroke="#F4561D" stroke-width="2.5"/>
     <circle cx="92" cy="74" r="4.5" fill="#16a34a"/><text x="78" y="66" font-size="8" font-weight="700" fill="#16a34a">10 km</text>
     <line x1="92" y1="74" x2="250" y2="34" stroke="#A1A1AA" stroke-width="1" stroke-dasharray="3 3"/>
     <circle cx="250" cy="34" r="4.5" fill="#DC2626"/><text x="214" y="30" font-size="8" font-weight="700" fill="#DC2626">marathon prédit</text>
-    <text x="58" y="110" font-size="8" fill="#A1A1AA">10 km</text><text x="135" y="110" font-size="8" fill="#A1A1AA">semi</text><text x="240" y="110" font-size="8" fill="#A1A1AA">marathon</text>
-    <text x="150" y="122" text-anchor="middle" font-size="7.5" fill="#A1A1AA">un 10 km bien couru prédit ton marathon (Riegel, exp. 1,07)</text>
+    <text x="58" y="110" font-size="8" fill="#6B6B74">10 km</text><text x="135" y="110" font-size="8" fill="#6B6B74">semi</text><text x="240" y="110" font-size="8" fill="#6B6B74">marathon</text>
+    <text x="150" y="122" text-anchor="middle" font-size="7.5" fill="#6B6B74">un 10 km bien couru prédit ton marathon (Riegel, exp. 1,07)</text>
   </svg>`;
 }
 /* ===== lot 5 partie B — sans emoji dans l'interface : retire pictogrammes, sélecteurs de variante et liaisons ===== */
