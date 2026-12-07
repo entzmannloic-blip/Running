@@ -145,6 +145,8 @@ if ecarts_vol:
 
 # ══ 5. CHAUSSURES ═════════════════════════════════════════════
 GEAR = {g["modele"]: g["km"] for g in D.get("GEAR", [])}
+# Decision de Loic (7 dec. 2026, docs/saison-2027/AUDIT-COACH.md §6) : pas de chaussures neuves, le parc actuel reste en service.
+EN_SERVICE_DECIDE = {"Novablast 5 J", "Clifton 10"}
 for se in A_VENIR:
     ch = se.get("chaussure")
     if not ch and "PPG" in (se.get("type") or ""):
@@ -155,6 +157,8 @@ for se in A_VENIR:
     trouve = [m for m in GEAR if m.lower() in ch.lower() or ch.lower() in m.lower()]
     if not trouve:
         bug("S5", f"S{se['_wk']} {se['date']} : chaussure '{ch}' absente du parc")
+    elif GEAR[trouve[0]] > 900 and trouve[0] in EN_SERVICE_DECIDE:
+        info("S5", f"S{se['_wk']} {se['date']} : '{trouve[0]}' ({GEAR[trouve[0]]} km) gardee en service, decision de Loic")
     elif GEAR[trouve[0]] > 900:
         bug("S5", f"S{se['_wk']} {se['date']} : '{trouve[0]}' prescrite alors qu'elle affiche "
                   f"{GEAR[trouve[0]]} km (zone de remplacement depassee)")

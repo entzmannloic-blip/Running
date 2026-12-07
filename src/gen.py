@@ -457,6 +457,23 @@ def assign_shoes(sessions, weeknum):
     # (La constante CLIF portait par ailleurs un nom trompeur : elle n'a
     # jamais contenu de Clifton.)
     MAGIC="ASICS Magic Speed 4";NOVA="ASICS Novablast 5 V";CLIF="ASICS Novablast 5 V";GEL="ASICS Gel Pulse 16";CASC="Brooks Cascadia 19"
+    if weeknum>=49:
+        # Saison 2026-2027 (audit coach, lot 1) : la Novablast 5 V est reservee a la course et a la repetition
+        # generale (fixees par la seance elle-meme) ; footings = Gel Pulse 16 / Novablast 5 J en alternance ;
+        # decrassages courts = Clifton 10. Avant : CLIF pointait vers la Novablast 5 V et 50 seances de
+        # footing la prescrivaient.
+        GEL27="ASICS Gel Pulse 16";NOVJ27="ASICS Novablast 5 J";CLIF27="HOKA Clifton 10"
+        out=[];k=weeknum%2
+        for s in sessions:
+            t=s["type"]
+            if any(x in t for x in ["Seuil","Puissance aérobie","Test"]):out.append(MAGIC)
+            elif "Sortie longue" in t:out.append(CASC)
+            elif "trail" in t.lower():out.append(CASC)
+            elif ("PPG" in t) or ("Mobilité" in t):out.append(None)
+            elif "Récupération" in t:out.append(CLIF27)
+            else:
+                out.append(GEL27 if k%2==0 else NOVJ27);k+=1
+        return out
     n=len(sessions);cats=[]
     for s in sessions:
         t=s["type"]
@@ -2302,7 +2319,7 @@ GEAR=[
   {"marque":"Brooks","modele":"Cascadia 19","km":351},
   {"marque":"ASICS","modele":"Magic Speed 4","km":93},
 ]
-RACES=[{"nom":"Run In Lyon — Semi","date":"2026-10-04","dossier":"runinlyon"},{"nom":"Marathon de Nice","date":"2026-11-08","dossier":"nice"},{"nom":"SaintExpress","date":"2026-11-28","dossier":"saintexpress"},{"nom":"LUT — Lyon Urban Trail","date":"2027-04-04","semaine":66,"debut":49},{"nom":"SaintéLyon 80 km","date":"2027-11-27"}]
+RACES=[{"nom":"Run In Lyon — Semi","date":"2026-10-04","dossier":"runinlyon"},{"nom":"Marathon de Nice","date":"2026-11-08","dossier":"nice"},{"nom":"SaintExpress","date":"2026-11-28","dossier":"saintexpress"},{"nom":"LUT — Lyon Urban Trail","date":"2027-04-04","semaine":66,"debut":49,"sous":"25 km · ~1 050 m D+ (à confirmer)"},{"nom":"Pilatrail — Tour des Crêts","date":"2027-05-23","sous":"Véranne · 42 km · 2 400 m D+"},{"nom":"SaintéLyon 80 km","date":"2027-11-27","sous":"80 km · 2 400 m D+ de nuit · objectif A : finir en 10-11 h (date à confirmer)"}]
 
 # ===== DOSSIERS DE COURSE (modale au clic sur le badge) =====
 DOSSIERS={
@@ -2822,6 +2839,19 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":320,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : le bloc 3 vers le Pilatrail","items":[
+    "SÉANCES : les 7 semaines du bloc 3 (S19 à S25, du 5 avril au Pilatrail du 23 mai) : récupération du LUT, reprise trail avec le test montée n°3, séance de descente, seuil en côte, reco de 4 h sur le tracé le 1er mai, week-end choc, affûtage en 2 semaines. Pic à ~59 km et ~2 200 m D+, sans dépasser +10 % de volume d'une semaine à l'autre.",
+    "RENFO : nouvelle phase excentrique (step-down lent, squat excentrique, fente descendante, réceptions) dès S22, pour les descentes du Pilatrail.",
+    "NUTRITION : 50 g/h en S20, 60 g/h en S21, puis le menu de course à 60-70 g/h avec du solide salé ; allure Pilatrail chiffrée par un plafond de FC (provisoire, recalé après le test 30').",
+    "COURSES : fiche du Pilatrail (consigne par tranches de temps, ravito, descentes, repli si complet) ; la phase « Bloc 3 » apparaît dans le plan."]},
+  {"build":319,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : prépare le recalage des zones","items":[
+    "DONNÉES : mécanisme prêt pour recaler en une PR les FC et allures de S9 à S18 après le test 30' du 21 janvier (aucun changement visible tant que le test n'est pas fait)."]},
+  {"build":318,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : corrections du lot 1 de l'audit coach","items":[
+    "SÉANCES : boucle de référence fixée (aller-retour de 7 km sur les berges) et structure réécrite ; test montée n°1 plafonné à RPE 8,5 sans les 4 × 30 s ; sortie longue de S5 ramenée à 1h30 ; pas de bonus en S6-S7 ; S7 : pyramide au RPE, Renfo A à charge minimale ; S8 : Renfo A après le test 30' et protocole du test (départ au RPE, ceinture cardio, section À noter, contre-test).",
+    "NUTRITION : quantités chiffrées de S5 à S15 (25-30 g par prise puis 30-35 g, de ~30 à 45-50 g/h), prises dans les passages calmes, carnet de tolérance ; sortie du soir à la frontale en S10 ; escaliers en S11 et S13.",
+    "BLOC 2 : sortie longue de S13 à 2h50 (~1 000 m D+) ; S14 sans squat bulgare ; sauts de S15-S17 paramétrés (2 × 5) ; S17 en semaine complète (~45 km), la reco du LUT est remplacée par une sortie vallonnée dans Lyon avec 2 × 10' à effort course ; S18 : rappel côte non chronométré (test n°3 reporté au 13 avril) ; fiche du LUT en 25 km.",
+    "CHAUSSURES : la Novablast 5 V n'est plus prescrite que pour la course et la répétition générale ; footings en Gel Pulse 16 / Novablast 5 J, décrassages en Clifton 10.",
+    "COURSES : Pilatrail (23 mai 2027) ajouté ; SaintéLyon avec distance, D+ et objectif A (10-11 h)."]},
   {"build":317,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : audit coach du plan","items":[
     "DOCUMENTATION : audit de coaching du plan 2026-2027 (113 séances, du 30 novembre au LUT) : cohérence de chaque séance, périodisation jusqu'au Pilatrail et à la SaintéLyon, corrections proposées. Aucun changement visible dans l'app."]},
   {"build":316,"date":"7 décembre 2026","sha":"","tag":"Lisibilité : textes plus contrastés","items":[

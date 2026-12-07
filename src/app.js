@@ -838,6 +838,7 @@ function _acSemaine(sc){
 function _acCourseSous(r){
   var d=new Date(r.date+'T00:00:00'),s=_acCap(_acJour(d,true)),D=(typeof DOSSIERS!=='undefined'&&r.dossier)?DOSSIERS[r.dossier]:null,st=(D&&D.stats)||[];
   var obj=st.filter(function(x){return /objectif/i.test(x[1]);})[0],km=st.filter(function(x){return x[1]==='km';})[0];
+  if(r.sous)return s+' · '+r.sous;
   if(obj)return s+' · objectif '+String(obj[0]).replace(/\s/g,'');
   if(km)return s+' · '+km[0]+' km'+(/nocturne|nuit/i.test((D&&D.format)||'')?' de nuit':'');
   return s;
