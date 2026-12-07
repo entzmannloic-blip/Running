@@ -161,7 +161,7 @@ Les corrections sont regroupées en lots, dans l'ordre où les séances arrivent
 | **1. Maintenant** | Tout ce qui ne dépend pas du test 30' : textes erronés ; boucle de référence et test montée n°1 (S5) ; S7-S8 (empilements, Renfo A avant le test) ; protocole du test 30' ; nutrition chiffrée S6-S18 ; chaussures (après décision) ; S13 sortie longue 2h45-3h ; S14, S15, S17 (renfo, semaine complète) ; escaliers S11-S13 ; test n°3 remplacé par un rappel ; fiche du LUT 25 km ; Pilatrail et SaintéLyon dans l'app ; plan de saison sur `main` avec les dates corrigées | Avant le 28/12 (première séance touchée : boucle de référence S5) |
 | **2. Après le test 30'** | Nouvelles zones, FC et allures de S9-S18, seuil de S14, plafond de FC « allure SaintéLyon » | Entre le 21 et le 25/01 |
 | **3. Le bloc 3** | Les séances S19-S25 jusqu'au Pilatrail, à partir de l'esquisse du §3.2, ajustées par les données de l'hiver (zones, tolérance digestive, test n°2) | Courant mars, avant le bilan pré-LUT du 28/03 |
-| **4. Contrôle final** | Relecture indépendante de l'ensemble avec une seule question : est-ce que tout ça mène à la SaintéLyon ? | Après le lot 3 |
+| **4. Contrôle final** | Relecture indépendante de l'ensemble avec une seule question : est-ce que tout ça mène à la SaintéLyon ? Fait le 7/12 : [CONTROLE-FINAL.md](CONTROLE-FINAL.md) | Après le lot 3 |
 
 ---
 

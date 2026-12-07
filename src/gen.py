@@ -2839,6 +2839,8 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":321,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : plan de saison et contrôle final","items":[
+    "DOCUMENTATION : le plan de saison 2026-2027 rejoint la branche principale (dates corrigées : Pilatrail le 23 mai, LUT 25 km, bloc 3 de 7 semaines), et le contrôle final relit toute la saison avec une seule question : est-ce que tout ça mène à la SaintéLyon ? Aucun changement visible dans l'app."]},
   {"build":320,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : le bloc 3 vers le Pilatrail","items":[
     "SÉANCES : les 7 semaines du bloc 3 (S19 à S25, du 5 avril au Pilatrail du 23 mai) : récupération du LUT, reprise trail avec le test montée n°3, séance de descente, seuil en côte, reco de 4 h sur le tracé le 1er mai, week-end choc, affûtage en 2 semaines. Pic à ~59 km et ~2 200 m D+, sans dépasser +10 % de volume d'une semaine à l'autre.",
     "RENFO : nouvelle phase excentrique (step-down lent, squat excentrique, fente descendante, réceptions) dès S22, pour les descentes du Pilatrail.",
