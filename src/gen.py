@@ -2839,6 +2839,8 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":319,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : prépare le recalage des zones","items":[
+    "DONNÉES : mécanisme prêt pour recaler en une PR les FC et allures de S9 à S18 après le test 30' du 21 janvier (aucun changement visible tant que le test n'est pas fait)."]},
   {"build":318,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : corrections du lot 1 de l'audit coach","items":[
     "SÉANCES : boucle de référence fixée (aller-retour de 7 km sur les berges) et structure réécrite ; test montée n°1 plafonné à RPE 8,5 sans les 4 × 30 s ; sortie longue de S5 ramenée à 1h30 ; pas de bonus en S6-S7 ; S7 : pyramide au RPE, Renfo A à charge minimale ; S8 : Renfo A après le test 30' et protocole du test (départ au RPE, ceinture cardio, section À noter, contre-test).",
     "NUTRITION : quantités chiffrées de S5 à S15 (25-30 g par prise puis 30-35 g, de ~30 à 45-50 g/h), prises dans les passages calmes, carnet de tolérance ; sortie du soir à la frontale en S10 ; escaliers en S11 et S13.",

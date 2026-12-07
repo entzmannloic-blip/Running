@@ -758,6 +758,36 @@ def _lut():
 
 SEMAINES27[66].append(_lut())
 
+# ── Zones recalées après le test 30' (lot 2 de l'audit coach, voir docs/saison-2027/LOT2-APRES-TEST.md) ──
+# Les FC et allures de S9 à S18 sont écrites en dur (valeurs provisoires issues des zones de l'app). Après le test 30' du
+# 21/01/2027, on remplit ZONES_APRES_TEST : { texte provisoire : texte recalé }. Le remplacement s'applique à tous les
+# textes des fiches des semaines >= PREMIERE_SEMAINE_ZONES (S9). Vide = aucun changement. Une clé introuvable fait échouer le build.
+PREMIERE_SEMAINE_ZONES = 57
+ZONES_APRES_TEST = {}
+
+
+def _zones(o, vus):
+    if isinstance(o, str):
+        for a in sorted(ZONES_APRES_TEST, key=len, reverse=True):
+            if a in o:
+                vus.add(a)
+                o = o.replace(a, ZONES_APRES_TEST[a])
+        return o
+    if isinstance(o, list):
+        return [_zones(x, vus) for x in o]
+    if isinstance(o, dict):
+        return {k: (v if k in ("cible", "couleur", "bloc", "fitslug") else _zones(v, vus)) for k, v in o.items()}
+    return o
+
+
+_vus = set()
+for _n in SEMAINES27:
+    if _n >= PREMIERE_SEMAINE_ZONES:
+        SEMAINES27[_n] = _zones(SEMAINES27[_n], _vus)
+_absents = set(ZONES_APRES_TEST) - _vus
+if _absents:
+    raise SystemExit(f"ZONES_APRES_TEST : texte introuvable dans les fiches S9-S18 : {sorted(_absents)}")
+
 # ═════════════════════════════════════════════════════════════════════════════
 # Semaines (fiche SEMAINES) et phases
 # (num, phase, thème, km, charge, répartition, objectif)
