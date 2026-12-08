@@ -2312,7 +2312,7 @@ COUL={p["id"]:p["c"] for p in PHASES}
 # Strava et alerte des que l'ecart depasse 5 km.
 # Derniere resynchronisation : 28/08/2026.
 GEAR=[
-  {"marque":"HOKA","modele":"Clifton 10","km":1295},
+  {"marque":"HOKA","modele":"Clifton 10","km":1307},
   {"marque":"ASICS","modele":"Novablast 5 J","km":942},
   {"marque":"ASICS","modele":"Novablast 5 V","km":253},
   {"marque":"ASICS","modele":"Gel Pulse 16","km":240},
@@ -2839,6 +2839,11 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":322,"date":"8 decembre 2026","sha":"","tag":"Log S50 seance 3 : Tempo avec Edwige du 08/12","items":[
+    "SEANCE : S50 seance 3 loggee depuis Strava : Tempo avec Edwige, 12,01 km en 1:01:20 (5:06/km), FC 165/183, D+ 39 m, 2 °C, Clifton 10.",
+    "CHAUSSURES : Clifton 10 a 1307 km.",
+    "REVUES : revue de seance S50-3 (analyse du coach) et revue de la semaine S49.",
+    "SEANCES NON FAITES : S49-3 (footing du 6/12), S50-1 (footing test du 7/12) et S50-2 (Renfo B du 7/12, confirme par Loic) marquees non realisees."]},
   {"build":321,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : plan de saison et contrôle final","items":[
     "DOCUMENTATION : le plan de saison 2026-2027 rejoint la branche principale (dates corrigées : Pilatrail le 23 mai, LUT 25 km, bloc 3 de 7 semaines), et le contrôle final relit toute la saison avec une seule question : est-ce que tout ça mène à la SaintéLyon ? Aucun changement visible dans l'app."]},
   {"build":320,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : le bloc 3 vers le Pilatrail","items":[
