@@ -2839,6 +2839,8 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":322,"date":"8 décembre 2026","sha":"","tag":"Saison 2027 : plan de saison recalé","items":[
+    "DOCUMENTATION : plan de saison mis à jour après le contrôle final : bloc 4 de l'été plafonné à 70-75 km (au lieu de 85), allure ultra définie par un plafond de FC (150 sur le plat, 158-160 en montée), nutrition chiffrée (70-80 g/h l'été), une sortie longue de nuit par mois dès juillet. Suivi de la roadmap de l'audit. Aucun changement visible dans l'app."]},
   {"build":321,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : plan de saison et contrôle final","items":[
     "DOCUMENTATION : le plan de saison 2026-2027 rejoint la branche principale (dates corrigées : Pilatrail le 23 mai, LUT 25 km, bloc 3 de 7 semaines), et le contrôle final relit toute la saison avec une seule question : est-ce que tout ça mène à la SaintéLyon ? Aucun changement visible dans l'app."]},
   {"build":320,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : le bloc 3 vers le Pilatrail","items":[

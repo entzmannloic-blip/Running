@@ -1,6 +1,6 @@
 # Saison 2026-2027 — Objectif SaintéLyon 80 km
 
-*Plan de saison (macro). Rédigé le 1er décembre 2026. Le détail séance par séance sera construit à partir de ce document, bloc par bloc.*
+*Plan de saison (macro). Rédigé le 1er décembre 2026, mis à jour le 8 décembre 2026 après le contrôle final (`CONTROLE-FINAL.md`, constats 6 et 8) : bloc 4 recalé, allure ultra plafonnée en FC, nuit dès juillet, glucides 70-80 g/h en été. Le détail séance par séance sera construit à partir de ce document, bloc par bloc.*
 
 ---
 
@@ -47,7 +47,7 @@ Records Strava : 5 km 22:52 · 10 km 46:14 · semi 1:46:18 · marathon 3:43:03.
 | Allure marathon / « tempo » | ~5:15/km | Rare, uniquement au printemps |
 | Seuil | ~4:50-4:55/km (entre allure 10 km et allure semi) | Blocs 1-2 |
 | VMA (estimée ~14 km/h) | ~4:15/km | Courtes séances au printemps |
-| Allure ultra | à la sensation : « je pourrais tenir 10 h », marche active dès que la pente dépasse ~15 % | Blocs 5-6 |
+| Allure ultra | **plafond de FC : ≤ 150 sur le plat, ≤ 158-160 en montée**, marche active dès que la pente dépasse ~15 %. Repère de sensation : « je pourrais tenir 10 h ». La SaintExpress a été courue à FC 158 de moyenne : intenable sur 10-11 h. Plafond à confirmer au test 30' de janvier | Sorties de plus de 3 h (dès le bloc 3), Pilatrail, grosse journée, UBVT, reco de nuit, SaintéLyon |
 
 > ⚠️ Tes zones Strava sont à mettre à jour. Les zones d'allure sont calculées sur un vieux 10 km en 55:00 (au lieu de 46:14), et les zones cardiaques sont estimées à partir de ton âge. On fait un test terrain en janvier (bloc 1) pour fixer tes vraies zones.
 
@@ -75,7 +75,7 @@ Records Strava : 5 km 22:52 · 10 km 46:14 · semi 1:46:18 · marathon 3:43:03.
 |---|---|---|---|---|
 | **LUT 25 km / ~1 050 m D+ (à confirmer)** | 4 avril (confirmé) | Course B | Valider le travail de force et d'intensité de l'hiver sur un format court et rythmé (escaliers, relances). | C'est la seule course où tu as le droit de te « lâcher ». Objectif : courir fort en gérant les montées. |
 | **Pilatrail 42 km / ~2 400 m D+** (ou un trail de 35-45 km avec 1 800-2 500 m D+ entre mi-mai et mi-juin si complet) | 23 mai (dim.) | Course B | Premier vrai trail montagne de la saison : tenir le D+ cumulé et **les descentes en fin de course**. Premier test de la stratégie de ravitaillement. | Allure « endurance active ». Marcher fort les montées raides, descendre propre. Finir en ayant encore des jambes. |
-| **Grosse journée d'été, 8-9 h** (trail de 55-65 km en montagne ou sortie organisée avec des potes) | mi/fin juillet, selon vacances | Étape clé (pas une course à performer) | **Passer le cap des 8 h** : durée, alimentation sur la longueur, gestion mentale. | Allure ultra, ravito toutes les 30-45 min, ~80 g de glucides/h. |
+| **Grosse journée d'été, 8-9 h** (trail de 55-65 km en montagne ou sortie organisée avec des potes) | mi/fin juillet, selon vacances | Étape clé (pas une course à performer) | **Passer le cap des 8 h** : durée, alimentation sur la longueur, gestion mentale. | Allure ultra (FC plafonnée), ravito toutes les 30 min, 70-80 g de glucides/h avec le menu rodé au bloc 3. |
 | **UBVT 46 km / ~2 100 m D+** | 25 sept. | Course B+ = **répétition générale** | Tester en conditions de course, à 9 semaines de l'objectif, le matériel, la nutrition et l'allure ultra. Récupération rapide (≤ 1 semaine). | Courir à allure SaintéLyon, pas plus vite. Rien de nouveau ce jour-là. |
 | **Reco de nuit SaintéLyon, 40-50 km** | ~16 oct. | Étape clé | Courir de nuit à la frontale sur le vrai terrain, avec le froid, la boue et la gestion du sommeil. | À plusieurs, départ ~23 h, allure ultra. |
 | **SaintéLyon 80 km** | 27 nov. | **Objectif A** | — | 10-11 h, plan de course détaillé à construire en octobre. |
@@ -92,10 +92,12 @@ Semaine 1 = semaine du 30 novembre 2026. Volumes en km de course ; les randos et
 | **1. Construction générale** | S5-S14 | 28 déc → 7 mars | Gros moteur aérobie, **force** (renfo lourd + côtes courtes), apprendre à courir lentement. Test terrain des zones. | 40 → 55 km avec 4 séances (≈ 60 avec le bonus) · 550 → 1 200 m | 2 h 30 vallonnée |
 | **2. Spécifique LUT** | S15-S18 | 8 mars → 4 avril | Puissance en côte, seuil, relances. C'est la vitesse de « réserve » qui rendra l'allure ultra confortable. *Mariage 19-21/03 : S16 allégée. Pas de reco du LUT : S17 est une semaine complète avec une sortie vallonnée dans Lyon (2 × 10' à effort course).* | ~50 km (≈ 57 avec le bonus), puis affûtage · 1 100-1 200 m | 2 h 30 |
 | **3. Trail & montagne → Pilat** | S19-S25 | 5 avril → 23 mai (7 semaines) | Basculer vers le trail : D+ en volume, **descentes** (excentrique), sorties longues de 3-4 h, premiers tests de nutrition. | 30 → 59 km · 300 → 2 100 m (pic à 58-60 km, week-end choc en S23, reco du tracé de 4 h le 1er mai) | 4 h sur le tracé |
-| **4. Été : récup + grosse journée** | S26-S35 | 24 mai → 1er août | Récupérer du Pilat, puis monter en charge en montagne vers **la grosse journée de 8-9 h**. Récupérer derrière. | 70-85 km · 2 000-3 000 m (montagne) | **8-9 h** |
+| **4. Été : récup + grosse journée** | S26-S35 | 24 mai → 1er août | Récupérer du Pilat (1-2 semaines), puis monter en charge en montagne vers **la grosse journée de 8-9 h**. Récupérer derrière. | 55 → **70-75 km au pic** (une seule fois, avant la grosse journée), piloté en heures et en D+ · 2 000-3 000 m (montagne) | **8-9 h** |
 | **5. Vers l'UBVT** | S36-S43 | 2 août → 25 sept. | Maintien pendant les vacances, puis **week-ends chocs** (2 sorties longues sur 2 jours consécutifs), début des sorties de nuit, répétition générale. | 60 → 85 km · 1 800-2 500 m | 5 h (ou 3 h + 2 h en 2 jours) |
 | **6. Spécifique SaintéLyon** | S44-S49 | 27 sept. → 7 nov. | Le pic : volume max, **reco de nuit**, descentes sur jambes fatiguées, allure ultra, plan de course. | 80-90 km · 2 000-2 800 m | Reco de nuit 40-50 km |
 | **7. Affûtage** | S50-S52 | 8 nov. → 27 nov. | Arriver frais en gardant les sensations : volume −35 %, puis −50 %, quelques rappels d'intensité. | 55 → 40 → course | 2 h |
+
+**Pourquoi 70-75 km au bloc 4, et pas 85.** Le bloc 3 culmine à 59 km (S23). Entre la récupération du Pilatrail et celle de la grosse journée, il reste 4 à 5 semaines de charge ; avec la règle n°2 (+10 % par semaine), le pic réaliste est 70-75 km, atteint une fois. Viser 85 km ferait passer de 59 à 85 km en montagne, à 4 mois de la SaintéLyon : c'est le premier anti-objectif (blessure par surcharge). En montagne, la charge se lit d'ailleurs mieux en heures et en mètres de D+ qu'en kilomètres.
 
 **Rythme de charge :** 3 semaines de montée, puis 1 semaine allégée (−25 à −30 %). Les semaines de Noël et des vacances deviennent les semaines allégées.
 
@@ -127,8 +129,8 @@ Jours indicatifs, à adapter à ton agenda. Le principe : **jamais deux jours du
 |---|---|
 | **Renforcement** | Déc.-fév. : apprentissage + force générale → mars-mai : force lourde + pliométrie légère → juin-nov. : excentrique spécifique descente + entretien. Allégé la semaine des courses. |
 | **Descente** | Dès le bloc 1 : 1 « jeu de descente » par semaine dans le footing vallonné. À partir du bloc 3 : vraies séances de descente. Au bloc 6 : descentes sur jambes fatiguées (fin de sortie longue). |
-| **Nutrition** | Dès que la sortie longue dépasse 2 h (bloc 1) : manger pendant l'effort. Bloc 3 : 60 g de glucides/h. Bloc 4-5 : monter vers 80-90 g/h et figer le menu. UBVT = validation. |
-| **Nuit** | À partir de septembre : 1 sortie/sem à la frontale, puis la reco de nuit en octobre. Gestion de la sieste et du repas avant un départ à 23 h 30. |
+| **Nutrition** | Leçon de la SaintExpress : l'estomac a lâché de nuit, après des prises à FC 160-164. Donc : prises dans les passages calmes (marche, plat, FC sous ~150), et une montée lente et chiffrée. Bloc 1 : 25-30 g par prise, ~30 → 45-50 g/h. Bloc 3 : 60-70 g/h, solide salé, sodium. Été (blocs 4-5) : **70-80 g/h** (produits glucose + fructose), menu figé à la grosse journée. UBVT = validation, rien de nouveau ensuite. Tolérance notée dans un carnet à chaque sortie longue. |
+| **Nuit** | Hiver : sorties du soir à la frontale (S10-S11). **Dès juillet : 1 sortie longue de nuit par mois** (juillet, août, septembre) avec le vrai menu, pour répéter la digestion de nuit. À partir de septembre : 1 sortie/sem à la frontale, puis la reco de nuit en octobre. Gestion de la sieste et du repas avant un départ à 23 h 30. |
 | **Matériel** | Chaussures, sac, frontale (autonomie ≥ 10 h), vêtements froid/pluie : tout testé avant l'UBVT. Rien de nouveau après. |
 | **Mesurer la progression** | **Test montée** : un segment goudronné fixe à Fourvière, chrono toutes les ~8 semaines, toujours juste après une semaine allégée (29/12, 23/02, puis le 13/04, après la récupération du LUT…). **Boucle de référence** en EF, le lundi de la 1re semaine de chaque cycle : à allure égale, la FC doit baisser. **Test de terrain** des zones en janvier. Bilan à la fin de chaque bloc. |
 
@@ -143,6 +145,7 @@ Jours indicatifs, à adapter à ton agenda. Le principe : **jamais deux jours du
 5. **Le renfo n'est pas optionnel.** Si une semaine est chargée, on raccourcit une sortie, pas le renfo.
 6. **Les courses B se courent avec une consigne**, pas « à fond », sauf le LUT.
 7. **Vie > plan.** Une semaine ratée ne se rattrape pas : on reprend là où on en est.
+8. **Au-delà de 3 h, c'est la FC qui commande** : ≤ 150 sur le plat, ≤ 158-160 en montée, même si les jambes en veulent plus. Les prises se font dans les passages calmes.
 
 ---
 

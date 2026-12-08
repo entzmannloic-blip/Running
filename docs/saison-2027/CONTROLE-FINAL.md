@@ -126,3 +126,32 @@ Les volumes du bloc 3 suivent l'esquisse de l'audit (30 · 46 · 51 · 57 · 59 
 3. **Grosse journée** : quelles dates de vacances, quelle épreuve ?
 4. **Chaussure de trail** neuve au printemps, pour la Cascadia qui arrive à ~720 km au Pilatrail ?
 5. **Objectif** : garder « 10-11 h » jusqu'à l'UBVT, en sachant que le plan actuel projette ~11 h ?
+
+---
+
+## 7. Suivi au 8 décembre 2026
+
+### Les constats du contrôle final
+
+| # | Constat | État |
+|---|---|---|
+| 1 | Lots 1 à 3 pas en ligne | **Fait** : fusionnés le 7/12 (PR #65, build 320) ; plan de saison et contrôle final fusionnés (PR #66, build 321) ; #62, #63 et #64 fermées, leur contenu est dans #65 et #66. |
+| 2 | Inscriptions LUT et Pilatrail | À faire par Loïc |
+| 3 | Choix de la grosse journée | À faire par Loïc, avant fin février |
+| 4 | Paire de trail neuve | Décision de Loïc, avant le 12/04 |
+| 5 | Projection SaintéLyon au bilan du Pilatrail | À faire (petite PR de données, texte de S25) |
+| 6 | Bloc 4 surdimensionné | **Fait** : `plan-de-saison.md` §5, bloc 4 « 55 → 70-75 km au pic, en heures et en D+ », avec l'explication |
+| 7 | Checklist du lot 2 sans le bloc 3 | À faire avant le 21/01 |
+| 8 | Plan de saison pas aligné sur les décisions | **Fait** : `plan-de-saison.md` §2 (allure ultra = plafond de FC), §4 (grosse journée à 70-80 g/h), §7 (nutrition chiffrée, nuit dès juillet), §8 (règle n°8 : au-delà de 3 h, la FC commande) |
+| 9 | Sorties longues roulantes aux blocs 5-6 | À la construction des blocs 5-6 |
+| 10-13 | Finitions (km de S5 et S13, titres et charges du renfo S19 et S24, plafond de FC en S13, vigilance S21 et S23) | À faire (prochaine PR de données) |
+
+### Ce qui reste du plan d'action de l'audit coach (§3 de `AUDIT-COACH.md`)
+
+Vérifié dans les données au build 321. Les lots 1, 3 et 4 sont faits. Le lot 2 (mécanisme en place) attend le test 30' du 21/01. Trois corrections de l'audit n'ont pas été faites :
+
+| Correction de l'audit | Où | État |
+|---|---|---|
+| Bilan écrit de ce qui a lâché à la SaintExpress : quoi, combien, à quelle FC, à quelle heure (§3.3) | S2-S3, avec Loïc | Pas fait. Le palmarès dit « estomac en vrac », sans le détail des prises. |
+| D+ cible pour les footings vallonnés, et bilans de bloc en heures et en D+ (§3.1) | Toutes les semaines | Pas fait : 0 footing vallonné sur 16 a un D+ cible, et les bilans de bloc restent en km. |
+| Annoncer dès S5 le matériel de la phase 2 du renfo (sac de 5-8 kg) (§3.7) | S5 | Pas fait : la phase 2 lestée commence le 13/01 (S7), et S6 ne l'annonce pas non plus. |
