@@ -1493,6 +1493,19 @@ def run():
             pg.wait_for_timeout(1200)
             img2 = pg.evaluate("document.querySelector('.rf-vig[data-exo=\"squat\"] canvas').toDataURL()")
             check("T44 la vignette du squat est animée (deux images différentes à 1,2 s d'écart)", img1 != img2)
+            # Fermer puis rouvrir la fiche : la 3D revient (build 326 : liberer() ne doit pas passer pour une panne WebGL)
+            pg.evaluate("fermer()")
+            pg.wait_for_timeout(500)
+            apres = pg.evaluate("RF._etat3d()")
+            pg.evaluate("ouvrirSeance(50,4)")
+            pg.wait_for_function("document.querySelectorAll('.rf-vig.rf-3d canvas').length>=5", timeout=20000)
+            ro = pg.evaluate("RF._etat3d()")
+            check("T44 fermer puis rouvrir la fiche : moteur libéré à la fermeture, 3D de retour à la réouverture",
+                  apres["moteurs"] == 0 and not apres["echec"] and ro["moteurs"] == 1 and not ro["echec"] and ro["vignettes3d"] == 5, f"{apres} {ro}")
+            # Dead bug : l'autre diagonale une répétition sur deux ; miroir jambe gauche/droite différent
+            db = pg.evaluate("[RF._image('dead-bug',1,200,150,false,false),RF._image('dead-bug',1,200,150,false,true),"
+                             "RF._image('pont-1j',1,200,150,false),RF._image('pont-1j',1,200,150,true)]")
+            check("T44 dead bug alterné (deux diagonales) et pont en miroir selon la jambe", db[0] != db[1] and db[2] != db[3] and all(len(x) > 2000 for x in db))
             # Séance guidée : le canvas 3D dans la scène, jusqu'à « Logger la séance »
             pg.click(".rf-lancer")
             pg.wait_for_timeout(900)
