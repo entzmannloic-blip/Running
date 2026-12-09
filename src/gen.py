@@ -2839,6 +2839,8 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":324,"date":"9 décembre 2026","sha":"","tag":"Renfo : le plan de la version 3D","items":[
+    "DOCUMENTATION : plan du mannequin 3D qui remplacera le bonhomme en bâtons du guide de renfo (mouvement soigné, caméra par exercice, muscles qui s'allument). Aucun changement visible dans l'app pour l'instant."]},
   {"build":323,"date":"9 décembre 2026","sha":"","tag":"Règle : fusion autonome","items":[
     "DOCUMENTATION : Claude fusionne désormais lui-même toute pull request, données ou code, dès que le build, les tests et le contrôle GitHub sont verts, et le dit dans son compte rendu. Aucun changement visible dans l'app."]},
   {"build":322,"date":"9 décembre 2026","sha":"","tag":"Renfo : le geste animé et la séance guidée","items":[
