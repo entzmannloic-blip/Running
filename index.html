@@ -2895,6 +2895,45 @@ html{scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 /* semaine jour par jour : les libellés ne se touchent plus (« manquée », « footing ») */
 .ac-jours{gap:4px}
 .ac-jour .ac-lb.bas{font-size:11px;letter-spacing:-.01em;white-space:nowrap}
+/* ===== Guide de renfo (build 322, RF dans app.js) : vignettes de « Le déroulé » et séance guidée ===== */
+.rf-li-c{min-width:0}
+.rf-vig{display:block;width:100%;max-width:110px;height:auto;aspect-ratio:4/3;margin-top:8px;border-radius:12px;background:var(--gris-fond)}
+.rf-n{stroke:var(--texte)}.rf-f{stroke:var(--gris)}.rf-h{stroke:var(--primary)}.rf-f.rf-h{stroke:var(--primary-clair)}
+.rf-tete{fill:var(--texte)}.rf-hanche{fill:var(--primary)}
+.rf-sol{stroke:var(--ligne-forte);stroke-width:1.5}.rf-mur{stroke:var(--ligne-forte);stroke-width:2}
+.rf-marche{fill:var(--gris-clair)}.rf-tapis{fill:var(--primary-fond)}
+html.rf-ouvert,html.rf-ouvert body{overflow:hidden}
+.rf-g{position:fixed;inset:0;z-index:1010;display:flex;flex-direction:column;background:var(--bg-card);color:var(--texte);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(env(safe-area-inset-top) + 8px) 20px calc(env(safe-area-inset-bottom) + 16px);opacity:0;transform:translateY(24px);
+  transition:opacity var(--d-ecran) var(--ease),transform var(--d-ecran) var(--ease)}
+.rf-g.on{opacity:1;transform:none}
+.rf-g-tete{display:flex;align-items:center;gap:8px;min-height:48px}
+.rf-ico{flex:none;width:44px;height:44px;border:0;border-radius:var(--rayon-pill);background:var(--gris-fond);color:var(--texte);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform var(--d-press) var(--ease)}
+.rf-ico:active{transform:scale(.97)}
+.rf-g-prog{flex:1;text-align:center;font-size:13px;font-weight:600;color:var(--texte-deux)}
+.rf-g-barre{display:flex;gap:3px;margin:6px 0 18px}
+.rf-g-barre i{flex:1;height:4px;border-radius:var(--rayon-pill);background:var(--piste);transition:background var(--d-etat) var(--ease)}
+.rf-g-barre i.fait{background:var(--primary)}.rf-g-barre i.cours{background:var(--primary-clair)}
+.rf-g-corps{flex:1}
+.rf-g-cote{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:var(--rayon-pill);background:var(--primary-fond);color:var(--primary-deux);font-size:12px;font-weight:600;margin-bottom:8px}
+.rf-g-titre{font-size:28px;font-weight:800;line-height:1.1;margin:0}
+.rf-g-dose{font-size:16px;color:var(--texte-deux);margin-top:6px}
+.rf-g-scene{margin:10px -8px 0;border-radius:18px;background:var(--gris-fond);cursor:pointer}
+.rf-g-svg{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:42vh}
+.rf-g-mesure{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:76px;margin-top:12px}
+.rf-g-phase{font-size:20px;font-weight:700;color:var(--primary-deux)}
+.rf-g-phase b{font-family:var(--f-num);font-size:36px;font-weight:800;margin-left:8px}
+.rf-g-cpt{font-family:var(--f-num);font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--texte)}
+.rf-g-cpt small{font-size:26px;font-weight:700;color:var(--texte-trois);margin-left:4px}
+.rf-g-txt{font-size:15px;line-height:1.5;color:var(--texte-deux);margin-top:14px}
+.rf-g-pied{display:flex;gap:10px;padding-top:18px}
+.rf-g-pied .ac-btn{flex:1;min-width:0;font-size:17px}
+.rf-g-pied .rf-attend{background:var(--primary-clair);color:var(--primary-deux)}
+.rf-anneau-f{fill:none;stroke:var(--primary-fond);stroke-width:12}
+.rf-anneau{fill:none;stroke:var(--primary);stroke-width:12;stroke-linecap:round}
+.rf-coche{fill:none;stroke:var(--ok);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:110;stroke-dashoffset:110;animation:rf-trace 600ms var(--ease) 120ms forwards}
+@keyframes rf-trace{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.rf-g{transition:none;transform:none}.rf-coche{animation:none;stroke-dashoffset:0}}
 #boot-load,#boot-err{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--gris-fond);color:var(--texte-trois);font-size:var(--t-callout)}
 #boot-err{color:var(--texte)}#boot-load[hidden],#boot-err[hidden]{display:none}
 #boot-load .boot-mark{width:132px;height:66px;overflow:visible}
@@ -2938,7 +2977,7 @@ html{scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 <div id="boot-err" role="alert" hidden><p>Données indisponibles. Vérifie ta connexion puis réessaie.</p><button type="button" class="btn-nav" onclick="location.reload()">Réessayer</button></div>
 <script>
 (function(){
-var V="321",EAGER=["plan", "seances", "historique", "meta"];
+var V="322",EAGER=["plan", "seances", "historique", "meta"];
 function get(f){return fetch("data/"+f+".json?v="+V).then(function(r){if(!r.ok)throw new Error(f+" "+r.status);return r.json();});}
 function fail(){var l=document.getElementById("boot-load");if(l)l.hidden=true;var e=document.getElementById("boot-err");if(e)e.hidden=false;}
 var cl=null;

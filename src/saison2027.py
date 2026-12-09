@@ -56,7 +56,8 @@ def reps(n, nom, role, w, r, r_role="Récup en redescendant au trot.", cible="ef
 
 
 def _st(*pairs):
-    return [{"nom": a, "txt": b} for a, b in pairs]
+    """(nom, texte) ou (nom, texte, exo) : exo = clé de l'animation du guide de renfo (RF dans app.js)."""
+    return [dict({"nom": p[0], "txt": p[1]}, **({"exo": p[2]} if len(p) > 2 else {})) for p in pairs]
 
 
 def fiche(titre, typ, sous, km, dur, jour, objectif, struct, benef, vigil, coach, accent=PRIM, fill=60, rpe="3-4",
@@ -161,11 +162,11 @@ def vallonne(dur, km, jour, jeu=None, jeu_txt="", pourquoi="Le volume facile sur
 # ── Renforcement (renfo.md) ─────────────────────────────────────────────────
 _RA = {
     1: ("Phase 1 · poids du corps", 20, [
-        ("Échauffement", "3' : montées de genoux, 10 squats lents."),
-        ("Squat (descente 3 s) · 12", "Genoux dans l'axe des pieds, dos neutre, cuisses parallèles au sol. Protège : quadriceps, fessiers."),
-        ("Step-down (3 s) · 8 / jambe", "Debout sur une marche, descendre le talon de l'autre jambe jusqu'au sol en contrôlant, genou qui ne rentre pas. LE mouvement anti-descente."),
-        ("Pont fessier 1 jambe · 10 / jambe", "Bassin aligné en haut, tenir 1 s. Fessiers : moteur de la montée."),
-        ("Montée sur pointes, descente 3 s · 15", "Monter vite, redescendre lentement, talons dans le vide au bord d'une marche. Mollets, tendon d'Achille.")]),
+        ("Échauffement", "3' : montées de genoux, 10 squats lents.", "echauf"),
+        ("Squat (descente 3 s) · 12", "Genoux dans l'axe des pieds, dos neutre, cuisses parallèles au sol. Protège : quadriceps, fessiers.", "squat"),
+        ("Step-down (3 s) · 8 / jambe", "Debout sur une marche, descendre le talon de l'autre jambe jusqu'au sol en contrôlant, genou qui ne rentre pas. LE mouvement anti-descente.", "step-down"),
+        ("Pont fessier 1 jambe · 10 / jambe", "Bassin aligné en haut, tenir 1 s. Fessiers : moteur de la montée.", "pont-1j"),
+        ("Montée sur pointes, descente 3 s · 15", "Monter vite, redescendre lentement, talons dans le vide au bord d'une marche. Mollets, tendon d'Achille.", "pointes")]),
     2: ("Phase 2 · lesté", 22, [
         ("Échauffement", "3'. Sac à dos de 5-8 kg au départ, puis augmenter selon le repère de charge."),
         ("Squat bulgare · 8 / jambe", "Pied arrière sur un banc ou une marche : plus exigeant, très proche de la montée."),
@@ -187,12 +188,12 @@ _RA = {
         ("Mollets 1 jambe lestés, descente 3 s · 12 / jambe", "Talon dans le vide au bord d'une marche : les mollets freinent aussi dans les descentes raides.")]),
 }
 _RB = {
-    1: ("Phase 1", [("Planche · 40 s", "Corps aligné, fessiers serrés."), ("Planche latérale · 30 s / côté", "Hanche haute."),
-                    ("Dead bug · 10", "Bas du dos plaqué au sol."),
-                    ("Abduction couché sur le côté · 15 / côté", "Moyen fessier : stabilise le bassin à chaque foulée."),
-                    ("Soulevé de terre 1 jambe (poids du corps) · 8 / jambe", "Dos droit, bassin horizontal : équilibre + ischios."),
+    1: ("Phase 1", [("Planche · 40 s", "Corps aligné, fessiers serrés.", "planche"), ("Planche latérale · 30 s / côté", "Hanche haute.", "planche-lat"),
+                    ("Dead bug · 10", "Bas du dos plaqué au sol.", "dead-bug"),
+                    ("Abduction couché sur le côté · 15 / côté", "Moyen fessier : stabilise le bassin à chaque foulée.", "abduction"),
+                    ("Soulevé de terre 1 jambe (poids du corps) · 8 / jambe", "Dos droit, bassin horizontal : équilibre + ischios.", "sdt-1j"),
                     ("Bonus (2')", "Marche sur la pointe des pieds puis sur les talons, 30 pas chacun.")]),
-    2: ("Phase 2", [("Planche · 60 s", "Corps aligné."), ("Planche latérale · 40 s / côté", "Hanche haute."), ("Dead bug · 12", "Bas du dos plaqué."),
+    2: ("Phase 2", [("Planche · 60 s", "Corps aligné.", "planche"), ("Planche latérale · 40 s / côté", "Hanche haute.", "planche-lat"), ("Dead bug · 12", "Bas du dos plaqué.", "dead-bug"),
                     ("Abduction avec élastique · 15 / côté", "Moyen fessier."), ("Équilibre 1 pied sur coussin · 30 s / pied", "Chevilles pour le terrain de nuit."),
                     ("Pour finir", "2 × 30 s de petits sauts sur place, pieds joints, sur la pointe des pieds.")]),
     3: ("Phase 3", [("Planche avec levé de jambe alterné · 45 s", "Bassin stable."), ("Planche latérale · 40 s / côté", "Hanche haute."),
@@ -215,15 +216,23 @@ def _plus(nom, k):
 
 def renfoA(phase, jour, tours=3, note="", pourquoi="Quadriceps et mollets anti-descente, prévention des blessures.", series=3, charge="10-20 kg", plus=0, sans=None):
     nom, mins, ex = _RA[phase]
-    ex = [(_plus(a, plus), b.replace("{S}", str(series)).replace("{C}", charge)) for a, b in ex]
+    ex = [(_plus(a, plus), b.replace("{S}", str(series)).replace("{C}", charge), *r) for a, b, *r in ex]
     if sans:  # exercice retiré de cette séance (par début de nom)
         ex = [e for e in ex if not e[0].startswith(sans)]
     circuit = (f"{tours} tours" if phase < 3 else f"circuit force {tours} tours" if phase == 3 else f"circuit excentrique {tours} tours") + ", 1' de récup entre les tours, sans pause entre les exercices d'un tour."
     struct = [ex[0], ("Circuit", circuit + (" " + note if note else ""))] + ex[1:]
-    return fiche(f"Renfo A — {nom}", "PPG — renfo A (force)", f"Force des jambes et excentrique · {tours} tours", 0, mins, jour, pourquoi,
+    return _guide(fiche(f"Renfo A — {nom}", "PPG — renfo A (force)", f"Force des jambes et excentrique · {tours} tours", 0, mins, jour, pourquoi,
                  _st(*struct), "Le muscle qui freine, comme en descente : ta réserve de quadriceps pour la 2e moitié de la SaintéLyon.",
                  _REGLES_RENFO, [_C_RENFO], accent=NEUTRE, fill=40, rpe="5-6", allure="—", fc="—", typm="Renfo A",
-                 sport="Renforcement", legende=[{"c": NEUTRE, "l": "Renforcement"}])
+                 sport="Renforcement", legende=[{"c": NEUTRE, "l": "Renforcement"}]), tours, 180)
+
+
+def _guide(d, tours, echauf):
+    """Séance guidée (app.js, RF) : seulement si chaque exercice du circuit a son animation."""
+    ex = [b for b in d["struct"] if b["nom"] not in ("Échauffement", "Circuit") and not b["nom"].startswith(("Bonus", "Pour finir"))]
+    if ex and all(b.get("exo") for b in ex):
+        d["guide"] = {"tours": tours, "recup": 60, "echauf": echauf}
+    return d
 
 
 def renfoB(phase, jour, tours=2, note="", doux=False):
@@ -235,11 +244,11 @@ def renfoB(phase, jour, tours=2, note="", doux=False):
         nom, ex = _RB[phase]
         struct = [("Circuit", f"{tours} tours, 1' de récup entre les tours." + (" " + note if note else ""))] + ex
         titre = f"Renfo B — {nom}"
-    return fiche(titre, "PPG — renfo B (gainage)", "Gainage, hanches, pieds et chevilles · ~15 min", 0, 15, jour,
+    return _guide(fiche(titre, "PPG — renfo B (gainage)", "Gainage, hanches, pieds et chevilles · ~15 min", 0, 15, jour,
                  "Le gainage, c'est ta posture au 60e km ; hanches et chevilles, c'est ta stabilité sur terrain de nuit.",
                  _st(*struct), "Posture en fin de course, chevilles sur terrain de nuit, prévention des blessures.", _REGLES_RENFO, [_C_RENFO],
                  accent=NEUTRE, fill=30, rpe="4", allure="—", fc="—", typm="Renfo B", sport="Renforcement",
-                 legende=[{"c": NEUTRE, "l": "Renforcement"}])
+                 legende=[{"c": NEUTRE, "l": "Renforcement"}]), tours, 0)
 
 
 # ── Séances clés ────────────────────────────────────────────────────────────
