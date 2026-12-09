@@ -2839,6 +2839,10 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":322,"date":"9 décembre 2026","sha":"","tag":"Renfo : le geste animé et la séance guidée","items":[
+    "RENFO ANIMÉ : dans la fiche d'un Renfo A ou B, chaque exercice du déroulé montre son geste en boucle (bonhomme de profil, muscles travaillés en orange), au tempo du plan : la descente du squat ou du step-down dure vraiment 3 s.",
+    "SÉANCE GUIDÉE : le bouton « Lancer la séance guidée » ouvre le plein écran. Échauffement chronométré, puis chaque exercice dans l'ordre du plan (jambe gauche, jambe droite), décompte de la descente, compteur de répétitions, planches chronométrées, récup de 1 minute entre les tours, bip (coupable) et écran qui reste allumé.",
+    "LOG EN UN GESTE : à la fin, « Logger la séance » ouvre le réalisé déjà rempli (fait, durée). Tout vient du plan du coach : si le plan change, le guide suit."]},
   {"build":321,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : plan de saison et contrôle final","items":[
     "DOCUMENTATION : le plan de saison 2026-2027 rejoint la branche principale (dates corrigées : Pilatrail le 23 mai, LUT 25 km, bloc 3 de 7 semaines), et le contrôle final relit toute la saison avec une seule question : est-ce que tout ça mène à la SaintéLyon ? Aucun changement visible dans l'app."]},
   {"build":320,"date":"7 décembre 2026","sha":"","tag":"Saison 2027 : le bloc 3 vers le Pilatrail","items":[

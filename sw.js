@@ -1,4 +1,4 @@
-/* Service worker — genere par src/build.py (ne pas copier a la main : 321 et [
+/* Service worker — genere par src/build.py (ne pas copier a la main : 322 et [
  "./",
  "./index.html",
  "./manifest.json",
@@ -49,7 +49,7 @@
 ]
    sont remplaces). Le nom du cache suit le numero de build : un nouveau build = nouveau cache,
    les anciens (dont plan-v34) sont supprimes a l'activation. */
-const BUILD='321';
+const BUILD='322';
 const CACHE='plan-'+BUILD;
 const SHELL=[
  "./",

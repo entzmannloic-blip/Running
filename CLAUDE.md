@@ -50,6 +50,7 @@ python scripts/release.py      # porte complète (audits Strava, Cockpit…) —
 - `src/assemble.py` — produit `site/index.html` (page + CSS + script de démarrage) et `site/data/*.json`
 - `src/app.js` — toute la logique JS (servi tel quel à `src/app.js`)
 - `src/css.txt` (tokens `:root` + `@font-face` + base), `src/fonts/` (Barlow Semi Condensed 700 et 800, copiées dans le site et le pré-cache par `build.py`), `src/css_extra.txt` (CSS features), `src/body.html` (vues + barre de navigation)
+- Guide de renfo (build 322, `RF` en fin de `app.js`) : clé `exo` sur chaque exercice de `_RA`/`_RB` (`src/saison2027.py`) → animation (`RF._P`) ; clé `guide` {tours, recup, echauf} posée par `_guide()` seulement si tout le circuit est animé → bouton « Lancer la séance guidée ». Répétitions, côté et tempo lus dans le nom de l'exercice. Nouvel exercice = une pose A/B dans `P` + sa clé dans le plan
 - `src/sw.js` — **modèle** du service worker (`__BUILD__`, `__SHELL__` remplacés par le build)
 - `src/rewind/<sem>-<n>.json` — données du Rewind de séance (écrites par `scripts/rewind_seance.py` ou `log_seance.py --rewind` ; tracé masqué de 300 m à chaque bout et ancré en Web Mercator pour le fond de carte, voir docs/ENRICHISSEMENT.md) ; publiées en `data/rewind-<sem>-<n>.json` avec l'analyse du coach tirée de la revue ; index `REWIND_SEANCE` dans `data/seances.json`
 - `src/build.py`, `src/paths.py` — build et chemins ; `src/strava_reference.json` — référentiel Strava lu par les audits
@@ -116,6 +117,7 @@ meteo_cache, eff_temp_cache → caches (météo Lyon TTL 30 min, efficience)
 dash_grp_{id}, rw_mon, rw_seen, wn_seen → préférences d'affichage (groupes repliés, rewinds, nouveautés)
 install_dismissed  → bannière iOS
 rs_vu              → dernière séance dont le Rewind a été vu
+rf_son             → son de la séance guidée de renfo ('0' = coupé)
 ```
 Sur iPhone, Safari et l'app de l'écran d'accueil ont des stockages séparés.
 
