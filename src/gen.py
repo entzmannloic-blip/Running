@@ -2839,6 +2839,11 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":325,"date":"9 décembre 2026","sha":"","tag":"Renfo : le mannequin 3D","items":[
+    "RENFO EN 3D : le bonhomme en bâtons laisse place à un mannequin 3D (blanc satiné, ombre au sol, marche, mur et tapis), dans le déroulé de la fiche comme dans la séance guidée. Les muscles travaillés s'allument en orange pendant l'effort.",
+    "MOUVEMENT : descente freinée à vitesse régulière au tempo du plan, remontée avec une légère impulsion, tenue marquée en haut du pont ; pied d'appui planté, bras en contrepoids, tête stable, respiration visible pendant les planches, petits rattrapages d'équilibre sur une jambe.",
+    "SÉANCE GUIDÉE : tour de caméra pendant les 5 s de mise en place puis vue posée qui dérive doucement ; trajectoire du bassin, flèche de direction au début de chaque phase, axe pied-genou surligné au step-down et au soulevé de terre ; le mannequin change de jambe avec le plan (jambe gauche, jambe droite).",
+    "HORS CONNEXION ET REPLI : la bibliothèque 3D (Three.js) se charge seulement pour un renfo et reste en cache sur le téléphone ; sans WebGL, le bonhomme d'avant revient. Réduire les animations : pose fixe, caméra fixe."]},
   {"build":324,"date":"9 décembre 2026","sha":"","tag":"Renfo : le plan de la version 3D","items":[
     "DOCUMENTATION : plan du mannequin 3D qui remplacera le bonhomme en bâtons du guide de renfo (mouvement soigné, caméra par exercice, muscles qui s'allument). Aucun changement visible dans l'app pour l'instant."]},
   {"build":323,"date":"9 décembre 2026","sha":"","tag":"Règle : fusion autonome","items":[

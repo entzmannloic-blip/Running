@@ -2699,7 +2699,12 @@ html{scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 .ac-jour .ac-lb.bas{font-size:11px;letter-spacing:-.01em;white-space:nowrap}
 /* ===== Guide de renfo (build 322, RF dans app.js) : vignettes de « Le déroulé » et séance guidée ===== */
 .rf-li-c{min-width:0}
-.rf-vig{display:block;width:100%;max-width:110px;height:auto;aspect-ratio:4/3;margin-top:8px;border-radius:12px;background:var(--gris-fond)}
+.rf-vig{position:relative;display:block;width:100%;max-width:110px;height:auto;aspect-ratio:4/3;margin-top:8px;border-radius:12px;background:var(--gris-fond);overflow:hidden}
+.rf-vig svg,.rf-vig canvas{display:block;width:100%;height:100%}
+.rf-vig.rf-att svg{visibility:hidden}.rf-vig.rf-3d svg{display:none}
+.rf-vig canvas{animation:rf-apparait var(--d-etat) var(--ease)}
+.rf-g-scene .rf-3d-c{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:42vh;border-radius:18px}
+@keyframes rf-apparait{from{opacity:0}to{opacity:1}}
 .rf-n{stroke:var(--texte)}.rf-f{stroke:var(--gris)}.rf-h{stroke:var(--primary)}.rf-f.rf-h{stroke:var(--primary-clair)}
 .rf-tete{fill:var(--texte)}.rf-hanche{fill:var(--primary)}
 .rf-sol{stroke:var(--ligne-forte);stroke-width:1.5}.rf-mur{stroke:var(--ligne-forte);stroke-width:2}
@@ -2735,4 +2740,4 @@ html.rf-ouvert,html.rf-ouvert body{overflow:hidden}
 .rf-anneau{fill:none;stroke:var(--primary);stroke-width:12;stroke-linecap:round}
 .rf-coche{fill:none;stroke:var(--ok);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:110;stroke-dashoffset:110;animation:rf-trace 600ms var(--ease) 120ms forwards}
 @keyframes rf-trace{to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){.rf-g{transition:none;transform:none}.rf-coche{animation:none;stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.rf-g{transition:none;transform:none}.rf-coche{animation:none;stroke-dashoffset:0}.rf-vig canvas{animation:none}}
