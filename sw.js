@@ -1,4 +1,4 @@
-/* Service worker — genere par src/build.py (ne pas copier a la main : 326 et [
+/* Service worker — genere par src/build.py (ne pas copier a la main : 327 et [
  "./",
  "./index.html",
  "./manifest.json",
@@ -49,7 +49,7 @@
 ]
    sont remplaces). Le nom du cache suit le numero de build : un nouveau build = nouveau cache,
    les anciens (dont plan-v34) sont supprimes a l'activation. */
-const BUILD='326';
+const BUILD='327';
 const CACHE='plan-'+BUILD;
 const SHELL=[
  "./",
@@ -104,7 +104,7 @@ const TIMEOUT_MS=3000;
 /* Bibliotheques de src/vendor/ (Three.js r187 pour le guide de renfo, MapLibre GL pour les cartes) : hors
    pre-cache, chargees a la demande. Gardees dans un cache a part qui survit aux nouveaux builds (la seance de
    renfo se fait souvent sans reseau) ; cache d'abord. Changer VENDOR quand un fichier de src/vendor/ change. */
-const VENDOR='vendor-three-r187';
+const VENDOR='vendor-three-r187-2';
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));

@@ -2839,6 +2839,11 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":327,"date":"9 décembre 2026","sha":"","tag":"Renfo 3D : confort","items":[
+    "VIGNETTES : le mannequin du déroulé est plus grand (vignettes élargies, cadrage serré) et mieux contrasté sur le fond gris.",
+    "HORS CONNEXION : quand un renfo guidé est prévu cette semaine ou la suivante, l'app télécharge la 3D en tâche de fond à l'ouverture ; la première séance faite sans réseau montre déjà le mannequin.",
+    "BATTERIE : la séance guidée affiche 30 images par seconde (20 pendant les planches tenues) au lieu de 60, et la bibliothèque 3D est allégée d'un quart.",
+    "DÉTAILS : en jambe gauche, l'éclairage est symétrique ; après une vraie perte de l'affichage 3D (iPhone en arrière-plan), le mannequin revient à l'ouverture suivante."]},
   {"build":326,"date":"9 décembre 2026","sha":"","tag":"Renfo 3D : corrections","items":[
     "CORRECTION : le mannequin 3D ne revenait plus après la fermeture d'une première fiche de renfo (retour au bonhomme en bâtons jusqu'au redémarrage de l'app). Il revient maintenant à chaque ouverture et dans la séance guidée.",
     "DEAD BUG : le mannequin alterne les diagonales à chaque répétition (bras droit et jambe gauche, puis bras gauche et jambe droite), comme l'exercice se fait.",
