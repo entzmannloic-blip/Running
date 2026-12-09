@@ -1452,6 +1452,97 @@ def run():
         except Exception as e:
             check("T34 écran Le parcours", False, str(e)[:200])
 
+        # ── T44 : guide de renfo en 3D (build 325) — mannequin Three.js, moteur partagé, repli SVG ──
+        try:
+            b3 = figer_date(pw.chromium.launch(args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"]))
+
+            def page_renfo(sans_gl=False, reduce=False):
+                ctx = b3.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, service_workers="block",
+                                     reduced_motion="reduce" if reduce else "no-preference")
+                if sans_gl:
+                    ctx.add_init_script("(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext="
+                                        "function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a);};})();")
+                pg = ctx.new_page()
+                errs = []
+                pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+                pg.on("console", lambda m: errs.append("console:" + m.text[:150]) if m.type == "error" and "open-meteo" not in m.text
+                      and "net::" not in m.text and "fetch" not in m.text.lower() else None)
+                pg.goto(HTML, wait_until="load", timeout=20000)
+                pg.wait_for_function("typeof showTab==='function'&&!document.getElementById('boot-load')", timeout=10000)
+                pg.evaluate("var o=document.getElementById('rwoverlay');if(o)o.style.display='none';ouvrirSeance(50,4)")
+                return ctx, pg, errs
+
+            # Pixels non vides d'un canvas 2D (vignette) ou WebGL (séance guidée, lu par drawImage)
+            PIX = """(c)=>{const k=document.createElement('canvas');k.width=c.width;k.height=c.height;const x=k.getContext('2d');
+                x.drawImage(c,0,0);const d=x.getImageData(0,0,k.width,k.height).data;let n=0;
+                for(let i=3;i<d.length;i+=4)if(d[i]>10)n++;return n/(k.width*k.height);}"""
+            ctx, pg, errs = page_renfo()
+            pg.wait_for_function("document.querySelectorAll('.rf-vig.rf-3d canvas').length>=5", timeout=20000)
+            pg.wait_for_timeout(800)
+            vig = pg.evaluate("(()=>{const P=" + PIX + ";return {lib:RF._etat3d().lib,n:document.querySelectorAll('.rf-vig').length,"
+                              "c:[...document.querySelectorAll('.rf-vig.rf-3d canvas')].map(P),"
+                              "svgVisible:[...document.querySelectorAll('.rf-vig.rf-3d svg')].filter(s=>getComputedStyle(s).display!=='none').length,"
+                              "moteurs:RF._etat3d().moteurs}})()")
+            check("T44 vignettes 3D : Three.js chargé à la demande, 5 canvas non vides, un seul moteur WebGL, bonhomme SVG masqué",
+                  vig["lib"] and vig["n"] == 5 and len(vig["c"]) == 5 and min(vig["c"]) > 0.03 and vig["moteurs"] == 1 and vig["svgVisible"] == 0,
+                  str(vig))
+            # Le mannequin bouge : deux lectures espacées de la vignette du squat diffèrent
+            pg.evaluate("document.querySelector('.rf-vig[data-exo=\"squat\"]').scrollIntoView({block:'center'})")
+            pg.wait_for_timeout(400)
+            img1 = pg.evaluate("document.querySelector('.rf-vig[data-exo=\"squat\"] canvas').toDataURL()")
+            pg.wait_for_timeout(1200)
+            img2 = pg.evaluate("document.querySelector('.rf-vig[data-exo=\"squat\"] canvas').toDataURL()")
+            check("T44 la vignette du squat est animée (deux images différentes à 1,2 s d'écart)", img1 != img2)
+            # Séance guidée : le canvas 3D dans la scène, jusqu'à « Logger la séance »
+            pg.click(".rf-lancer")
+            pg.wait_for_timeout(900)
+            # lu dans l'image qui suit le rendu (le tampon WebGL n'est pas conservé après affichage)
+            g = pg.evaluate("new Promise(ok=>requestAnimationFrame(()=>{const P=" + PIX + ";const c=document.querySelector('.rf-g-scene canvas');ok({c:!!c,"
+                            "px:c?P(c):0,svg:getComputedStyle(document.querySelector('.rf-g-svg')).display,titre:document.querySelector('.rf-g-titre').textContent})}))")
+            pas, titres = 0, []
+            while pas < 60 and pg.evaluate("document.querySelector('[data-a=\"b2\"]').textContent") != "Logger la séance":
+                titres.append(pg.evaluate("document.querySelector('.rf-g-titre').textContent"))
+                pg.click("[data-a=\"b2\"]")
+                pg.wait_for_timeout(120)
+                pas += 1
+            pg.wait_for_timeout(300)
+            st = pg.evaluate("(()=>{const c=document.querySelector('.rf-g-scene canvas');return {fin:document.querySelector('.rf-g-titre').textContent,"
+                             "coche:!!document.querySelector('.rf-coche'),canvasCache:!c||getComputedStyle(c).display==='none'}})()")
+            check("T44 séance guidée en 3D : canvas non vide dans la scène, puis enchaînement de toutes les étapes jusqu'à « Logger la séance »",
+                  g["c"] and g["px"] > 0.03 and g["svg"] == "none" and st["fin"] == "Séance terminée" and st["coche"] and st["canvasCache"]
+                  and "Squat" in titres and "Step-down" in " ".join(titres), f"{g} {st} {titres[:6]}")
+            pg.click("[data-a=\"b2\"]")
+            pg.wait_for_timeout(500)
+            check("T44 « Logger la séance » ferme le guide et pré-remplit le réalisé ; aucune erreur JS",
+                  not pg.query_selector(".rf-g") and pg.evaluate("(document.getElementById('lf-temps')||{}).value||''") != "" and not errs, "; ".join(errs[:3]))
+            ctx.close()
+            # Repli : WebGL coupé → le bonhomme SVG, vignettes et séance guidée
+            ctx, pg, errs = page_renfo(sans_gl=True)
+            pg.wait_for_timeout(1800)
+            rp = pg.evaluate("(()=>({c:document.querySelectorAll('.rf-vig canvas').length,l:document.querySelectorAll('.rf-vig svg line').length,"
+                             "vis:[...document.querySelectorAll('.rf-vig svg')].filter(s=>getComputedStyle(s).visibility!=='hidden'&&getComputedStyle(s).display!=='none').length}))()")
+            pg.click(".rf-lancer")
+            pg.wait_for_timeout(600)
+            rg = pg.evaluate("({c:!!document.querySelector('.rf-g-scene canvas'),l:document.querySelectorAll('.rf-g-svg line').length})")
+            check("T44 repli SVG sans WebGL : bonhomme articulé visible dans les vignettes et la séance guidée, aucune erreur JS",
+                  rp["c"] == 0 and rp["l"] >= 50 and rp["vis"] == 5 and not rg["c"] and rg["l"] >= 11 and not errs, f"{rp} {rg} {errs[:2]}")
+            ctx.close()
+            # Réduire les animations : pose fixe (deux lectures identiques)
+            ctx, pg, errs = page_renfo(reduce=True)
+            pg.wait_for_function("document.querySelectorAll('.rf-vig.rf-3d canvas').length>=5", timeout=20000)
+            pg.wait_for_timeout(600)
+            r1 = pg.evaluate("document.querySelector('.rf-vig[data-exo=\"squat\"] canvas').toDataURL()")
+            pg.wait_for_timeout(1000)
+            r2 = pg.evaluate("document.querySelector('.rf-vig[data-exo=\"squat\"] canvas').toDataURL()")
+            check("T44 réduire les animations : vignette 3D en pose fixe, aucune erreur JS", r1 == r2 and len(r1) > 2000 and not errs, "; ".join(errs[:2]))
+            ctx.close()
+            sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
+            check("T44 hors connexion : le service worker garde src/vendor/ (Three.js) dans un cache qui survit aux nouveaux builds",
+                  "/src/vendor/" in sw and "VENDOR" in sw and os.path.exists(os.path.join(SITE, "src", "vendor", "three.module.min.js")))
+            b3.close()
+        except Exception as e:
+            check("T44 guide de renfo en 3D", False, str(e)[:200])
+
         # ── T13 : pas d'erreur JS accumulee sur tout le parcours ──
         check("T13 zero erreur JS sur tout le parcours", len(js_errors) == 0,
               "; ".join(js_errors[:3]))

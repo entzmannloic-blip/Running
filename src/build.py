@@ -64,8 +64,8 @@ def stage_site():
     os.makedirs(os.path.join(SITE, "src", "fonts"), exist_ok=True)
     for n in polices:
         shutil.copyfile(os.path.join(SRC, "fonts", n), os.path.join(SITE, "src", "fonts", n))
-    # Bibliotheque de carte (MapLibre GL, licence BSD-3) : servie depuis src/vendor/, chargee seulement a
-    # l'ouverture de l'ecran « Le parcours ». Hors pre-cache (1 Mo) : le service worker la garde apres le 1er usage.
+    # Bibliotheques de src/vendor/ (MapLibre GL, BSD-3 ; Three.js r187, MIT, guide de renfo) : chargees seulement a
+    # l'ecran qui s'en sert. Hors pre-cache : le service worker les garde dans un cache a part (VENDOR) au 1er usage.
     if os.path.isdir(os.path.join(SRC, "vendor")):
         os.makedirs(os.path.join(SITE, "src", "vendor"), exist_ok=True)
         for n in sorted(os.listdir(os.path.join(SRC, "vendor"))):
