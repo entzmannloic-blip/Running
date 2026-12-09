@@ -8,7 +8,7 @@ const TIMEOUT_MS=3000;
 /* Bibliotheques de src/vendor/ (Three.js r187 pour le guide de renfo, MapLibre GL pour les cartes) : hors
    pre-cache, chargees a la demande. Gardees dans un cache a part qui survit aux nouveaux builds (la seance de
    renfo se fait souvent sans reseau) ; cache d'abord. Changer VENDOR quand un fichier de src/vendor/ change. */
-const VENDOR='vendor-three-r187';
+const VENDOR='vendor-three-r187-2';
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));

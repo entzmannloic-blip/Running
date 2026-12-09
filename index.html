@@ -2349,6 +2349,7 @@ svg.tr-go .tr-b{animation:trBarre var(--d-ecran) var(--ease) both;animation-dela
 .fs-struct li:last-child{border-bottom:1px solid var(--gris-clair)}
 .fs-struct li p{font-size:15px}
 .fs-struct li p.ac-lb{padding-top:2px;font-size:12px}
+.fs-struct li.rf-li{grid-template-columns:136px minmax(0,1fr)}
 .fs-pm{margin:16px 0 0}
 .fs-modif{margin-top:18px}
 .fs-modif .lf-toggle{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--bg-card);box-shadow:inset 0 0 0 1.5px var(--gris-clair);color:var(--texte);font:inherit;font-size:16px;font-weight:650;cursor:pointer}
@@ -2898,6 +2899,7 @@ html{scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 /* ===== Guide de renfo (build 322, RF dans app.js) : vignettes de « Le déroulé » et séance guidée ===== */
 .rf-li-c{min-width:0}
 .rf-vig{position:relative;display:block;width:100%;max-width:110px;height:auto;aspect-ratio:4/3;margin-top:8px;border-radius:12px;background:var(--gris-fond);overflow:hidden}
+.fs-struct li.rf-li .rf-vig{max-width:136px}
 .rf-vig svg,.rf-vig canvas{display:block;width:100%;height:100%}
 .rf-vig.rf-att svg{visibility:hidden}.rf-vig.rf-3d svg{display:none}
 .rf-vig canvas{animation:rf-apparait var(--d-etat) var(--ease)}
@@ -2982,7 +2984,7 @@ html.rf-ouvert,html.rf-ouvert body{overflow:hidden}
 <div id="boot-err" role="alert" hidden><p>Données indisponibles. Vérifie ta connexion puis réessaie.</p><button type="button" class="btn-nav" onclick="location.reload()">Réessayer</button></div>
 <script>
 (function(){
-var V="326",EAGER=["plan", "seances", "historique", "meta"];
+var V="327",EAGER=["plan", "seances", "historique", "meta"];
 function get(f){return fetch("data/"+f+".json?v="+V).then(function(r){if(!r.ok)throw new Error(f+" "+r.status);return r.json();});}
 function fail(){var l=document.getElementById("boot-load");if(l)l.hidden=true;var e=document.getElementById("boot-err");if(e)e.hidden=false;}
 var cl=null;

@@ -1510,8 +1510,10 @@ def run():
             pg.click(".rf-lancer")
             pg.wait_for_timeout(900)
             # lu dans l'image qui suit le rendu (le tampon WebGL n'est pas conservé après affichage)
-            g = pg.evaluate("new Promise(ok=>requestAnimationFrame(()=>{const P=" + PIX + ";const c=document.querySelector('.rf-g-scene canvas');ok({c:!!c,"
-                            "px:c?P(c):0,svg:getComputedStyle(document.querySelector('.rf-g-svg')).display,titre:document.querySelector('.rf-g-titre').textContent})}))")
+            # (rendu à 30 i/s : on attend une image où le moteur vient de dessiner, RF._etat3d().tg = horodatage de l'image)
+            g = pg.evaluate("new Promise(ok=>{let k=0;requestAnimationFrame(function f(ts){if(RF._etat3d().tg!==ts&&k++<30)return requestAnimationFrame(f);"
+                            "const P=" + PIX + ";const c=document.querySelector('.rf-g-scene canvas');ok({c:!!c,"
+                            "px:c?P(c):0,svg:getComputedStyle(document.querySelector('.rf-g-svg')).display,titre:document.querySelector('.rf-g-titre').textContent})})})")
             pas, titres = 0, []
             while pas < 60 and pg.evaluate("document.querySelector('[data-a=\"b2\"]').textContent") != "Logger la séance":
                 titres.append(pg.evaluate("document.querySelector('.rf-g-titre').textContent"))
@@ -1548,6 +1550,21 @@ def run():
             pg.wait_for_timeout(1000)
             r2 = pg.evaluate("document.querySelector('.rf-vig[data-exo=\"squat\"] canvas').toDataURL()")
             check("T44 réduire les animations : vignette 3D en pose fixe, aucune erreur JS", r1 == r2 and len(r1) > 2000 and not errs, "; ".join(errs[:2]))
+            ctx.close()
+            # Préchargement (build 327) : Three.js demandé en tâche de fond seulement si un renfo guidé approche
+            ctx = b3.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
+            pg = ctx.new_page()
+            req = []
+            pg.on("request", lambda r: req.append(r.url) if "three.module" in r.url else None)
+            pg.goto(HTML, wait_until="load", timeout=20000)
+            pg.wait_for_function("typeof RF!=='undefined'&&!document.getElementById('boot-load')", timeout=10000)
+            pg.evaluate("RF.prechauffer(30)")
+            pg.wait_for_timeout(400)
+            sans = len(req)
+            pg.evaluate("RF.prechauffer(50)")
+            pg.wait_for_timeout(1200)
+            check("T44 préchargement : Three.js demandé en tâche de fond pour une semaine avec renfo guidé, pas pour une autre",
+                  sans == 0 and len(req) == 1 and not pg.evaluate("RF._etat3d().lib"), f"{sans} {req}")
             ctx.close()
             sw = open(os.path.join(SITE, "sw.js"), encoding="utf-8").read()
             check("T44 hors connexion : le service worker garde src/vendor/ (Three.js) dans un cache qui survit aux nouveaux builds",
