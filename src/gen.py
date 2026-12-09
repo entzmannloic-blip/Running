@@ -2839,6 +2839,10 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":326,"date":"9 décembre 2026","sha":"","tag":"Renfo 3D : corrections","items":[
+    "CORRECTION : le mannequin 3D ne revenait plus après la fermeture d'une première fiche de renfo (retour au bonhomme en bâtons jusqu'au redémarrage de l'app). Il revient maintenant à chaque ouverture et dans la séance guidée.",
+    "DEAD BUG : le mannequin alterne les diagonales à chaque répétition (bras droit et jambe gauche, puis bras gauche et jambe droite), comme l'exercice se fait.",
+    "PONT 1 JAMBE : la jambe d'appui, celle qui travaille, est maintenant du côté de la caméra, fessier et ischios visibles ; jambe gauche et jambe droite sont des images exactement symétriques."]},
   {"build":325,"date":"9 décembre 2026","sha":"","tag":"Renfo : le mannequin 3D","items":[
     "RENFO EN 3D : le bonhomme en bâtons laisse place à un mannequin 3D (blanc satiné, ombre au sol, marche, mur et tapis), dans le déroulé de la fiche comme dans la séance guidée. Les muscles travaillés s'allument en orange pendant l'effort.",
     "MOUVEMENT : descente freinée à vitesse régulière au tempo du plan, remontée avec une légère impulsion, tenue marquée en haut du pont ; pied d'appui planté, bras en contrepoids, tête stable, respiration visible pendant les planches, petits rattrapages d'équilibre sur une jambe.",
