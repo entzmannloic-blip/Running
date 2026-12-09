@@ -18,12 +18,12 @@
 
 ## Règles absolues (voir docs/TECHNICAL.md §14 pour le détail historique)
 
-1. **Directement en production** (décision de Loïc, 30/10/2026 : les maquettes coûtaient trop de tokens) — une feature visuelle part directement en code, dans une PR annoncée (règle 6) ; on ajuste sur l'iPhone après fusion si besoin. Plus d'artifact POC sauf demande explicite
+1. **Directement en production** (décision de Loïc, 30/10/2026 : les maquettes coûtaient trop de tokens) — une feature visuelle part directement en code, dans une PR fusionnée de façon autonome (règle 6) ; on ajuste sur l'iPhone après fusion si besoin. Plus d'artifact POC sauf demande explicite
 2. **Build** : `python src/build.py` (gen + assemble + `node --check`). Un échec = STOP, ne jamais pousser
 3. **CHANGELOG obligatoire** — Incrémenter le build ET ajouter une entrée en tête de `CHANGELOG` dans `src/gen.py` avant chaque push
 4. **Fichiers générés** — `index.html`, `sw.js` et `data/*.json` sont **produits par le build** : ne jamais les éditer à la main, toujours les committer avec les sources modifiées (le job `verify` refuse un décalage)
 5. **Chaussures** — `Strava:get_gear` après chaque log de séance → `gear_total_distance` dans le fichier d'entrée de `scripts/log_seance.py`, qui met à jour `GEAR` et `src/strava_reference.json` → rebuild
-6. **Livraison par pull request** — branche depuis `main` à jour, PR, contrôle GitHub `verify` vert, fusion `--squash`. PR de données seulement (`python scripts/pr_scope.py origin/main...HEAD` → `DATA_ONLY`) : fusion sans relecture. Toute autre PR (app.js, CSS, scripts, workflows) : l'annoncer à Loïc avant de fusionner
+6. **Livraison par pull request** — branche depuis `main` à jour, PR, contrôle GitHub `verify` vert, fusion `--squash`. **Fusion autonome** (décision de Loïc, 9/12/2026) : toute PR, données ou code (app.js, CSS, scripts, workflows), se fusionne sans lui demander dès que le build, le preflight, les tests et `verify` sont verts ; le compte rendu final dit ce qui a été fusionné (numéro de PR, build). Un contrôle rouge = pas de fusion
 7. **⚠️ Emojis dans gen.py** — Ne jamais écrire un emoji via paire de surrogates (ex. `👍`) en Python. Utiliser le caractère littéral ou `\U0001F44D`. Si gen.py est vidé : le restaurer depuis `git` (`git checkout -- src/gen.py` ou le dernier commit)
 
 ## Pipeline build (portable — Windows, Linux, CI)

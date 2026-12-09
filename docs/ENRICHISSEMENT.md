@@ -85,7 +85,7 @@ python scripts/release.py           # porte complète — ne JAMAIS utiliser --p
 
 - Branche depuis `main` à jour : `data/S{sem}-{n}`. Fichiers : `src/logs/`, `src/rewind/`, `src/carto/seance-*.json`, `src/textes/`, `src/gen.py`, `src/strava_reference.json`, `index.html`, `sw.js`, `data/*.json`. Ne pas committer `strava/`.
 - Message et titre de PR : `data: log S44 seance 2 footing 27/10 (Strava) (build 263)` ; corps : date, km, durée, chaussure, identifiant Strava.
-- `python scripts/pr_scope.py origin/main...HEAD` doit répondre `DATA_ONLY`, puis contrôle GitHub `verify` vert : fusion sans relecture (`gh pr merge --squash --delete-branch`). Sinon c'est une PR de code : l'annoncer à Loïc.
+- `python scripts/pr_scope.py origin/main...HEAD` doit répondre `DATA_ONLY`, puis contrôle GitHub `verify` vert : fusion sans relecture (`gh pr merge --squash --delete-branch`). Une PR de code se fusionne aussi sans demander (décision du 9/12/2026) dès que tous les contrôles sont verts ; le compte rendu dit ce qui a été fusionné.
 - Vérifier la publication : `data/meta.json` publié porte le build attendu.
 
 ## 7. Retour arrière
