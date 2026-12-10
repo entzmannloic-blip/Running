@@ -2839,6 +2839,9 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":330,"date":"10 decembre 2026","sha":"","tag":"Seances non faites S49-S50 et revue de la semaine 49","items":[
+    "SEANCES : S49 seance 3 (footing du 06/12), S50 seance 1 (footing du 07/12) et S50 seance 2 (Renfo B du 07/12) notees non faites, confirme par Loic.",
+    "REVUE : revue de la semaine S49 ajoutee."]},
   {"build":329,"date":"8 decembre 2026","sha":"","tag":"Log S50 seance 3 : Footing avec Edwige du 08/12","items":[
     "SEANCE : S50 seance 3 loggee depuis Strava : Footing avec Edwige, 12,01 km en 1:01:20 (5:06/km), FC 165/183, D+ 39 m, 2 °C, Clifton 10.",
     "CHAUSSURES : Clifton 10 a 1307 km.",
