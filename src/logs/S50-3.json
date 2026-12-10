@@ -1,0 +1,88 @@
+{
+ "seance": {
+  "chaussure_realise": "HOKA Clifton 10",
+  "titre": "Footing avec Edwige",
+  "sous": "Sortie à deux, 12 km"
+ },
+ "realise": {
+  "statut": "fait",
+  "temp": 2,
+  "km": 12.01,
+  "temps": "1:01:20",
+  "allure": "5:06/km",
+  "fc_moy": 165,
+  "fc_max": 183,
+  "re": 191,
+  "cadence": 174,
+  "elevation_gain": 39,
+  "kcal": 921,
+  "terrain": "route",
+  "commentaire": "Realise : 12,01 km en 1:01:20 de deplacement (1:14:15 ecoulees), 5:06/km, FC 165 moy / 183 max, D+ 39 m, 2 °C, HOKA Clifton 10.",
+  "pr": 12,
+  "ach": 12,
+  "pr_detail": [],
+  "splits": [
+   {
+    "km": 1,
+    "allure": "4:57",
+    "fc": 155
+   },
+   {
+    "km": 2,
+    "allure": "5:15",
+    "fc": 155
+   },
+   {
+    "km": 3,
+    "allure": "5:25",
+    "fc": 148
+   },
+   {
+    "km": 4,
+    "allure": "5:08",
+    "fc": 161
+   },
+   {
+    "km": 5,
+    "allure": "5:13",
+    "fc": 167
+   },
+   {
+    "km": 6,
+    "allure": "5:11",
+    "fc": 168
+   },
+   {
+    "km": 7,
+    "allure": "5:12",
+    "fc": 169
+   },
+   {
+    "km": 8,
+    "allure": "5:14",
+    "fc": 170
+   },
+   {
+    "km": 9,
+    "allure": "5:07",
+    "fc": 168
+   },
+   {
+    "km": 10,
+    "allure": "5:23",
+    "fc": 169
+   },
+   {
+    "km": 11,
+    "allure": "4:46",
+    "fc": 171
+   },
+   {
+    "km": 12,
+    "allure": "4:27",
+    "fc": 179
+   }
+  ],
+  "strava_id": "21277487218"
+ }
+}

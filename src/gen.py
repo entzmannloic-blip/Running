@@ -2312,7 +2312,7 @@ COUL={p["id"]:p["c"] for p in PHASES}
 # Strava et alerte des que l'ecart depasse 5 km.
 # Derniere resynchronisation : 28/08/2026.
 GEAR=[
-  {"marque":"HOKA","modele":"Clifton 10","km":1295},
+  {"marque":"HOKA","modele":"Clifton 10","km":1307},
   {"marque":"ASICS","modele":"Novablast 5 J","km":942},
   {"marque":"ASICS","modele":"Novablast 5 V","km":264},
   {"marque":"ASICS","modele":"Gel Pulse 16","km":240},
@@ -2839,6 +2839,10 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":329,"date":"8 decembre 2026","sha":"","tag":"Log S50 seance 3 : Footing avec Edwige du 08/12","items":[
+    "SEANCE : S50 seance 3 loggee depuis Strava : Footing avec Edwige, 12,01 km en 1:01:20 (5:06/km), FC 165/183, D+ 39 m, 2 °C, Clifton 10.",
+    "CHAUSSURES : Clifton 10 a 1307 km.",
+    "SEANCE : S50 seance 4 (Renfo A du 09/12) notee non faite."]},
   {"build":328,"date":"10 decembre 2026","sha":"","tag":"Log S50 seance 5 : Footing vallonné + jeu « relâché » du 10/12","items":[
     "SEANCE : S50 seance 5 loggee depuis Strava : Footing vallonné + jeu « relâché », 11,12 km en 1:00:15 (5:25/km), FC 157/182, D+ 182 m, 9 °C, Novablast 5 V.",
     "CHAUSSURES : Novablast 5 V a 264 km."]},
