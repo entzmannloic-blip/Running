@@ -2314,7 +2314,7 @@ COUL={p["id"]:p["c"] for p in PHASES}
 GEAR=[
   {"marque":"HOKA","modele":"Clifton 10","km":1295},
   {"marque":"ASICS","modele":"Novablast 5 J","km":942},
-  {"marque":"ASICS","modele":"Novablast 5 V","km":253},
+  {"marque":"ASICS","modele":"Novablast 5 V","km":264},
   {"marque":"ASICS","modele":"Gel Pulse 16","km":240},
   {"marque":"Brooks","modele":"Cascadia 19","km":351},
   {"marque":"ASICS","modele":"Magic Speed 4","km":93},
@@ -2839,6 +2839,9 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":328,"date":"10 decembre 2026","sha":"","tag":"Log S50 seance 5 : Footing vallonné + jeu « relâché » du 10/12","items":[
+    "SEANCE : S50 seance 5 loggee depuis Strava : Footing vallonné + jeu « relâché », 11,12 km en 1:00:15 (5:25/km), FC 157/182, D+ 182 m, 9 °C, Novablast 5 V.",
+    "CHAUSSURES : Novablast 5 V a 264 km."]},
   {"build":327,"date":"9 décembre 2026","sha":"","tag":"Renfo 3D : confort","items":[
     "VIGNETTES : le mannequin du déroulé est plus grand (vignettes élargies, cadrage serré) et mieux contrasté sur le fond gris.",
     "HORS CONNEXION : quand un renfo guidé est prévu cette semaine ou la suivante, l'app télécharge la 3D en tâche de fond à l'ouverture ; la première séance faite sans réseau montre déjà le mannequin.",
