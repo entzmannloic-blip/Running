@@ -818,7 +818,7 @@ function _acSemaine(sc){
   var lun=null;arr.forEach(function(s){var d=new Date(s.date+'T00:00:00');var l=new Date(d);l.setDate(d.getDate()-((d.getDay()+6)%7));if(!lun||l<lun)lun=l;});
   if(!lun){lun=new Date(t);lun.setDate(t.getDate()-((t.getDay()+6)%7));}
   var km=0,faites=0,prevues=0,jours='';
-  arr.forEach(function(s){if(!_acEstPPG(s)&&_acKmPrevu(s)!=null)prevues++;if(_acFait(s)&&s.realise.km){km+=+s.realise.km;faites++;}});
+  arr.forEach(function(s){if(!_acEstPPG(s)&&_acKmPrevu(s)!=null)prevues++;if(_acFait(s)&&!_acEstPPG(s)){km+=+s.realise.km||0;faites++;}});
   for(var i=0;i<7;i++){
     var d=new Date(lun);d.setDate(lun.getDate()+i);var iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     var ses=arr.filter(function(s){return s.date===iso;}),auj=+d===+t,lj='LMMJVSD'.charAt(i)+' '+d.getDate();
