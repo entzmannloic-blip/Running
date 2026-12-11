@@ -2839,6 +2839,8 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":332,"date":"11 decembre 2026","sha":"","tag":"Accueil : la sortie velo compte comme entrainement de la semaine","items":[
+    "ACCUEIL : le compteur « sorties faites sur N » de la semaine compte desormais toute seance faite hors PPG, donc la sortie velo (cross-training) du 11/12 compte comme un entrainement. Les km restent ceux de la course a pied."]},
   {"build":331,"date":"11 decembre 2026","sha":"","tag":"Log S50 seance 7 : sortie velo (cross-training) du 11/12","items":[
     "SEANCE : S50 seance 7 ajoutee et loggee depuis Strava : sortie velo du vendredi 11/12, 15,53 km en 56:18 (16,6 km/h), FC 115/159, D+ 96 m, 9 degres.",
     "STATS : la distance velo est rangee a part (velo_km) et ne compte ni dans les km de course ni dans le D+."]},
