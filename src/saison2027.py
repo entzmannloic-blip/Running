@@ -392,6 +392,13 @@ SEMAINES27[50] = [  # S2 · 7 → 13 déc.
            "Tu finis avec la sensation que tu aurais pu faire 30' de plus.", "coupe à 50'.",
            echauf="Les 15 premières minutes en Z1, plus lentement que tu ne le voudrais.", retour="5' en Z1, puis quelques minutes de marche.", c=5,
            titre="Sortie 1h15 terrain souple", benef="Retrouver la durée sans chocs. La sortie longue est samedi pour laisser un jour libre avant le fartlek de lundi."),
+    fiche("Cross-training : sortie vélo", "Cross-training", "Vélo facile, en plus du plan : du volume aérobie sans impact", 15.5, 56, VEN,
+          "Ajouter de la circulation et un peu de volume aérobie sans chocs, en Z1.",
+          _st(("Corps", "Vélo facile sur les quais, en Z1 (FC < 134), sans chercher la vitesse.")),
+          "Circulation et récupération active, sans impact sur les tendons.",
+          "Reste facile : la sortie longue du samedi passe avant.",
+          [{"titre": "Le vélo en plus", "texte": "Une sortie vélo facile ne remplace pas une séance de course : elle s'ajoute sans fatigue d'impact."}],
+          accent=GREEN, fill=22, rpe="2-3", allure="Vélo facile", fc=F_REC, typm="Cross-training", sport="Vélo", opt=True),
 ]
 SEMAINES27[51] = [  # S3 · 14 → 20 déc.
     cle("Fartlek de réveil 8 × 1'", "Fartlek", "Premier rappel de rythme, en mode jeu", 7.5, 45, LUN,

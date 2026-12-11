@@ -1,0 +1,17 @@
+{
+ "seance": {},
+ "realise": {
+  "statut": "fait",
+  "temp": 9,
+  "temps": "0:56:18",
+  "re": 14,
+  "commentaire": "Sortie vélo (cross-training) : 15,53 km en 56:18 de déplacement (2:43:12 écoulées), 16,6 km/h de moyenne (45,5 km/h max), FC 115 moy / 159 max, D+ 96 m, 9 °C, 392 kcal. Quais de Lyon, nuageux.",
+  "velo_km": 15.53,
+  "velo_vitesse_moy": 16.6,
+  "velo_dplus": 96,
+  "velo_fc_moy": 115,
+  "velo_fc_max": 159,
+  "velo_kcal": 392,
+  "strava_id": "21307409761"
+ }
+}

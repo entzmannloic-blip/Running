@@ -2655,7 +2655,7 @@ def _mois_courants():
     for _w, _a in SEANCES_BY_WEEK.items():
         for _s in _a:
             _r = _s.get("realise") or {}
-            if _r.get("statut") not in ("fait", "partiel") or not _s.get("date"):
+            if _r.get("statut") not in ("fait", "partiel") or not _s.get("date") or _s.get("sport") == "V\u00e9lo":
                 continue
             _dt = _d.date.fromisoformat(_s["date"])
             if _dt.year != 2026 or _dt.month < 8:
@@ -2839,6 +2839,9 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":331,"date":"11 decembre 2026","sha":"","tag":"Log S50 seance 7 : sortie velo (cross-training) du 11/12","items":[
+    "SEANCE : S50 seance 7 ajoutee et loggee depuis Strava : sortie velo du vendredi 11/12, 15,53 km en 56:18 (16,6 km/h), FC 115/159, D+ 96 m, 9 degres.",
+    "STATS : la distance velo est rangee a part (velo_km) et ne compte ni dans les km de course ni dans le D+."]},
   {"build":330,"date":"10 decembre 2026","sha":"","tag":"Seances non faites S49-S50 et revue de la semaine 49","items":[
     "SEANCES : S49 seance 3 (footing du 06/12), S50 seance 1 (footing du 07/12) et S50 seance 2 (Renfo B du 07/12) notees non faites, confirme par Loic.",
     "REVUE : revue de la semaine S49 ajoutee."]},
