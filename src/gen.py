@@ -2314,7 +2314,7 @@ COUL={p["id"]:p["c"] for p in PHASES}
 GEAR=[
   {"marque":"HOKA","modele":"Clifton 10","km":1307},
   {"marque":"ASICS","modele":"Novablast 5 J","km":942},
-  {"marque":"ASICS","modele":"Novablast 5 V","km":264},
+  {"marque":"ASICS","modele":"Novablast 5 V","km":277},
   {"marque":"ASICS","modele":"Gel Pulse 16","km":240},
   {"marque":"Brooks","modele":"Cascadia 19","km":351},
   {"marque":"ASICS","modele":"Magic Speed 4","km":93},
@@ -2839,6 +2839,9 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":333,"date":"12 decembre 2026","sha":"","tag":"Log S50 seance 6 : Sortie 1h15 terrain souple du 12/12","items":[
+    "SEANCE : S50 seance 6 loggee depuis Strava : Sortie 1h15 terrain souple, 13,18 km en 1:15:02 (5:41/km), FC 142/155, D+ 25 m, 5 °C, Novablast 5 V.",
+    "CHAUSSURES : Novablast 5 V a 277 km."]},
   {"build":332,"date":"11 decembre 2026","sha":"","tag":"Accueil : la sortie velo compte comme entrainement de la semaine","items":[
     "ACCUEIL : le compteur « sorties faites sur N » de la semaine compte desormais toute seance faite hors PPG, donc la sortie velo (cross-training) du 11/12 compte comme un entrainement. Les km restent ceux de la course a pied."]},
   {"build":331,"date":"11 decembre 2026","sha":"","tag":"Log S50 seance 7 : sortie velo (cross-training) du 11/12","items":[

@@ -1,0 +1,104 @@
+{
+ "seance": {
+  "chaussure_realise": "ASICS Novablast 5 V"
+ },
+ "realise": {
+  "statut": "fait",
+  "decouplage": {
+   "pct": 3.27,
+   "bpm": 3.5,
+   "fen_min": 73,
+   "temp": 5,
+   "attendu": 6,
+   "p1": "5:38/km",
+   "fc1": 141,
+   "p2": "5:36/km",
+   "fc2": 144,
+   "qualite": "fiable",
+   "algo": "decoup-v1"
+  },
+  "temp": 5,
+  "km": 13.18,
+  "temps": "1:15:02",
+  "allure": "5:41/km",
+  "fc_moy": 142,
+  "fc_max": 155,
+  "re": 91,
+  "cadence": 175,
+  "elevation_gain": 25,
+  "kcal": 982,
+  "terrain": "route",
+  "commentaire": "Realise : 13,18 km en 1:15:02 de deplacement, 5:41/km, FC 142 moy / 155 max, D+ 25 m, 5 °C, ASICS Novablast 5 V.",
+  "pr": 8,
+  "ach": 8,
+  "pr_detail": [],
+  "splits": [
+   {
+    "km": 1,
+    "allure": "6:04",
+    "fc": 132
+   },
+   {
+    "km": 2,
+    "allure": "5:41",
+    "fc": 141
+   },
+   {
+    "km": 3,
+    "allure": "5:37",
+    "fc": 142
+   },
+   {
+    "km": 4,
+    "allure": "5:35",
+    "fc": 144
+   },
+   {
+    "km": 5,
+    "allure": "5:41",
+    "fc": 139
+   },
+   {
+    "km": 6,
+    "allure": "5:47",
+    "fc": 141
+   },
+   {
+    "km": 7,
+    "allure": "5:49",
+    "fc": 142
+   },
+   {
+    "km": 8,
+    "allure": "5:35",
+    "fc": 144
+   },
+   {
+    "km": 9,
+    "allure": "5:48",
+    "fc": 143
+   },
+   {
+    "km": 10,
+    "allure": "5:42",
+    "fc": 142
+   },
+   {
+    "km": 11,
+    "allure": "5:33",
+    "fc": 145
+   },
+   {
+    "km": 12,
+    "allure": "5:32",
+    "fc": 146
+   },
+   {
+    "km": 13,
+    "allure": "5:34",
+    "fc": 145
+   }
+  ],
+  "strava_id": "21317753726"
+ }
+}
