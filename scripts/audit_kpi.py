@@ -96,10 +96,13 @@ for wk in sorted(par_semaine):
 DERNIERE = max(dt.date.today().isoformat(),
                max(s["date"] for s in seances if s["date"]))
 ref = dt.date.fromisoformat(DERNIERE)
-aigu = sum(s["re"] for s in seances
-           if s["date"] and (ref - dt.date.fromisoformat(s["date"])).days < 7)
-chron = sum(s["re"] for s in seances
-            if s["date"] and (ref - dt.date.fromisoformat(s["date"])).days < 28)
+# La charge compte TOUTE seance faite, meme sans kilometrage de course (velo en cross-training),
+# comme _acwr_compute() de gen.py et _acwrCompute() d'app.js.
+charges = [(dt.date.fromisoformat(s["date"]), (s.get("realise") or {}).get("re") or 0)
+           for arr in D["SBW"].values() for s in arr
+           if s.get("date") and (s.get("realise") or {}).get("statut") in ("fait", "partiel")]
+aigu = sum(re for d, re in charges if 0 <= (ref - d).days < 7)
+chron = sum(re for d, re in charges if 0 <= (ref - d).days < 28)
 acwr_calc = round(aigu / (chron / 4), 2) if chron else None
 
 print(f"\n── ACWR recalcule (reference {DERNIERE}) " + "─" * 22)
