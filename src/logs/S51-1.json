@@ -1,0 +1,82 @@
+{
+ "seance": {
+  "chaussure_realise": "ASICS Magic Speed 4",
+  "segments": [
+   {
+    "nom": "Échauffement (trop rapide)",
+    "role": "4 km a 5:03/km, FC 149.",
+    "duree": 1080,
+    "couleur": "vert",
+    "bloc": "—",
+    "hauteur": 40
+   },
+   {
+    "nom": "8 × 1' vite / 1' trot",
+    "role": "16 km a 4:38/km, FC 170.",
+    "duree": 960,
+    "couleur": "bleu",
+    "bloc": "—",
+    "hauteur": 60
+   },
+   {
+    "nom": "Fin en tempo au lieu du retour au calme",
+    "role": "3 km a 4:49/km, FC 169.",
+    "duree": 866,
+    "couleur": "rouge",
+    "bloc": "—",
+    "hauteur": 80
+   }
+  ]
+ },
+ "realise": {
+  "statut": "fait",
+  "temp": 8,
+  "km": 10.02,
+  "temps": "48:27",
+  "allure": "4:50/km",
+  "fc_moy": 162,
+  "fc_max": 178,
+  "re": 136,
+  "cadence": 173,
+  "elevation_gain": 25,
+  "kcal": 736,
+  "terrain": "route",
+  "commentaire": "Realise : 10,02 km en 48:27 de deplacement, 4:50/km, FC 162 moy / 178 max, D+ 25 m, 8 °C, ASICS Magic Speed 4.",
+  "pr": 21,
+  "ach": 21,
+  "pr_detail": [],
+  "splits": [
+   {
+    "km": 1,
+    "allure": "5:11",
+    "fc": 126
+   },
+   {
+    "km": 2,
+    "allure": "4:49",
+    "fc": 159
+   },
+   {
+    "km": 3,
+    "allure": "5:10",
+    "fc": 159
+   },
+   {
+    "km": 4,
+    "allure": "4:56",
+    "fc": 169
+   },
+   {
+    "km": 5,
+    "allure": "4:55",
+    "fc": 168
+   },
+   {
+    "km": 6,
+    "allure": "4:35",
+    "fc": 171
+   }
+  ],
+  "strava_id": "21340903211"
+ }
+}
