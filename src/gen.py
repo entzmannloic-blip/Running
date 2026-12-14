@@ -2317,7 +2317,7 @@ GEAR=[
   {"marque":"ASICS","modele":"Novablast 5 V","km":277},
   {"marque":"ASICS","modele":"Gel Pulse 16","km":240},
   {"marque":"Brooks","modele":"Cascadia 19","km":351},
-  {"marque":"ASICS","modele":"Magic Speed 4","km":93},
+  {"marque":"ASICS","modele":"Magic Speed 4","km":103},
 ]
 RACES=[{"nom":"Run In Lyon — Semi","date":"2026-10-04","dossier":"runinlyon"},{"nom":"Marathon de Nice","date":"2026-11-08","dossier":"nice"},{"nom":"SaintExpress","date":"2026-11-28","dossier":"saintexpress"},{"nom":"LUT — Lyon Urban Trail","date":"2027-04-04","semaine":66,"debut":49,"sous":"25 km · ~1 050 m D+ (à confirmer)"},{"nom":"Pilatrail — Tour des Crêts","date":"2027-05-23","sous":"Véranne · 42 km · 2 400 m D+"},{"nom":"SaintéLyon 80 km","date":"2027-11-27","sous":"80 km · 2 400 m D+ de nuit · objectif A : finir en 10-11 h (date à confirmer)"}]
 
@@ -2746,7 +2746,7 @@ COCKPIT_SOURCES = [
     {"carte": "Zones FC", "source": "séances loguées", "date": _last_fait},
     {"carte": "Cadence", "source": "séances loguées", "date": _last_fait},
     {"carte": "Progression par saison", "source": "SAISON_EFF (dernier point : octobre)", "date": "2026-10-17"},
-    {"carte": "Performances", "source": "RECORDS_PERF (meilleurs efforts Strava)", "date": "2026-08-22"},
+    {"carte": "Performances", "source": "RECORDS_PERF (meilleurs efforts Strava)", "date": "2026-12-14"},
 ]
 def _acwr_compute():
     import datetime as _dt
@@ -2786,8 +2786,8 @@ ACWR_DATA={"charge7j":_ACW["charge7j"],"charge28j":_ACW["charge28j"],"acwr":_ACW
   "interpretation":_acwr_zone(_ACW["acwr"])+" Charge aiguë "+str(_ACW["charge7j"])+" sur 7 jours, chronique "+str(_ACW["charge28j"])+" sur 28 jours (soit "+str(round(_ACW["charge28j"]/4))+" par semaine), calculé au "+str(_ACW["ref"])+"."}
 print("ACWR calcule :", ACWR_DATA["charge7j"], "/", ACWR_DATA["charge28j"], "=>", ACWR_DATA["acwr"], "(ref", ACWR_DATA["ref"] + ")")
 RECORDS_PERF=[
-  {"dist":"5 km","record":"22:52","record_sub":"meilleur effort Strava","actuel":"4:47/km","actuel_sub":"meilleur effort embarqué 2026 vérifié (22/08)","temps_rec":"22:52","temps_act":"23:57"},
-  {"dist":"10 km","record":"46:14","record_sub":"meilleur effort Strava","actuel":"4:54/km","actuel_sub":"meilleur effort embarqué 2026 vérifié (22/08)","temps_rec":"46:14","temps_act":"49:00"},
+  {"dist":"5 km","record":"22:52","record_sub":"meilleur effort Strava","actuel":"4:44/km","actuel_sub":"meilleur effort embarqué récent vérifié (14/12)","temps_rec":"22:52","temps_act":"23:39"},
+  {"dist":"10 km","record":"46:14","record_sub":"meilleur effort Strava","actuel":"4:52/km","actuel_sub":"meilleur effort embarqué récent vérifié (14/12)","temps_rec":"46:14","temps_act":"48:42"},
   {"dist":"Semi 21,1","record":"1h46:18","record_sub":"effort embarqué du 22/08 (hors course)","actuel":"5:02/km","actuel_sub":"allure du record officieux","temps_rec":"1h46:18","temps_act":"1h46:18","ref_course":"1h52:30","ref_course_sub":"Run In Lyon 2026 · course, couru malade"},
 ]
 # Seule ligne non derivee : l'objectif. Les autres distances et le marathon projete sont calcules par l'app (projection en direct).
@@ -2839,6 +2839,11 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":334,"date":"14 decembre 2026","sha":"","tag":"Log S51 seance 1 : Fartlek de réveil 8 × 1' du 14/12","items":[
+    "SEANCE : S51 seance 1 loggee depuis Strava : Fartlek de réveil 8 × 1', 10,02 km en 48:27 (4:50/km), FC 162/178, D+ 25 m, 8 °C, Magic Speed 4.",
+    "CHAUSSURES : Magic Speed 4 a 103 km.",
+    "COACH : revue de la seance S51-1 (Rewind + 3D) et revue de la semaine S50.",
+    "COCKPIT : Performances, reperes actuels mis a jour depuis Strava (5 km 23:39, 10 km 48:42 le 14/12)."]},
   {"build":333,"date":"12 decembre 2026","sha":"","tag":"Log S50 seance 6 : Sortie 1h15 terrain souple du 12/12","items":[
     "SEANCE : S50 seance 6 loggee depuis Strava : Sortie 1h15 terrain souple, 13,18 km en 1:15:02 (5:41/km), FC 142/155, D+ 25 m, 5 °C, Novablast 5 V.",
     "CHAUSSURES : Novablast 5 V a 277 km."]},
