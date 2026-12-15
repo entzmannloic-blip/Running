@@ -2839,6 +2839,8 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":335,"date":"15 décembre 2026","sha":"","tag":"Saison 2027 : plan de saison recalé","items":[
+    "DOCUMENTATION : plan de saison mis à jour après le contrôle final : bloc 4 de l'été plafonné à 70-75 km (au lieu de 85), allure ultra définie par un plafond de FC (150 sur le plat, 158-160 en montée), nutrition chiffrée (70-80 g/h l'été), une sortie longue de nuit par mois dès juillet. Suivi de la roadmap de l'audit. Aucun changement visible dans l'app."]},
   {"build":334,"date":"14 decembre 2026","sha":"","tag":"Log S51 seance 1 : Fartlek de réveil 8 × 1' du 14/12","items":[
     "SEANCE : S51 seance 1 loggee depuis Strava : Fartlek de réveil 8 × 1', 10,02 km en 48:27 (4:50/km), FC 162/178, D+ 25 m, 8 °C, Magic Speed 4.",
     "CHAUSSURES : Magic Speed 4 a 103 km.",
