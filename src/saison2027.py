@@ -145,8 +145,9 @@ def recup(dur, km, jour, titre, pourquoi, terrain="sur le plat", opt=False, extr
 
 
 def vallonne(dur, km, jour, jeu=None, jeu_txt="", pourquoi="Le volume facile sur terrain varié, et le plaisir.", lieu="Fourvière / Croix-Rousse", extra=None):
+    dplus = max(100, int(round(km * 20 / 50)) * 50)  # D+ cible (audit coach §3.1) : ~20 m par km sur les collines de Lyon
     struct = [("Échauffement", "10' en Z1-Z2 sur le plat."),
-              ("Corps", f"{dur - 15}' en Z2 à {lieu}, marche active si ça monte fort. FC ≤ 150, quitte à marcher.")]
+              ("Corps", f"{dur - 15}' en Z2 à {lieu}, ~{dplus} m de D+, marche active si ça monte fort. FC ≤ 150, quitte à marcher.")]
     if jeu:
         struct.append((f"Jeu « {jeu} »", jeu_txt))
     if extra:
@@ -156,7 +157,7 @@ def vallonne(dur, km, jour, jeu=None, jeu_txt="", pourquoi="Le volume facile sur
                  pourquoi, _st(*struct),
                  "Volume facile sur terrain varié + éducation de la descente : les quadriceps apprennent à freiner, la technique devient automatique.",
                  "Jamais un sprint : on apprend un geste, la FC reste en Z2 entre les répétitions. " + VIG_EF,
-                 [C_JEU, C_EF] if jeu else [C_EF], accent=GREEN, fill=36, typm="EF vallonné")
+                 [C_JEU, C_EF] if jeu else [C_EF], accent=GREEN, fill=36, typm="EF vallonné", dplus=dplus)
 
 
 # ── Renforcement (renfo.md) ─────────────────────────────────────────────────
@@ -219,6 +220,8 @@ def renfoA(phase, jour, tours=3, note="", pourquoi="Quadriceps et mollets anti-d
     ex = [(_plus(a, plus), b.replace("{S}", str(series)).replace("{C}", charge), *r) for a, b, *r in ex]
     if sans:  # exercice retiré de cette séance (par début de nom)
         ex = [e for e in ex if not e[0].startswith(sans)]
+        if sans == "Sauts":
+            nom = nom.replace(" + sauts", ", sans sauts")
     circuit = (f"{tours} tours" if phase < 3 else f"circuit force {tours} tours" if phase == 3 else f"circuit excentrique {tours} tours") + ", 1' de récup entre les tours, sans pause entre les exercices d'un tour."
     struct = [ex[0], ("Circuit", circuit + (" " + note if note else ""))] + ex[1:]
     return _guide(fiche(f"Renfo A — {nom}", "PPG — renfo A (force)", f"Force des jambes et excentrique · {tours} tours", 0, mins, jour, pourquoi,
@@ -452,7 +455,8 @@ SEMAINES27[53] = [  # S5 · 28 déc. → 3 janv.
     test_montee(MAR, 1, "Ton premier repère chiffré de force en côte. On refera exactement la même montée le 23/02, puis la semaine du LUT. Ta progression d'ici novembre se lira là.",
                 "Tu as tenu le même effort jusqu'en haut, sans « exploser » à mi-pente, et tu arrives vidé mais pas arrêté.",
                 "malade, mal dormi ou sol verglacé → décale au jeudi 31 (et le footing vallonné au mardi). Un test fait dans de mauvaises conditions ne sert à rien."),
-    renfoA(1, MER, pourquoi="Quadriceps et fessiers : la force qui te fera monter sans t'épuiser."),
+    renfoA(1, MER, note="À préparer pour la phase 2, lestée, qui commence le mercredi 13/01 : un sac à dos, 5-8 kg de charge (bouteilles d'eau, livres) et une marche ou un banc stable.",
+           pourquoi="Quadriceps et fessiers : la force qui te fera monter sans t'épuiser."),
     vallonne(50, 7.5, JEU, "marche active", "4 montées d'escaliers en marche active rapide (mains sur les cuisses) + 3 descentes relâchées. " + MARCHE,
              "Sur la SaintéLyon, tu marcheras 20-30 % du temps : la marche rapide en montée, ça s'entraîne."),
     longue(90, 13, 300, "Monts d'Or", DIM,
@@ -469,7 +473,7 @@ SEMAINES27[54] = [  # S6 · 4 → 10 janv.
     cotes(8, 30, 1.5, MAR, "La force en montée. Les côtes courtes recrutent les fibres « de force » et améliorent l'économie de course, avec très peu de fatigue.",
           "Repère l'endroit où tu arrives à la 1re (un lampadaire, un panneau) : la 8e l'atteint aussi.", "6 × 30 s. Très fatigué → 50' en Z2 avec 4 lignes droites.",
           km=9.5, dur=60),
-    renfoA(1, MER, plus=2, note="Dernière séance de la phase 1 : +2 répétitions par série (14 squats, 10 step-down / jambe, 12 ponts / jambe, 17 montées sur pointes).", pourquoi="On prépare le passage au lesté."),
+    renfoA(1, MER, plus=2, note="Dernière séance de la phase 1 : +2 répétitions par série (14 squats, 10 step-down / jambe, 12 ponts / jambe, 17 montées sur pointes). Mercredi prochain, la phase 2 se fait lestée : sac à dos et 5-8 kg prêts.", pourquoi="On prépare le passage au lesté."),
     vallonne(60, 9, JEU, "fréquence", "4 × 1' de descente ; sur les 20 dernières secondes, compte tes appuis du pied droit. Objectif : +2 appuis sur la 4e par rapport à la 1re.",
              "Des pas plus courts et plus rapides = moins de choc par pas pour les quadriceps."),
     longue(120, 17, 400, "Monts du Lyonnais", DIM,
@@ -621,11 +625,12 @@ SEMAINES27[61] = [  # S13 · 22 → 28 févr.
     footing(50, 8, VEN, "Le bonus ajoute du volume facile, jamais de l'intensité.", opt=True, titre="Bonus : footing EF 50'"),
     longue(170, 24, 1000, "Monts du Lyonnais", DIM,
            "La plus longue et la plus grosse sortie de l'hiver : ~1 000 m de D+, plus d'un tiers du dénivelé de la SaintéLyon, et le pont vers la durée du Pilatrail (4 h sur le tracé en S22). Thème : monter en marche active, descendre en technique.",
-           "2h25 en Z2. Prises toutes les 40' (30-35 g chacune, ~45-50 g/h), ~500 ml d'eau par heure. Dans chaque descente, applique le jeu « mix » de jeudi.",
+           "2h25 en Z2, sous le plafond de l'allure ultra : FC ≤ 150 sur le plat, ≤ 160 en montée. Prises toutes les 40' (30-35 g chacune, ~45-50 g/h), ~500 ml d'eau par heure. Dans chaque descente, applique le jeu « mix » de jeudi.",
            "FC en Z2 dans les montées grâce à la marche, les 4 prises passées sans gêne, et des quadriceps encore « présents » dans la dernière descente.",
            "2h30 et ~700 m de D+ si les jambes sont lourdes (jamais moins de 2h15).", prises=(40, 80, 120, 155),
            nutri=_n_sl("Toutes les 40' (40', 1h20, 2h, 2h35) : 30-35 g par prise, soit ~45-50 g/h.", "~500 ml par heure.", g="30-35 g par prise (~45-50 g/h)"),
-           titre="Sortie longue 2h50 · Monts du Lyonnais"),
+           titre="Sortie longue 2h50 · Monts du Lyonnais",
+           allure="~7:05/km de moyenne, marche comprise (FC plafonnée)", fc="≤ 150 plat · ≤ 160 montée"),
 ]
 SEMAINES27[62] = [  # S14 · 1 → 7 mars (EVG du 5 au 7)
     footing(60, 10, LUN),
@@ -911,7 +916,7 @@ SEMAINES27[69] = [  # S21 · 19 → 25 avril (charge 1 : la descente)
     footing(55, 9, LUN, "Le footing qui décide de la suite du bloc : jambes lourdes ou douleur > 3/10 ce matin → on refait S20 cette semaine, sans la descente (voir la semaine)."),
     renfoB(3, LUN),
     descente(MAR),
-    renfoA(3, MAR, tours=2, series=2, charge="8-10 kg", sans="Step-down", note="Le soir, sans step-down : la descente du matin a fait tout le travail excentrique.",
+    renfoA(3, MAR, tours=2, series=2, charge="8-10 kg", sans="Step-down", note="Le soir, sans step-down : la descente du matin a fait tout le travail excentrique. Sauts facultatifs si les quadriceps tirent encore.",
            pourquoi="Jour dur vraiment dur, sans doubler l'excentrique."),
     vallonne(60, 8.5, JEU, "marche active", "4 × 3' de marche active rapide en montée raide, FC ≤ 160, redescente en marchant ou en trottinant très lentement : "
              "les quadriceps encore raides de mardi ne descendent pas vite cette semaine.",
@@ -1040,7 +1045,7 @@ def _pilatrail():
 SEMAINES27[73].append(_pilatrail())
 
 # ── Zones recalées après le test 30' (lot 2 de l'audit coach, voir docs/saison-2027/LOT2-APRES-TEST.md) ──
-# Les FC et allures de S9 à S18 sont écrites en dur (valeurs provisoires issues des zones de l'app). Après le test 30' du
+# Les FC et allures de S9 à S25 sont écrites en dur (valeurs provisoires issues des zones de l'app). Après le test 30' du
 # 21/01/2027, on remplit ZONES_APRES_TEST : { texte provisoire : texte recalé }. Le remplacement s'applique à tous les
 # textes des fiches des semaines >= PREMIERE_SEMAINE_ZONES (S9). Vide = aucun changement. Une clé introuvable fait échouer le build.
 PREMIERE_SEMAINE_ZONES = 57
@@ -1067,7 +1072,7 @@ for _n in SEMAINES27:
         SEMAINES27[_n] = _zones(SEMAINES27[_n], _vus)
 _absents = set(ZONES_APRES_TEST) - _vus
 if _absents:
-    raise SystemExit(f"ZONES_APRES_TEST : texte introuvable dans les fiches S9-S18 : {sorted(_absents)}")
+    raise SystemExit(f"ZONES_APRES_TEST : texte introuvable dans les fiches S9-S25 : {sorted(_absents)}")
 
 # ═════════════════════════════════════════════════════════════════════════════
 # Semaines (fiche SEMAINES) et phases
@@ -1083,8 +1088,8 @@ META27 = [
      "Remettre un tout petit peu de rythme (fartlek léger) et du dénivelé dans la sortie longue, sans créer de fatigue : on est encore en récupération. Le fartlek est lundi (mardi 15 = journée GP), mercredi premier Renfo A complet, jeudi le jeu de descente passe à 4 répétitions, vendredi un footing EF remplace la séance de mardi."),
     (52, 'bloc0', 'Semaine de Noël, allégée', 29, 'Légère', '≈ 95 % facile',
      "Semaine allégée de Noël : on garde le rythme des 4 sorties, on goûte aux côtes, et on arrive frais au bloc 1 et au test du 29/12. "
-     "Bilan du bloc 0 (dim. 27/12) : renfos faits (objectif 6 sur les 7 prévus) ? Footings EF plus lents que 5:50/km ? Douleurs résiduelles ?"),
-    (53, 'bloc1', 'Point de départ', 40, 'Modérée', '≈ 90 % facile · test',
+     "Bilan du bloc 0 (dim. 27/12) : heures de course et D+ des 4 semaines, renfos faits (objectif 6 sur les 7 prévus) ? Footings EF plus lents que 5:50/km ? Douleurs résiduelles ?"),
+    (53, 'bloc1', 'Point de départ', 38, 'Modérée', '≈ 90 % facile · test',
      "Poser tes repères de départ (boucle de référence, test montée) et faire la première sortie longue avec une prise alimentaire. D+ ~550 m. Lundi la boucle mesure ton endurance, mardi le test montée mesure ta force en côte, frais après la semaine allégée, jeudi on apprend la marche active, l'arme n°1 de l'ultra."),
     (54, 'bloc1', 'Côtes courtes', 44, 'Modérée', '≈ 85 % facile · 15 % qualité',
      "Première vraie séance de force en côte (8 × 30 s) et sortie longue à 2 h. 44 km, D+ ~650 m, charge 2/3. Mercredi, dernier Renfo A de la phase 1 ; jeudi on apprend à descendre en pas rapides."),
@@ -1092,7 +1097,7 @@ META27 = [
      "Développer le moteur (seuil et VO2max) avec une pyramide ludique, passer le renfo en phase 2 (lesté) et faire la plus longue sortie du cycle (2h15). 48 km, D+ ~800 m : la semaine la plus chargée du cycle."),
     (56, 'bloc1', 'Allégée + test', 37, 'Légère', '≈ 90 % facile · test',
      "Assimiler les 3 semaines de charge et arriver frais au test 30' de jeudi, qui fixe tes vraies zones pour la suite. D+ ~420 m. Footings courts lundi et mardi, repos mercredi, test jeudi, Renfo A vendredi (après le test, pas avant), sortie longue courte et facile. "
-     "Bilan du cycle 1 (dim. 24/01) : chrono du test montée, résultat du test 30', renfos faits, allure moyenne des footings EF."),
+     "Bilan du cycle 1 (dim. 24/01) : heures de course et D+ du cycle, chrono du test montée, résultat du test 30', renfos faits, allure moyenne des footings EF."),
     (57, 'bloc1', 'Nouvelles zones', 49, 'Modérée', '≈ 85 % facile · 15 % qualité',
      "Appliquer tes nouvelles zones, et faire progresser la force en côte de 8 à 10 répétitions. 49 km (56 avec le bonus), D+ ~950 m, charge 1/3. La sortie longue remonte à 2h15, marche active assumée."),
     (58, 'bloc1', 'Vitesse de réserve', 51, 'Soutenue', '≈ 85 % facile · 15 % qualité',
@@ -1101,12 +1106,12 @@ META27 = [
      "Passer de la force pure à la puissance qui dure (côtes de 45 s), et apprendre à courir propre sur jambes fatiguées. 54 km (62 avec le bonus), D+ ~1 100 m : le plus gros volume de l'hiver."),
     (60, 'bloc1', 'Allégée', 39, 'Légère', '≈ 90 % facile',
      "Assimiler le cycle (on progresse pendant la récupération, pas pendant l'effort) et arriver frais au test montée n°2. D+ ~650 m. Tout baisse d'un cran : footings plus courts, fartlek au feeling, Renfo A en 2 tours, jeudi sans jeu, sortie longue de 1h45. "
-     "Bilan du cycle 2 (dim. 21/02) : ressenti des 2h30, nutrition, renfos faits, footings EF bien dans ta Z2 ?"),
-    (61, 'bloc1', 'Test n°2', 52, 'Soutenue', '≈ 85 % facile · test',
-     "Mesurer 8 semaines de travail (boucle de référence, test montée n°2) et faire la plus grosse sortie de l'hiver en D+ (1 000 m) et la plus longue (2h50), le pont vers le Pilatrail. 55 km (63 avec le bonus), D+ ~1 350 m. Jeudi, on assemble toutes les consignes de descente, escaliers compris."),
+     "Bilan du cycle 2 (dim. 21/02) : heures de course et D+ du cycle, ressenti des 2h30, nutrition, renfos faits, footings EF bien dans ta Z2 ?"),
+    (61, 'bloc1', 'Test n°2', 54, 'Soutenue', '≈ 85 % facile · test',
+     "Mesurer 8 semaines de travail (boucle de référence, test montée n°2) et faire la plus grosse sortie de l'hiver en D+ (1 000 m) et la plus longue (2h50), le pont vers le Pilatrail. 54 km (62 avec le bonus), D+ ~1 350 m. Jeudi, on assemble toutes les consignes de descente, escaliers compris."),
     (62, 'bloc1', 'Seuil + EVG', 46, 'Modérée', '≈ 85 % facile · 15 % qualité',
      "Toucher le seuil (l'allure des longues montées du LUT) et garder ta sortie longue avant l'EVG (vendredi midi → dimanche) : la semaine est ramassée sur lundi-jeudi et compte comme semi-allégée. D+ ~750 m. EVG : aucune séance ; bois de l'eau, et rattrape du sommeil dimanche soir. "
-     "Bilan du bloc 1 (lun. 8/03) : test montée n°1 vs n°2, boucle de référence × 3, volume moyen, renfos faits / prévus, ressenti global."),
+     "Bilan du bloc 1 (lun. 8/03) : test montée n°1 vs n°2, boucle de référence × 3, volume moyen en heures et en D+, renfos faits / prévus, ressenti global."),
     (63, 'bloc2', 'Côtes longues', 50, 'Élevée', '≈ 80 % facile · 20 % qualité',
      "Entrer dans le spécifique LUT : côtes de la durée des montées du LUT, renfo phase 3, descentes d'escaliers, et courir fort en fin de sortie longue. 50 km (57 avec le bonus), D+ ~1 150 m. Mardi, jour dur vraiment dur (côtes longues + Renfo A) ; mercredi repos. "
      "Plan B si l'EVG a été arrosé : lundi et mardi en Z2, séance clé au mercredi, jeudi tout en technique, sortie longue dimanche."),
@@ -1118,10 +1123,10 @@ META27 = [
      "Bilan pré-LUT (dim. 28/03) : effort et FC des 2 blocs, escaliers, nutrition, fatigue post-mariage, sommeil, date et inscription LUT confirmées. On fixe l'objectif chrono et la consigne de course."),
     (66, 'bloc2', 'Semaine du LUT', 23, 'Course', 'Affûtage + course',
      "Affûter : on baisse le volume, on garde un rappel d'intensité, pour être au départ frais, vif et confiant. ~23 km + LUT 25 km (~48 km), D+ ~1 200 m. Lundi la boucle de référence et le seul renfo de la semaine, mardi un rappel de 4-5 × 1' en côte (non chronométré), samedi un déblocage, dimanche le LUT. "
-     "Bilan du bloc 2 (mar. 6/04) : le LUT (chrono, tiers, ravito), test montée n°1 → n°2, boucle × 4, renfos faits. Le test montée n°3 se fait mardi 13/04. Le bloc 3 (Trail & montagne → Pilatrail) démarre lundi 5 avril."),
+     "Bilan du bloc 2 (mar. 6/04) : le LUT (chrono, tiers, ravito), heures et D+ du bloc, test montée n°1 → n°2, boucle × 4, renfos faits. Le test montée n°3 se fait mardi 13/04. Le bloc 3 (Trail & montagne → Pilatrail) démarre lundi 5 avril."),
     (67, 'bloc3', 'Récupérer du LUT', 32, 'Légère', '100 % facile',
      "Digérer le LUT : lundi et mardi en marche, reprise mercredi en Z1, Renfo A sans sauts jeudi, et une sortie vallonnée de 1h30 dimanche pour retrouver les chemins. D+ ~450 m. "
-     "Bilan du bloc 2 (mar. 6/04) : le LUT (chrono, tiers, ravito), boucle × 4, renfos faits, tolérance des gels. On y confirme la reco du Pilatrail du 1er mai."),
+     "Bilan du bloc 2 (mar. 6/04) : le LUT (chrono, tiers, ravito), heures et D+ du bloc, boucle × 4, renfos faits, tolérance des gels. On y confirme la reco du Pilatrail du 1er mai."),
     (68, 'bloc3', 'Reprise trail', 48, 'Modérée', '≈ 90 % facile · test',
      "Remettre du D+ en volume et de la durée : test montée n°3 mardi (l'hiver entier mesuré), marche active en côte jeudi, sortie longue de 2h45 et ~1 000 m dimanche à 50 g/h. "
      "48 km, D+ ~1 400 m, ~5h40 de course. Pas de bonus : la reprise du dénivelé suffit."),
@@ -1140,7 +1145,7 @@ META27 = [
     (73, 'bloc3', 'Semaine du Pilatrail', 19, 'Course', 'Affûtage + course',
      "Arriver frais, vif et confiant : ~19 km + Pilatrail 42 km / ~2 400 m D+ dimanche 23 mai, départ 8 h à Véranne. Lundi de Pentecôte footing et le seul renfo, mardi 4 × 2' en côte, "
      "jeudi lignes droites, samedi déblocage. Consigne : allure d'endurance, FC plafonnée, 60-70 g/h, finir en courant les descentes. "
-     "Bilan du bloc 3 (mar. 25/05) : la course (FC, ravito, descentes), test montée n°3, renfos faits. On construit ensuite le bloc 4 (été, grosse journée)."),
+     "Bilan du bloc 3 (mar. 25/05) : la course (temps, FC, ravito, descentes), heures et D+ du bloc, test montée n°3, renfos faits, et la projection SaintéLyon : temps du Pilatrail × 104/66 × 1,05-1,10 (6h30 → ~10h45-11h15). On construit ensuite le bloc 4 (été, grosse journée), plafonné à 70-75 km."),
 ]
 
 PHASES27 = [
