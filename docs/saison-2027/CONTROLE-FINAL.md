@@ -155,3 +155,12 @@ Vérifié dans les données au build 321. Les lots 1, 3 et 4 sont faits. Le lot 
 | Bilan écrit de ce qui a lâché à la SaintExpress : quoi, combien, à quelle FC, à quelle heure (§3.3) | S2-S3, avec Loïc | Pas fait. Le palmarès dit « estomac en vrac », sans le détail des prises. |
 | D+ cible pour les footings vallonnés, et bilans de bloc en heures et en D+ (§3.1) | Toutes les semaines | Pas fait : 0 footing vallonné sur 16 a un D+ cible, et les bilans de bloc restent en km. |
 | Annoncer dès S5 le matériel de la phase 2 du renfo (sac de 5-8 kg) (§3.7) | S5 | Pas fait : la phase 2 lestée commence le 13/01 (S7), et S6 ne l'annonce pas non plus. |
+
+### Mise à jour du 15 décembre 2026 (build 336)
+
+- **Constat 5** : fait, la projection SaintéLyon figure au bilan du bloc 3 (S25).
+- **Constat 7** : fait, `LOT2-APRES-TEST.md` couvre S9 → S25, plafond de l'allure ultra compris.
+- **Constats 10 à 13** : faits (km de S5 et S13, renfo de S19 « sans sauts », plafond de FC sur la sortie de 2h50 de S13, sauts facultatifs en S21). Deux points relevés à tort : en S24, les charges « −20 % » (8-10 kg) se mesurent bien par rapport aux 10-12 kg de S23 ; et en S23, le 3e tour est déjà conditionné à la fin des courbatures de la reco.
+- **Audit coach §3.1** : fait, chaque footing vallonné a un D+ cible (~20 m par km), et les bilans de bloc se font en heures et en D+.
+- **Audit coach §3.7** : fait, le sac de 5-8 kg de la phase 2 est annoncé en S5 et S6.
+- **Reste** : le bilan écrit de la nutrition de la SaintExpress (§3.3, avec Loïc), et les constats 2, 3, 4 (décisions de Loïc) et 9 (construction des blocs 5-6).
