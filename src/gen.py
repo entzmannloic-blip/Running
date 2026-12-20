@@ -2312,7 +2312,7 @@ COUL={p["id"]:p["c"] for p in PHASES}
 # Strava et alerte des que l'ecart depasse 5 km.
 # Derniere resynchronisation : 28/08/2026.
 GEAR=[
-  {"marque":"HOKA","modele":"Clifton 10","km":1307},
+  {"marque":"HOKA","modele":"Clifton 10","km":1313},
   {"marque":"ASICS","modele":"Novablast 5 J","km":942},
   {"marque":"ASICS","modele":"Novablast 5 V","km":277},
   {"marque":"ASICS","modele":"Gel Pulse 16","km":240},
@@ -2839,6 +2839,10 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":336,"date":"20 decembre 2026","sha":"","tag":"Log S51 seance 6 : Footing de reprise avec Yannis du 20/12","items":[
+    "SEANCE : S51 seance 6 loggee depuis Strava : Footing de reprise avec Yannis, 5,35 km en 30:13 (5:39/km), FC 127/151, D+ 15 m, 8 °C, Clifton 10.",
+    "CHAUSSURES : Clifton 10 a 1313 km.",
+    "SEMAINE S51 : Renfo B, Renfo A, footing vallonne et footing EF marques non realises (dos bloque le 14/12, osteopathe le 15/12). Revue de la semaine S51 ecrite."]},
   {"build":335,"date":"15 décembre 2026","sha":"","tag":"Saison 2027 : plan de saison recalé","items":[
     "DOCUMENTATION : plan de saison mis à jour après le contrôle final : bloc 4 de l'été plafonné à 70-75 km (au lieu de 85), allure ultra définie par un plafond de FC (150 sur le plat, 158-160 en montée), nutrition chiffrée (70-80 g/h l'été), une sortie longue de nuit par mois dès juillet. Suivi de la roadmap de l'audit. Aucun changement visible dans l'app."]},
   {"build":334,"date":"14 decembre 2026","sha":"","tag":"Log S51 seance 1 : Fartlek de réveil 8 × 1' du 14/12","items":[
