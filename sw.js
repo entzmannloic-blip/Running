@@ -1,4 +1,4 @@
-/* Service worker — genere par src/build.py (ne pas copier a la main : 335 et [
+/* Service worker — genere par src/build.py (ne pas copier a la main : 336 et [
  "./",
  "./index.html",
  "./manifest.json",
@@ -29,6 +29,7 @@
  "./data/carto-seance-50-5.json",
  "./data/carto-seance-50-6.json",
  "./data/carto-seance-51-1.json",
+ "./data/carto-seance-51-6.json",
  "./data/changelog.json",
  "./data/historique.json",
  "./data/meta.json",
@@ -52,12 +53,13 @@
  "./data/rewind-50-5.json",
  "./data/rewind-50-6.json",
  "./data/rewind-51-1.json",
+ "./data/rewind-51-6.json",
  "./data/seances.json",
  "./data/textes.json"
 ]
    sont remplaces). Le nom du cache suit le numero de build : un nouveau build = nouveau cache,
    les anciens (dont plan-v34) sont supprimes a l'activation. */
-const BUILD='335';
+const BUILD='336';
 const CACHE='plan-'+BUILD;
 const SHELL=[
  "./",
@@ -90,6 +92,7 @@ const SHELL=[
  "./data/carto-seance-50-5.json",
  "./data/carto-seance-50-6.json",
  "./data/carto-seance-51-1.json",
+ "./data/carto-seance-51-6.json",
  "./data/changelog.json",
  "./data/historique.json",
  "./data/meta.json",
@@ -113,6 +116,7 @@ const SHELL=[
  "./data/rewind-50-5.json",
  "./data/rewind-50-6.json",
  "./data/rewind-51-1.json",
+ "./data/rewind-51-6.json",
  "./data/seances.json",
  "./data/textes.json"
 ];

@@ -1,0 +1,71 @@
+{
+ "seance": {
+  "chaussure_realise": "HOKA Clifton 10",
+  "titre": "Footing de reprise avec Yannis",
+  "sous": "À la place de la sortie 1h15 vallonnée : reprise après le blocage du dos",
+  "segments": [
+   {
+    "nom": "Footing facile avec arrêts",
+    "role": "5 km a 5:40/km, FC 126.",
+    "duree": 1699,
+    "couleur": "vert",
+    "bloc": "—",
+    "hauteur": 40
+   },
+   {
+    "nom": "Fin plus rapide",
+    "role": "Km 6 a 5:24/km, FC 147.",
+    "duree": 114,
+    "couleur": "orange",
+    "bloc": "—",
+    "hauteur": 72
+   }
+  ]
+ },
+ "realise": {
+  "statut": "partiel",
+  "temp": 8,
+  "km": 5.35,
+  "temps": "30:13",
+  "allure": "5:39/km",
+  "fc_moy": 127,
+  "fc_max": 151,
+  "re": 10,
+  "cadence": 176,
+  "elevation_gain": 15,
+  "kcal": 402,
+  "terrain": "route",
+  "commentaire": "Realise : 5,35 km en 30:13 de deplacement (43:32 ecoulees), 5:39/km, FC 127 moy / 151 max, D+ 15 m, 8 °C, HOKA Clifton 10.",
+  "pr": 0,
+  "ach": 0,
+  "pr_detail": [],
+  "splits": [
+   {
+    "km": 1,
+    "allure": "5:23",
+    "fc": 119
+   },
+   {
+    "km": 2,
+    "allure": "5:21",
+    "fc": 126
+   },
+   {
+    "km": 3,
+    "allure": "6:03",
+    "fc": 129
+   },
+   {
+    "km": 4,
+    "allure": "5:58",
+    "fc": 123
+   },
+   {
+    "km": 5,
+    "allure": "5:34",
+    "fc": 130
+   }
+  ],
+  "strava_id": "21407937993"
+ }
+}
