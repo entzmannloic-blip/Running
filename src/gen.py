@@ -2312,7 +2312,7 @@ COUL={p["id"]:p["c"] for p in PHASES}
 # Strava et alerte des que l'ecart depasse 5 km.
 # Derniere resynchronisation : 28/08/2026.
 GEAR=[
-  {"marque":"HOKA","modele":"Clifton 10","km":1313},
+  {"marque":"HOKA","modele":"Clifton 10","km":1323},
   {"marque":"ASICS","modele":"Novablast 5 J","km":942},
   {"marque":"ASICS","modele":"Novablast 5 V","km":277},
   {"marque":"ASICS","modele":"Gel Pulse 16","km":240},
@@ -2839,6 +2839,11 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":337,"date":"23 decembre 2026","sha":"","tag":"Log S52 seance 1 : Sortie libre au ressenti du 23/12","items":[
+    "SEANCE : S52 seance 1 loggee depuis Strava : Sortie libre au ressenti, 10,01 km en 51:26 (5:08/km), FC 161/180, D+ 38 m, 5 °C, Clifton 10.",
+    "CHAUSSURES : Clifton 10 a 1323 km.",
+    "COACH : revue de la seance S52-1 (Rewind + 3D).",
+    "PLAN S52 : Montee de Chambles (11 km, ~250 m D+) le dimanche 27/12 a la place de la sortie nature d'1 h ; Renfo B du 21/12 et cotes du 22/12 marques non realises."]},
   {"build":336,"date":"20 decembre 2026","sha":"","tag":"Log S51 seance 6 : Footing de reprise avec Yannis du 20/12","items":[
     "SEANCE : S51 seance 6 loggee depuis Strava : Footing de reprise avec Yannis, 5,35 km en 30:13 (5:39/km), FC 127/151, D+ 15 m, 8 °C, Clifton 10.",
     "CHAUSSURES : Clifton 10 a 1313 km.",

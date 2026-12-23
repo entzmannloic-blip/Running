@@ -439,11 +439,15 @@ SEMAINES27[52] = [  # S4 · 21 → 27 déc.
         benef="Premier contact avec les côtes, version très courte : réveiller les fibres de force sans fatigue, dans une semaine allégée."),
     renfoA(1, MER, tours=2, note="Semaine allégée : l'allègement vaut aussi pour le renfo.", pourquoi="L'allègement vaut aussi pour le renfo."),
     footing(40, 6, JEU, "Le plaisir avant tout.", terrain="vallonné tranquille, sans regarder la montre", titre="Footing du réveillon 40'"),
-    longue(60, 9, None, "parc, Monts d'Or", DIM,
-           "Digérer les fêtes et la semaine. C'est aussi une sortie pour la tête.", "45' en Z2, sans objectif d'allure.",
-           "Tu rentres avec plus d'énergie qu'au départ.", "45', ou repos si les fêtes ont été rudes.",
-           echauf="10' en Z1.", w=10, retour="5' en Z1.", c=5, titre="Sortie 1 h nature (samedi ou dimanche)",
-           benef="Garder le rythme des 4 sorties dans une semaine allégée, et arriver frais au test du 29/12."),
+    longue(75, 11, 250, "Saint-Just-Saint-Rambert → Chambles", DIM,
+           "Courir avec ton beau-père, sans objectif de temps. Une course pour le plaisir, dans une semaine de Noël.",
+           "11 km à l'allure de ton beau-père, vers 6:20/km. Avec le dénivelé, c'est à peu près l'intensité de 5:10/km sur le plat : garde de quoi parler, et marche si ça monte fort. Petits pas dans les descentes, pour ménager le dos. Pas d'accélération à l'arrivée.",
+           "Vous finissez ensemble, tu as pu parler tout du long, et ton dos n'a rien dit.",
+           "tu marches et tu finis tranquille. Si le dos tire avant la course, pas de départ : tu l'encourages au bord de la route.",
+           echauf="10' très calmes, en Z1-Z2. Avant le départ, marche et trot pour te réchauffer.", w=10,
+           retour="5' de marche après l'arrivée, puis une couche sèche.", c=5, titre="Montée de Chambles avec ton beau-père",
+           allure="~6:20/km", fc="134-160",
+           benef="Du dénivelé et du plaisir, sans chercher la performance deux semaines après le blocage du dos."),
 ]
 # ── BLOC 1 — Construction générale ──
 SEMAINES27[53] = [  # S5 · 28 déc. → 3 janv.
