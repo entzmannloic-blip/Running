@@ -1,0 +1,97 @@
+{
+ "seance": {
+  "chaussure_realise": "HOKA Clifton 10",
+  "date": "2026-12-23",
+  "titre": "Sortie libre au ressenti",
+  "sous": "À la place du footing EF de 40' : deuxième sortie depuis le blocage du dos",
+  "segments": [
+   {
+    "nom": "Allure soutenue",
+    "role": "7 km a 5:12/km, FC 157.",
+    "duree": 2184,
+    "couleur": "bleu",
+    "bloc": "—",
+    "hauteur": 60
+   },
+   {
+    "nom": "Fin en progression",
+    "role": "3 km a 5:00/km, FC 171.",
+    "duree": 899,
+    "couleur": "orange",
+    "bloc": "—",
+    "hauteur": 72
+   }
+  ]
+ },
+ "realise": {
+  "statut": "fait",
+  "temp": 5,
+  "km": 10.01,
+  "temps": "51:26",
+  "allure": "5:08/km",
+  "fc_moy": 161,
+  "fc_max": 180,
+  "re": 139,
+  "cadence": 172,
+  "elevation_gain": 38,
+  "kcal": 765,
+  "terrain": "route",
+  "commentaire": "Realise : 10,01 km en 51:26 de deplacement (53:44 ecoulees), 5:08/km, FC 161 moy / 180 max, D+ 38 m, 5 °C, HOKA Clifton 10.",
+  "pr": 1,
+  "ach": 3,
+  "pr_detail": [],
+  "splits": [
+   {
+    "km": 1,
+    "allure": "5:15",
+    "fc": 134
+   },
+   {
+    "km": 2,
+    "allure": "5:08",
+    "fc": 151
+   },
+   {
+    "km": 3,
+    "allure": "5:14",
+    "fc": 162
+   },
+   {
+    "km": 4,
+    "allure": "5:03",
+    "fc": 164
+   },
+   {
+    "km": 5,
+    "allure": "5:11",
+    "fc": 163
+   },
+   {
+    "km": 6,
+    "allure": "5:16",
+    "fc": 162
+   },
+   {
+    "km": 7,
+    "allure": "5:17",
+    "fc": 163
+   },
+   {
+    "km": 8,
+    "allure": "5:07",
+    "fc": 169
+   },
+   {
+    "km": 9,
+    "allure": "4:57",
+    "fc": 171
+   },
+   {
+    "km": 10,
+    "allure": "4:55",
+    "fc": 172
+   }
+  ],
+  "strava_id": "21441091725"
+ }
+}
