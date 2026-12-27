@@ -1,6 +1,16 @@
 {
  "_doc": "Referentiel Strava lu par scripts/audit_reconciliation.py et scripts/audit_data.py. A mettre a jour a chaque seance loggee (voir docs/ENRICHISSEMENT.md).",
  "activites": {
+  "2026-12-27": [
+   11.1039,
+   114,
+   344
+  ],
+  "2026-12-26": [
+   6.3341,
+   79,
+   99
+  ],
   "2026-12-23": [
    10.0141,
    139,
@@ -445,10 +455,10 @@
  "chaussures": {
   "Clifton 10": 1323,
   "Gel Pulse 16": 240,
-  "Cascadia 19": 351,
+  "Cascadia 19": 363,
   "Novablast 5 J": 942,
   "Magic Speed 4": 103,
-  "Novablast 5 V": 277
+  "Novablast 5 V": 283
  },
  "mois": {
   "Jan": [
