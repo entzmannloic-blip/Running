@@ -1,0 +1,125 @@
+{
+ "seance": {
+  "chaussure_realise": "Brooks Cascadia 19",
+  "titre": "Montée de Chambles en famille",
+  "sous": "Avec ton beau-père, ton beau-frère et son père · 344 m D+",
+  "segments": [
+   {
+    "nom": "Mise en route",
+    "role": "2 km a 7:08/km, FC 140.",
+    "duree": 856,
+    "couleur": "vert",
+    "bloc": "—",
+    "hauteur": 40
+   },
+   {
+    "nom": "Première montée",
+    "role": "2 km a 7:46/km, FC 155.",
+    "duree": 931,
+    "couleur": "orange",
+    "bloc": "—",
+    "hauteur": 72
+   },
+   {
+    "nom": "Vers Essalois",
+    "role": "2 km a 7:30/km, FC 143.",
+    "duree": 899,
+    "couleur": "bleu",
+    "bloc": "—",
+    "hauteur": 60
+   },
+   {
+    "nom": "Montée la plus raide",
+    "role": "Km 7 a 9:06/km, FC 151.",
+    "duree": 546,
+    "couleur": "orange",
+    "bloc": "—",
+    "hauteur": 72
+   },
+   {
+    "nom": "Vers l'arrivée",
+    "role": "4 km a 7:38/km, FC 144.",
+    "duree": 1833,
+    "couleur": "bleu",
+    "bloc": "—",
+    "hauteur": 60
+   }
+  ]
+ },
+ "realise": {
+  "statut": "fait",
+  "temp": 4,
+  "km": 11.1,
+  "temps": "1:23:27",
+  "allure": "7:31/km",
+  "fc_moy": 146,
+  "fc_max": 176,
+  "re": 114,
+  "cadence": 166,
+  "elevation_gain": 344,
+  "kcal": 1016,
+  "terrain": "trail",
+  "commentaire": "Realise : 11,10 km en 1:23:27 de deplacement (1:25:29 ecoulees), 7:31/km, FC 146 moy / 176 max, D+ 344 m, 4 °C, Brooks Cascadia 19.",
+  "pr": 0,
+  "ach": 0,
+  "pr_detail": [],
+  "splits": [
+   {
+    "km": 1,
+    "allure": "7:27",
+    "fc": 133
+   },
+   {
+    "km": 2,
+    "allure": "6:49",
+    "fc": 147
+   },
+   {
+    "km": 3,
+    "allure": "7:02",
+    "fc": 158
+   },
+   {
+    "km": 4,
+    "allure": "8:29",
+    "fc": 152
+   },
+   {
+    "km": 5,
+    "allure": "7:06",
+    "fc": 141
+   },
+   {
+    "km": 6,
+    "allure": "7:53",
+    "fc": 146
+   },
+   {
+    "km": 7,
+    "allure": "9:06",
+    "fc": 151
+   },
+   {
+    "km": 8,
+    "allure": "7:41",
+    "fc": 140
+   },
+   {
+    "km": 9,
+    "allure": "7:38",
+    "fc": 145
+   },
+   {
+    "km": 10,
+    "allure": "8:02",
+    "fc": 147
+   },
+   {
+    "km": 11,
+    "allure": "7:12",
+    "fc": 145
+   }
+  ],
+  "strava_id": "21483238044"
+ }
+}
