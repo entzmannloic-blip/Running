@@ -117,6 +117,7 @@ def main():
                             ('audit_cockpit.py', "audit Cockpit (justesse des valeurs)"),
                             ('audit_data.py', "audit donnees (coherence metier)"),
                             ('audit_kpi.py', "audit KPI (justesse des calculs)"),
+                            ('audit_affichage.py', "audit affichage (KPI a l'ecran, passage d'annee)"),
                             ('audit_dette.py', "audit dette (incoherences visibles)"),
                             ('audit_seances.py', "audit seances (coherence des fiches)"),
                             ('audit_reconciliation.py', "reconciliation Strava (source de verite)"),

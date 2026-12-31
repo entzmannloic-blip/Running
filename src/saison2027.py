@@ -1106,8 +1106,8 @@ META27 = [
     (60, 'bloc1', 'Allégée', 39, 'Légère', '≈ 90 % facile',
      "Assimiler le cycle (on progresse pendant la récupération, pas pendant l'effort) et arriver frais au test montée n°2. D+ ~650 m. Tout baisse d'un cran : footings plus courts, fartlek au feeling, Renfo A en 2 tours, jeudi sans jeu, sortie longue de 1h45. "
      "Bilan du cycle 2 (dim. 21/02) : ressenti des 2h30, nutrition, renfos faits, footings EF bien dans ta Z2 ?"),
-    (61, 'bloc1', 'Test n°2', 52, 'Soutenue', '≈ 85 % facile · test',
-     "Mesurer 8 semaines de travail (boucle de référence, test montée n°2) et faire la plus grosse sortie de l'hiver en D+ (1 000 m) et la plus longue (2h50), le pont vers le Pilatrail. 55 km (63 avec le bonus), D+ ~1 350 m. Jeudi, on assemble toutes les consignes de descente, escaliers compris."),
+    (61, 'bloc1', 'Test n°2', 54, 'Soutenue', '≈ 85 % facile · test',
+     "Mesurer 8 semaines de travail (boucle de référence, test montée n°2) et faire la plus grosse sortie de l'hiver en D+ (1 000 m) et la plus longue (2h50), le pont vers le Pilatrail. 54 km (62 avec le bonus), D+ ~1 350 m. Jeudi, on assemble toutes les consignes de descente, escaliers compris."),
     (62, 'bloc1', 'Seuil + EVG', 46, 'Modérée', '≈ 85 % facile · 15 % qualité',
      "Toucher le seuil (l'allure des longues montées du LUT) et garder ta sortie longue avant l'EVG (vendredi midi → dimanche) : la semaine est ramassée sur lundi-jeudi et compte comme semi-allégée. D+ ~750 m. EVG : aucune séance ; bois de l'eau, et rattrape du sommeil dimanche soir. "
      "Bilan du bloc 1 (lun. 8/03) : test montée n°1 vs n°2, boucle de référence × 3, volume moyen, renfos faits / prévus, ressenti global."),

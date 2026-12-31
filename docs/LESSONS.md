@@ -243,3 +243,8 @@ Les fichiers de travail `/tmp` sont volatils. Pour repartir :
 - Symptôme : `verify` échouait sur T01 et T13 (« Failed to load resource: … 503 (Service Unavailable) »), deux fois de suite, sur une PR qui ne touchait que le CSS.
 - Cause : l'API météo (open-meteo) répondait 503 en CI. Le message de console ne contient pas l'URL, donc le filtre `"open-meteo" not in m.text` ne l'écartait pas.
 - Correctif : `scripts/test_regression.py` ignore aussi « Failed to load resource » quand la `location` du message est un hôte autre que le serveur local du test. Une vraie erreur JS ou un fichier local manquant échouent toujours.
+
+## 31/12/2026 — Contrôles verts, KPI faux (build 340)
+- **Constat** : 22 erreurs visibles (fitness qui changeait avec la fenêtre, 46 h d'effort au lieu de 122, footing compté comme un seuil, « meilleur 2026 » faux, compteurs bloqués sur 2026, textes de Nice au futur) alors que toute la porte de livraison était verte.
+- **Cause** : les contrôles vérifiaient les données et quelques KPI, jamais l'écran entier. Cinq définitions différentes d'une « sortie facile » cohabitaient, et des valeurs étaient écrites en dur (année, records, séances de référence, course cible).
+- **Correctif** : définitions uniques (`_nature`, `_facileRoute`), valeurs calculées au build, et `scripts/audit_affichage.py` (porte de livraison et job `verify`) : recalcul indépendant de chaque KPI affiché, puis même audit sur une app reconstruite avec une sortie fictive de l'année suivante.

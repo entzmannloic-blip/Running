@@ -53,6 +53,8 @@ jobs:
         run: python scripts/test_build.py
       - name: Tests de regression
         run: python scripts/test_regression.py
+      - name: KPI affiches (recalcul independant, passage d'annee)
+        run: python scripts/audit_affichage.py
       - name: Accessibilite (titres, reperes, noms, cibles, texte, contraste)
         run: python scripts/audit_a11y.py
       - name: Couleurs hors jetons (ne doit pas augmenter)

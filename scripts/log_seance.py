@@ -166,7 +166,8 @@ def construire(cle, e, a):
               "fc_moy": int(round(e["average_heartrate"])), "fc_max": int(round(e["max_heartrate"])),
               "re": e["relative_effort"]})
     if e.get("avg_cadence"):
-        r["cadence"] = int(round(e["avg_cadence"]))
+        # Strava donnait un seul pied jusqu'en novembre 2026, les deux depuis : toujours stocker les deux pieds
+        r["cadence"] = int(round(e["avg_cadence"] * (2 if e["avg_cadence"] < 120 else 1)))
     r["elevation_gain"] = int(round(e["elevation_gain"]))
     if e.get("total_calories"):
         r["kcal"] = int(round(e["total_calories"]))

@@ -132,7 +132,7 @@ if ad.get("charge7j") and ad.get("charge28j"):
     cmp("ACWR_DATA coherence interne", round(interne, 2), ad.get("acwr"), tol=0.02)
 
 # ── MONTHLY confronte aux SEANCES REELLEMENT LOGUEES ───────────
-# Ce controle manquait : MONTHLY et SAISON2026 se contentaient de
+# Ce controle manquait : MONTHLY et SAISON_AN se contentaient de
 # concorder entre eux, sans jamais etre confrontes aux seances. Le
 # mois d'aout est ainsi reste fige au 09/08 (79 km) pendant que 184 km
 # etaient courus -- 105 km d'ecart, invisible pendant trois semaines.
@@ -162,9 +162,9 @@ for _mois, _v in _reel.items():
     else:
         OK.append(f"MONTHLY {_mois} conforme aux seances ({_aff['km']} km / {_aff['sorties']} sorties)")
 
-# ── MONTHLY vs SAISON2026 ──────────────────────────────────────
-MON, SAI = D.get("MONTHLY", []), D.get("SAISON2026", {})
-print(f"\n── Reconciliation MONTHLY / SAISON2026 " + "─" * 25)
+# ── MONTHLY vs SAISON_AN ──────────────────────────────────────
+MON, SAI = D.get("MONTHLY", []), D.get("SAISON_AN", {})
+print(f"\n── Reconciliation MONTHLY / SAISON_AN " + "─" * 25)
 cmp("total km", sum(m["km"] for m in MON), SAI.get("km"), tol=1)
 cmp("total sorties", sum(m["sorties"] for m in MON), SAI.get("sorties"), tol=0)
 cmp("total D+", sum(m["elev"] for m in MON), SAI.get("elev"), tol=1)

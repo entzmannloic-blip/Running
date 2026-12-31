@@ -145,13 +145,12 @@ def charge(s):
 
 
 def est_facile(s):
-    """Seance d'endurance facile : compte pour l'allure Z2."""
-    t = ((s.get('type') or '') + ' ' + (s.get('titre') or '')).lower()
-    dur = re.search(r'seuil|vma|tempo|fractionn|c[ôo]tes|sp[ée]cifique|vitesse|intervalle', t)
-    fac = s.get('cat') in ('EF', 'ef') or re.search(r'\bef\b|footing|a[ée]robie|r[ée]cup', t)
-    # Audit du 15/10 : le type ne suffit pas, une seance « EF » courue a FC 161 n'est pas facile.
-    fc = (s.get('realise') or {}).get('fc_moy')
-    return bool(fac) and not bool(dur) and not (fc and fc > 154)
+    """Sortie facile sur route : FC <= 154, 4:45 a 7:00/km, 3 km ou plus, moins de 15 m de D+ par km (meme regle que l'app)."""
+    r = s.get('realise') or {}
+    p, km = pace_s(r.get('allure')), r.get('km') or 0
+    return bool(r.get('nature') == 'facile' and not r.get('fc_suspecte') and r.get('fc_moy') and r['fc_moy'] <= 154 and p and 285 <= p <= 420
+                and km >= 3 and (r.get('elevation_gain') or 0) / km < 15
+                and 'trail' not in ((s.get('type') or '') + ' ' + (s.get('titre') or '')).lower())
 
 
 # ------------------------------------------------------------ verite terrain
@@ -213,7 +212,7 @@ def zones_attendues(sems, n_weeks):
             fc, m = r.get('fc_moy'), mins(r.get('temps'))
             if not fc or not m:
                 continue
-            k = 'Z1' if fc < 134 else 'Z2' if fc < 154 else 'Z3' if fc < 167 else 'Z4+'
+            k = 'Z1' if fc < 134 else 'Z2' if fc <= 154 else 'Z3' if fc <= 167 else 'Z4+'
             Z[k] += m
             tot += m
     return None if not tot else {k: round(v / tot * 100) for k, v in Z.items()}

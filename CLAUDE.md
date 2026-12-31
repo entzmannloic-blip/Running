@@ -14,7 +14,7 @@
 ## Athlète
 - **Loïc Entzmann** · Lyon · M0 (30-34) · 84 kg
 - FCmax 192 · Z2 134-154 bpm (footings prescrits à FC ≤ 150) · Seuil marche ~160 bpm
-- **Courses 2026 à venir** : Marathon Nice 8 nov (objectif 3h45) · SaintExpress 28 nov (45 km nuit). Déjà courues : Trail Déraille (5 juil), Run In Lyon semi (4 oct, 1:52:30)
+- **Courses à venir** : LUT 25 km (4 avr. 2027) · Pilatrail 42 km (23 mai 2027) · SaintéLyon 80 km (27 nov. 2027). Courues en 2026 : Trail Déraille, Run In Lyon (1:52:30), Marathon de Nice (3:45:26), SaintExpress (5:29:49)
 
 ## Règles absolues (voir docs/TECHNICAL.md §14 pour le détail historique)
 
@@ -26,6 +26,8 @@
 6. **Livraison par pull request** — branche depuis `main` à jour, PR, contrôle GitHub `verify` vert, fusion `--squash`. **Fusion autonome** (décision de Loïc, 9/12/2026) : toute PR, données ou code (app.js, CSS, scripts, workflows), se fusionne sans lui demander dès que le build, le preflight, les tests et `verify` sont verts ; le compte rendu final dit ce qui a été fusionné (numéro de PR, build). Un contrôle rouge = pas de fusion
 7. **⚠️ Emojis dans gen.py** — Ne jamais écrire un emoji via paire de surrogates (ex. `👍`) en Python. Utiliser le caractère littéral ou `\U0001F44D`. Si gen.py est vidé : le restaurer depuis `git` (`git checkout -- src/gen.py` ou le dernier commit)
 
+8. **KPI : une seule définition par notion** (audit du 31/12/2026, 22 erreurs malgré des contrôles verts) — `realise.nature` (`facile`, `soutenue`, `qualite`, `course`), posée par `_nature_seance()` dans gen.py et reprise par `_nature()` dans app.js ; `_facileRoute()` pour toute allure facile. Ne jamais recréer une regex de type de séance, écrire une année, une course ou un résultat en dur, ni recopier un record : `SAISON_AN`/`MONTHLY` (année la plus récente courue), `RECORDS_PERF`, `SAISON_EFF`, les objectifs et les trophées sont calculés. Tout nouveau KPI affiché s'ajoute à `scripts/audit_affichage.py`, qui le recalcule à part et simule le mois de janvier suivant
+
 ## Pipeline build (portable — Windows, Linux, CI)
 Depuis la racine du dépôt :
 ```bash
@@ -35,6 +37,7 @@ python src/build.py --stage    # construit seulement build/site/ (tests)
 python scripts/preflight.py    # contrôles statiques (après le build)
 python scripts/validate_data.py     # format des data/*.json
 python scripts/test_regression.py   # tests runtime (Playwright + Chromium)
+python scripts/audit_affichage.py    # KPI affichés recalculés à part + passage d'année simulé
 python scripts/capture_reference.py --check   # captures de référence des 4 vues (local, après un changement d'interface)
 python scripts/release.py      # porte complète (audits Strava, Cockpit…) — ne jamais ajouter --push
 ```
