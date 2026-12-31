@@ -1,0 +1,91 @@
+{
+ "seance": {
+  "chaussure_realise": "HOKA Clifton 10",
+  "titre": "Footing de reprise après les fêtes",
+  "sous": "Sur les quais, à la place du footing vallonné : première sortie de la semaine",
+  "segments": [
+   {
+    "nom": "Départ soutenu",
+    "role": "4 km a 4:58/km, FC 158.",
+    "duree": 1191,
+    "couleur": "bleu",
+    "bloc": "—",
+    "hauteur": 60
+   },
+   {
+    "nom": "Allure plus calme",
+    "role": "4,4 km a 5:15/km, FC 155.",
+    "duree": 1400,
+    "couleur": "bleu",
+    "bloc": "—",
+    "hauteur": 60
+   }
+  ]
+ },
+ "realise": {
+  "statut": "fait",
+  "decouplage": {
+   "qualite": "non_calculable",
+   "raison": "fenetre trop courte (37 min < 40)",
+   "algo": "decoup-v1"
+  },
+  "temp": 8,
+  "km": 8.44,
+  "temps": "43:09",
+  "allure": "5:07/km",
+  "fc_moy": 157,
+  "fc_max": 170,
+  "re": 94,
+  "cadence": 175,
+  "elevation_gain": 32,
+  "kcal": 628,
+  "terrain": "route",
+  "commentaire": "Realise : 8,44 km en 43:09 de deplacement (44:29 ecoulees), 5:07/km, FC 157 moy / 170 max, D+ 32 m, 8 °C, HOKA Clifton 10.",
+  "pr": 1,
+  "ach": 2,
+  "pr_detail": [],
+  "splits": [
+   {
+    "km": 1,
+    "allure": "5:00",
+    "fc": 150
+   },
+   {
+    "km": 2,
+    "allure": "4:57",
+    "fc": 160
+   },
+   {
+    "km": 3,
+    "allure": "4:58",
+    "fc": 163
+   },
+   {
+    "km": 4,
+    "allure": "4:56",
+    "fc": 160
+   },
+   {
+    "km": 5,
+    "allure": "5:18",
+    "fc": 155
+   },
+   {
+    "km": 6,
+    "allure": "5:20",
+    "fc": 151
+   },
+   {
+    "km": 7,
+    "allure": "5:11",
+    "fc": 154
+   },
+   {
+    "km": 8,
+    "allure": "5:09",
+    "fc": 160
+   }
+  ],
+  "strava_id": "21531361008"
+ }
+}
