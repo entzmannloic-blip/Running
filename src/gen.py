@@ -2312,7 +2312,7 @@ COUL={p["id"]:p["c"] for p in PHASES}
 # Strava et alerte des que l'ecart depasse 5 km.
 # Derniere resynchronisation : 28/08/2026.
 GEAR=[
-  {"marque":"HOKA","modele":"Clifton 10","km":1323},
+  {"marque":"HOKA","modele":"Clifton 10","km":1331},
   {"marque":"ASICS","modele":"Novablast 5 J","km":942},
   {"marque":"ASICS","modele":"Novablast 5 V","km":283},
   {"marque":"ASICS","modele":"Gel Pulse 16","km":240},
@@ -2839,6 +2839,11 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":339,"date":"31 decembre 2026","sha":"","tag":"Log S53 seance 5 : Footing de reprise après les fêtes du 31/12","items":[
+    "SEANCE : S53 seance 5 loggee depuis Strava : Footing de reprise après les fêtes, 8,44 km en 43:09 (5:07/km), FC 157/170, D+ 32 m, 8 °C, Clifton 10.",
+    "CHAUSSURES : Clifton 10 a 1331 km.",
+    "COACH : revue de la seance S53-5 (Rewind + 3D).",
+    "PLAN S53 : boucle de reference et Renfo B du 28/12, test montee du 29/12 et Renfo A du 30/12 marques non realises (fetes, gite entre amis)."]},
   {"build":338,"date":"27 decembre 2026","sha":"","tag":"Log S52 seance 6 : Montée de Chambles en famille du 27/12","items":[
     "SEANCE : S52 seance 6 loggee depuis Strava : Montée de Chambles en famille, 11,10 km en 1:23:27 (7:31/km), FC 146/176, D+ 344 m, 4 °C, Cascadia 19.",
     "SEANCE : S52 seance 5 loggee depuis Strava : Sortie vive du lendemain de Noël (26/12), 6,33 km en 30:01 (4:44/km), FC 161/180, D+ 99 m, Novablast 5 V.",
