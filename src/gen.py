@@ -2566,6 +2566,9 @@ def _hist_recalc(base):
             _k["re"] += _r.get("re") or 0
     # on conserve les semaines historiques non couvertes par SBW
     _out = [h for h in base if h["sem"] not in {f"S{w}" for w in _agg}]
+    # une semaine sans course compte pour 0 : la sauter decalait la courbe (S37 et S38, voyage aux USA)
+    for _w in range(min(_agg), max(_agg)+1):
+        _agg.setdefault(_w, {"km": 0.0, "re": 0})
     for _w in sorted(_agg):
         _v = _agg[_w]
         _out.append({"sem": f"S{_w}", "km": round(_v["km"], 1),
@@ -2587,44 +2590,88 @@ for _w,_i in _ALLURE_TRAVAIL:
             _s["realise"]["allure_travail"]=_ALLURE_TRAVAIL[(_w,_i)]
 # Seuil du 29/09 remplace par une sortie vallonnee continue (pas de bloc seuil) :
 # ne doit pas nourrir la projection marathon.
-for _s in SEANCES_BY_WEEK.get("40",[]):
-    if str(_s["id"])=="2" and _s.get("realise"):
-        _s["realise"]["hors_projection"]=True
+# Idem le 27/10 (footing a 5:50/km a la place du seuil : compte comme un marathon en 4h35) et le 4/11
+# (3 x 1 km : seule l'allure moyenne avec echauffement est connue).
+for _sw,_si in (("40","2"),("44","2"),("45","2")):
+    for _s in SEANCES_BY_WEEK.get(_sw,[]):
+        if str(_s["id"])==_si and _s.get("realise"):
+            _s["realise"]["hors_projection"]=True
 
-# POLAR -- repartition d'intensite CALCULEE (etait un instantane fige 8/43/43/5).
-def _polar_calc():
-    QUAL=("Seuil","Sp\u00e9cifique","sp\u00e9cifique","Test","Course","VMA","Tempo","C\u00f4tes","Cotes")
-    c={"tres_facile":0.0,"ef":0.0,"gris":0.0,"qualite":0.0}; n=0; first=None
+# Champs resynchronises avec Strava (audit du 31/12/2026) : paire portee, records de segments, calories, cadence (deux
+# pieds), et deux durees saisies pauses comprises (19/07 et 4/08).
+_CORR=_j.load(open("strava_corrections.json",encoding="utf-8"))
+for _w,_a in SEANCES_BY_WEEK.items():
+    for _s in _a:
+        _c=dict(_CORR.get(f"{_w}-{_s['id']}") or {})
+        if _c and _s.get("realise"):
+            if "chaussure" in _c: _s["chaussure_realise"]=_c.pop("chaussure")
+            _s["realise"].update(_c)
+
+# NATURE — LA definition de chaque sortie courue, utilisee partout (forme, radar, allure facile, intensite,
+# conseil du jour, projection). Audit du 31/12/2026 : cinq definitions differentes cohabitaient, d'ou une
+# « allure facile » a 157 bpm et un footing compte comme un seuil. Meme regle dans _nature() (app.js).
+import re as _re
+_QUAL_RE=_re.compile(r"seuil|tempo|vma|vitesse|fraction|fartlek|c[oô]tes?\b|intervalle|allure marathon|sp[ée]cifique marathon|longue sp[ée]cifique|allure soutenue|neuromusculaire|\btest\b")
+def _nature_seance(s):
+    r=s.get("realise") or {}
+    ty,ti=(s.get("type") or "").lower(),(s.get("titre") or "").lower()
+    if ty.startswith("course") or "objectif" in ty:
+        return "course"
+    nu=_re.sub(r"\([^)]*\)","",ti)
+    t=nu if (_re.search(r"\([^)]*remplac",ti) or r.get("hors_projection")) else ty+" "+nu
+    if not r.get("hors_projection") and _QUAL_RE.search(t):
+        return "qualite"
+    return "soutenue" if (r.get("fc_moy") or 0)>154 else "facile"
+def _sec_allure(a):
+    m=_re.search(r"(\d):(\d\d)",str(a or "")); return int(m[1])*60+int(m[2]) if m else None
+def _courues():
     for _w,_a in SEANCES_BY_WEEK.items():
         for _s in _a:
             _r=_s.get("realise") or {}
-            if _r.get("statut") not in ("fait","partiel") or not _r.get("km") or _s.get("sport")!="Course \u00e0 pied":
-                continue
-            km=float(_r["km"]); n+=1
-            if first is None or _s["date"]<first: first=_s["date"]
-            if any(k in _s.get("type","") for k in QUAL):
-                c["qualite"]+=km; continue
-            sp=[x for x in (_r.get("splits") or []) if isinstance(x.get("km"),(int,float)) and x.get("fc")]
-            if len(sp)>=3:
-                for x in sp:
-                    f=x["fc"]; c["tres_facile" if f<134 else "ef" if f<=154 else "gris"]+=km/len(sp)
-            elif _r.get("fc_moy"):
-                f=_r["fc_moy"]; c["tres_facile" if f<134 else "ef" if f<=154 else "gris"]+=km
+            if _r.get("statut") in ("fait","partiel") and _r.get("km") and _s.get("date"):
+                yield int(_w),_s,_r
+def _facile_route(s,r):
+    """Sortie facile sur route, comparable d'une semaine a l'autre (meme regle : _facileRoute dans app.js)."""
+    p=_sec_allure(r.get("allure"))
+    return (r.get("nature")=="facile" and not r.get("fc_suspecte") and bool(r.get("fc_moy")) and p is not None and 285<=p<=420
+            and r["km"]>=3 and (r.get("elevation_gain") or 0)/r["km"]<15 and "trail" not in (s.get("type","")+" "+s.get("titre","")).lower())
+for _w,_s,_r in _courues():
+    _r["nature"]=_nature_seance(_s)
+    # discipline d'allure : km dans la cible, a 5 s pres (meme regle que « Ou j'en suis »)
+    _c=_r.get("cible") or {}
+    _m=_re.match(r"^(\d:\d\d)\s*[-–]\s*(\d:\d\d)\s*/km$",str((_s.get("metriques") or {}).get("Allure","")).strip())
+    if not _c and _m:
+        _x=sorted((_sec_allure(_m[1]),_sec_allure(_m[2]))); _c={"rapide":_x[0],"lent":_x[1]}
+    _sp=[_sec_allure(x.get("allure")) for x in (_r.get("splits") or []) if _re.match(r"^\d:\d\d$",x.get("allure") or "")]
+    if _c.get("rapide") is not None and len(_sp)>=3:
+        _r["disc"]=[sum(1 for p in _sp if p>=_c["rapide"]-5 and (_c.get("lent") is None or p<=_c["lent"]+5)),len(_sp)]
+import collections as _col
+print("NATURE :",dict(_col.Counter(_r["nature"] for _w,_s,_r in _courues())))
+
+# POLAR -- repartition d'intensite CALCULEE sur les 8 dernieres semaines (sur toute la saison, elle cachait la derive).
+def _polar_calc():
+    c={"tres_facile":0.0,"ef":0.0,"gris":0.0,"qualite":0.0}; n=0
+    L=[x for x in _courues() if x[2]["nature"]!="course" and not x[2].get("fc_suspecte")]
+    fin=max(w for w,_,_ in L); L=[x for x in L if x[0]>fin-8]
+    for _w,_s,_r in L:
+        km=float(_r["km"]); n+=1
+        if _r["nature"]=="qualite":
+            c["qualite"]+=km; continue
+        sp=[x["fc"] for x in (_r.get("splits") or []) if x.get("fc")]
+        if len(sp)<3: sp=[_r.get("fc_moy") or 0]
+        for f in sp:
+            c["tres_facile" if f<134 else "ef" if f<=154 else "gris"]+=km/len(sp)
     T=sum(c.values()) or 1.0
     pc={k:int(round(v/T*100)) for k,v in c.items()}
-    # arrondis : la somme doit faire 100
-    pc["ef"]+=100-sum(pc.values())
-    mois=["janvier","f\u00e9vrier","mars","avril","mai","juin","juillet","ao\u00fbt","septembre","octobre","novembre","d\u00e9cembre"]
-    y,m,dd=first.split("-")
-    pc["periode"]=f"depuis le {int(dd)} {mois[int(m)-1]} ({n} sorties, {round(T)} km)"
-    pc["methode"]=("Calcul\u00e9 sur tes s\u00e9ances logu\u00e9es. S\u00e9ances de qualit\u00e9 (seuil, allure marathon, vitesse, course) "
-                   "compt\u00e9es enti\u00e8res ; les autres class\u00e9es kilom\u00e8tre par kilom\u00e8tre selon la FC : "
-                   "moins de 134 tr\u00e8s facile, 134 \u00e0 154 EF, au-dessus zone grise.")
+    pc["ef"]+=100-sum(pc.values())   # arrondis : la somme doit faire 100
+    pc["periode"]=f"sur les 8 dernières semaines ({n} sorties hors courses, {round(T)} km)"
+    pc["methode"]=("Calculé sur tes séances loguées, courses exclues. Séances de qualité comptées entières ; "
+                   "les autres classées kilomètre par kilomètre selon la FC : moins de 134 très facile, 134 à 154 facile, au-dessus zone grise.")
     return pc
 _hist["POLAR"]=_polar_calc()
 print("POLAR calcule :",_hist["POLAR"])
 # ═══════════════════════════════════════════════════════════════════
-# MONTHLY / SAISON2026 — SOURCE UNIQUE DE VERITE
+# MONTHLY / SAISON_AN — SOURCE UNIQUE DE VERITE
 # ═══════════════════════════════════════════════════════════════════
 # Historique : ces blocs etaient saisis A LA MAIN. Le mois d'aout est
 # reste fige au 09/08 (79 km, 6 sorties) pendant que 15 sorties et
@@ -2638,9 +2685,9 @@ print("POLAR calcule :",_hist["POLAR"])
 # activite sur Strava (janvier a juillet, controle en juin 2026).
 _MOIS_CLOS = [
   {"m":"Jan","km":224,"elev":1342,"sorties":19,"re":2431},
-  {"m":"Fév","km":227,"elev":1674,"sorties":21,"re":2229},
-  {"m":"Mar","km":342,"elev":2962,"sorties":25,"re":2978},
-  {"m":"Avr","km":283,"elev":2254,"sorties":23,"re":2265},
+  {"m":"Fév","km":227,"elev":1674,"sorties":21,"re":2255},
+  {"m":"Mar","km":342,"elev":2962,"sorties":25,"re":3003},
+  {"m":"Avr","km":283,"elev":2254,"sorties":23,"re":2405},
   {"m":"Mai","km":202,"elev":5978,"sorties":15,"re":2171},
   {"m":"Juin","km":190,"elev":2382,"sorties":15,"re":2100},
   {"m":"Juil","km":257,"elev":2805,"sorties":18,"re":2669},
@@ -2648,8 +2695,8 @@ _MOIS_CLOS = [
 _LIB_MOIS = {1:"Jan",2:"Fév",3:"Mar",4:"Avr",5:"Mai",6:"Juin",
              7:"Juil",8:"Août",9:"Sep",10:"Oct",11:"Nov",12:"Déc"}
 
-def _mois_courants():
-    """Agrege les seances loguees par mois, a partir d'aout 2026."""
+def _mois_courants(annee=2026, debut=8):
+    """Agrege les seances loguees par mois d'une annee civile (2026 : a partir d'aout)."""
     import datetime as _d
     acc = {}
     for _w, _a in SEANCES_BY_WEEK.items():
@@ -2658,7 +2705,7 @@ def _mois_courants():
             if _r.get("statut") not in ("fait", "partiel") or not _s.get("date") or _s.get("sport") == "V\u00e9lo":
                 continue
             _dt = _d.date.fromisoformat(_s["date"])
-            if _dt.year != 2026 or _dt.month < 8:
+            if _dt.year != annee or _dt.month < debut:
                 continue
             _k = acc.setdefault(_dt.month, {"km":0.0,"elev":0,"sorties":0,"re":0})
             _k["km"]      += _r.get("km") or 0
@@ -2669,18 +2716,25 @@ def _mois_courants():
              "sorties":_v["sorties"], "re":_v["re"]}
             for _m, _v in sorted(acc.items())]
 
-MONTHLY = _MOIS_CLOS + _mois_courants()
-
-_TOT_KM  = sum(_m["km"] for _m in MONTHLY)
-_TOT_EL  = sum(_m["elev"] for _m in MONTHLY)
-_TOT_SO  = sum(_m["sorties"] for _m in MONTHLY)
-SAISON2026 = {"annee":2026, "km":_TOT_KM, "elev":_TOT_EL, "sorties":_TOT_SO, "mois":len(MONTHLY),
-  "note":"Course à pied uniquement (Run + Trail) · randonnées, raquettes et vélo exclus · mois en cours recalculé automatiquement à chaque build"}
+# ANNEES : un total par annee civile. Audit du 31/12/2026 : tout etait ecrit pour 2026, une sortie de janvier
+# 2027 ne comptait dans aucun total. SAISON_AN et MONTHLY = l'annee la plus recente qui a au moins une sortie.
+def _annee(an, mois):
+    return {"annee":an, "km":sum(m["km"] for m in mois), "elev":sum(m["elev"] for m in mois),
+            "sorties":sum(m["sorties"] for m in mois), "mois":len(mois), "mensuel":mois}
+ANNEES = [_annee(2026, _MOIS_CLOS + _mois_courants())]
+for _an in sorted({int(_s["date"][:4]) for _a in SEANCES_BY_WEEK.values() for _s in _a if _s.get("date") and int(_s["date"][:4])>2026}):
+    _m = _mois_courants(_an, 1)
+    if any(x["sorties"] for x in _m):
+        ANNEES.append(_annee(_an, _m))
+MONTHLY = ANNEES[-1]["mensuel"]
+SAISON_AN = {k:v for k,v in ANNEES[-1].items() if k!="mensuel"}
+SAISON_AN["precedentes"] = [{k:v for k,v in x.items() if k!="mensuel"} for x in ANNEES[:-1]]
+_TOT_KM, _TOT_EL, _TOT_SO = SAISON_AN["km"], SAISON_AN["elev"], SAISON_AN["sorties"]
 # Records Strava (pr_count, Run + Trail) du 1er janvier au 14 juin 2026, AVANT le plan de preparation
 # (releves sur Strava le 15/10/2026 : 109 sorties, 1537 records). Le plan en ajoute ensuite, seance par
-# seance, via realise.pr. 109 + 63 sorties du plan = 172 = SAISON2026["sorties"] (controle croise).
-SAISON2026["pr_avant_plan"] = 1537
-SAISON2026["pr_top_avant_plan"] = [
+# seance, via realise.pr. 109 + 63 sorties du plan = 172 = SAISON_AN["sorties"] (controle croise).
+SAISON_AN["pr_avant_plan"] = 1539
+SAISON_AN["pr_top_avant_plan"] = [
   {"d":"2026-03-18","t":"Course à pied dans l'après-midi","km":10.36,"al":"4:38/km","pr":85},
   {"d":"2026-05-20","t":"Course à pied le matin","km":10.03,"al":"4:43/km","pr":69},
   {"d":"2026-03-10","t":"Course à pied rejoint par Perrine au parc","km":16.04,"al":"6:03/km","pr":61},
@@ -2702,11 +2756,25 @@ SAISON_EFF={
      "detail":"3 EF route d'avril (15-24-27/4), FC 139-146, conditions douces."},
     {"saison":"Été","mois":"juil 26","pace_s":322,"eff":1.2845,"n":2,"corr":True,
      "detail":"2 EF route de juillet (15-17/7) sous 26-30°C, FC brute 147 corrigée de la dérive thermique (~11-15 bpm)."},
-    {"saison":"Automne","mois":"oct 26","pace_s":352,"eff":1.1763,"n":3,"corr":False,
-     "detail":"3 sorties faciles d'octobre sur route (05, 09 et 17/10), FC 137-149, 16-19 °C : récupération post-semi, longue de 30 km, récupération post-longue. Aucune correction nécessaire."},
   ],
-  "note":"À FC égale, l'efficience de cet automne (352 s/km à 145 bpm) est comparable à celle de février (347 s/km) : pas de gain mesuré depuis l'hiver sur les sorties faciles. Printemps (336) et été (322, corrigé de la chaleur par estimation) paraissaient plus rapides ; l'été est une estimation, et les sorties d'octobre suivent le semi et une longue de 30 km, donc des jambes fatiguées. Échantillon de 2-3 sorties par saison — valeurs à ± quelques secondes."
 }
+# A partir de l'automne 2026 : CALCULE a chaque build sur les sorties faciles sur route (>= 3 sorties, < 24 °C).
+# Audit du 31/12/2026 : le dernier point, saisi a la main, datait du 17 octobre.
+_SAIS={12:"Hiver",1:"Hiver",2:"Hiver",3:"Printemps",4:"Printemps",5:"Printemps",6:"Été",7:"Été",8:"Été",9:"Automne",10:"Automne",11:"Automne"}
+_eff={}
+for _w,_s,_r in _courues():
+    if _s["date"]>="2026-09-01" and _facile_route(_s,_r) and not (_r.get("temp") is not None and _r["temp"]>=24):
+        _y,_mo=int(_s["date"][:4]),int(_s["date"][5:7])
+        _eff.setdefault((_y+(1 if _mo==12 else 0),{"Hiver":0,"Printemps":1,"Été":2,"Automne":3}[_SAIS[_mo]],_SAIS[_mo]),[]).append((_s["date"],_sec_allure(_r["allure"])*_r["fc_moy"]/145))
+_eff_date="2026-10-17"
+for _k in sorted(_eff):
+    _v=_eff[_k]
+    if len(_v)>=3:
+        _p=round(sum(x for _,x in _v)/len(_v)); _eff_date=max(d for d,_ in _v)
+        SAISON_EFF["points"].append({"saison":_k[2],"mois":({0:"hiver ",1:"print. ",2:"été ",3:"aut. "}[_k[1]]+str(_k[0])[2:]),"pace_s":_p,"eff":round(1000/_p/145*60,4),"n":len(_v),"corr":False,
+            "detail":f"{len(_v)} sorties faciles sur route, allure ramenée à 145 bpm."})
+SAISON_EFF["note"]=("À 145 bpm : "+", ".join(f"{p['saison'].lower()} {p['pace_s']//60}:{p['pace_s']%60:02d}/km" for p in SAISON_EFF["points"])
+    +". Une saison s'affiche à partir de 3 sorties faciles sur route ; à lire à quelques secondes près.")
 # ═══════════════════════════════════════════════════════════════════
 # ACWR — SOURCE UNIQUE DE VERITE
 # ═══════════════════════════════════════════════════════════════════
@@ -2735,8 +2803,7 @@ for _a in SEANCES_BY_WEEK.values():
                              "commentaire": "Repos respecté (clos automatiquement : aucune sortie ce jour-là)."}
 _last_fait = _dates_realisees(lambda r, x: r.get("statut") in ("fait", "partiel") and (r.get("km") or 0) > 0)[-1]
 _last_dc = _dates_realisees(lambda r, x: (r.get("decouplage") or {}).get("qualite") == "fiable")[-1]
-_last_easy = _dates_realisees(lambda r, x: r.get("statut") == "fait" and (r.get("km") or 0) > 0
-                              and ((x.get("type") or "").startswith("EF") or (x.get("type") or "").startswith("Récup")))[-1]
+_last_easy = _dates_realisees(lambda r, x: bool(r.get("km")) and _facile_route(x, r))[-1]
 COCKPIT_SOURCES = [
     {"carte": "CTL · ATL · TSB", "source": "séances loguées", "date": _last_fait},
     {"carte": "ACWR", "source": "séances loguées", "date": _last_fait},
@@ -2745,8 +2812,8 @@ COCKPIT_SOURCES = [
     {"carte": "Progression allure par type", "source": "séances loguées", "date": _last_fait},
     {"carte": "Zones FC", "source": "séances loguées", "date": _last_fait},
     {"carte": "Cadence", "source": "séances loguées", "date": _last_fait},
-    {"carte": "Progression par saison", "source": "SAISON_EFF (dernier point : octobre)", "date": "2026-10-17"},
-    {"carte": "Performances", "source": "RECORDS_PERF (meilleurs efforts Strava)", "date": "2026-12-14"},
+    {"carte": "Progression par saison", "source": "sorties faciles sur route, par saison", "date": _eff_date},
+    {"carte": "Performances", "source": "meilleurs efforts Strava", "date": _last_fait},
 ]
 def _acwr_compute():
     import datetime as _dt
@@ -2785,21 +2852,41 @@ ACWR_DATA={"charge7j":_ACW["charge7j"],"charge28j":_ACW["charge28j"],"acwr":_ACW
   "ref":_ACW["ref"],
   "interpretation":_acwr_zone(_ACW["acwr"])+" Charge aiguë "+str(_ACW["charge7j"])+" sur 7 jours, chronique "+str(_ACW["charge28j"])+" sur 28 jours (soit "+str(round(_ACW["charge28j"]/4))+" par semaine), calculé au "+str(_ACW["ref"])+"."}
 print("ACWR calcule :", ACWR_DATA["charge7j"], "/", ACWR_DATA["charge28j"], "=>", ACWR_DATA["acwr"], "(ref", ACWR_DATA["ref"] + ")")
-RECORDS_PERF=[
-  {"dist":"5 km","record":"22:52","record_sub":"meilleur effort Strava","actuel":"4:44/km","actuel_sub":"meilleur effort embarqué récent vérifié (14/12)","temps_rec":"22:52","temps_act":"23:39"},
-  {"dist":"10 km","record":"46:14","record_sub":"meilleur effort Strava","actuel":"4:52/km","actuel_sub":"meilleur effort embarqué récent vérifié (14/12)","temps_rec":"46:14","temps_act":"48:42"},
-  {"dist":"Semi 21,1","record":"1h46:18","record_sub":"effort embarqué du 22/08 (hors course)","actuel":"5:02/km","actuel_sub":"allure du record officieux","temps_rec":"1h46:18","temps_act":"1h46:18","ref_course":"1h52:30","ref_course_sub":"Run In Lyon 2026 · course, couru malade"},
-]
+# RECORDS_PERF — CALCULE : releves Strava verifies le 31/12/2026 (avant les Rewinds) + meilleurs efforts de chaque
+# Rewind (src/rewind). « recent » = meilleur effort des 26 dernieres semaines. Plus rien a recopier a la main.
+import glob as _glob
+_EFF_D=[("5 km","5K",1372,"2026-03-18"),("5 km","5K",1391,"2026-05-20"),("10 km","10K",2774,"2026-03-18"),("10 km","10K",2838,"2026-05-20"),
+        ("5 km","5K",1419,"2026-12-14"),("10 km","10K",2922,"2026-12-14"),
+        ("Semi 21,1","",6378,"2026-08-22"),("Semi 21,1","",6648,"2026-11-08"),("Semi 21,1","",6750,"2026-10-04")]
+_efforts=[(d,s,dt) for d,_,s,dt in _EFF_D]
+_CLE={"5K":"5 km","10K":"10 km","1/2 marathon":"Semi 21,1","Half-Marathon":"Semi 21,1","Half marathon":"Semi 21,1","1/2 Marathon":"Semi 21,1"}
+for _f in sorted(_glob.glob(_os.path.join("rewind","*.json"))):
+    _x=_j.load(open(_f,encoding="utf-8"))
+    for _m in (_x.get("meilleurs") or []):
+        if _m[0] in _CLE: _efforts.append((_CLE[_m[0]],int(_m[1]),_x["debut"][:10]))
+def _chr(t):
+    return f"{t//3600}h{t%3600//60:02d}:{t%60:02d}" if t>=3600 else f"{t//60}:{t%60:02d}"
+def _jma(d): return f"{int(d[8:])}/{d[5:7]}/{d[:4]}"
+RECORDS_PERF=[]
+for _d,_km in (("5 km",5),("10 km",10),("Semi 21,1",21.0975)):
+    _l=[(s,dt) for d,s,dt in _efforts if d==_d]; _b=min(_l)
+    _lim=(_auj-_dtm.timedelta(weeks=26)).isoformat(); _rc=min([x for x in _l if x[1]>=_lim] or [_b])
+    _al=lambda t:f"{round(t/_km)//60}:{round(t/_km)%60:02d}/km"
+    RECORDS_PERF.append({"dist":_d,"record":_chr(_b[0]),"record_sub":"le "+_jma(_b[1]),"temps_rec":_chr(_b[0]),"date_rec":_b[1],
+        "actuel":_al(_rc[0]),"actuel_sub":"le "+_jma(_rc[1]),"temps_act":_chr(_rc[0]),"date_act":_rc[1]})
+RECORDS_PERF[2].update({"ref_course":"1h52:30","ref_course_sub":"en course, malade (4/10/2026)"})
+RECORDS_PERF.append({"dist":"Marathon","record":"3h45:26","record_sub":"Nice-Cannes, le 8/11/2026","temps_rec":"3h45:26","date_rec":"2026-11-08","actuel":"5:21/km","actuel_sub":"le 8/11/2026","temps_act":"3h45:26","date_act":"2026-11-08"})
+print("RECORDS :",[(x["dist"],x["temps_rec"],x["temps_act"]) for x in RECORDS_PERF])
 # Seule ligne non derivee : l'objectif. Les autres distances et le marathon projete sont calcules par l'app (projection en direct).
 ALLURES_COURSE=[{"d":"Marathon objectif","temps":"3h45","allure":"5:20/km"}]
-ALLURES=[{"nom":"Seuil 30","val":"≈4:40/km","sub":"~30 min · proche 10 km"},{"nom":"Seuil 60","val":"≈4:55/km","sub":"~60 min · proche semi"},{"nom":"Allure marathon","val":"≈5:18/km","sub":"bloc de 14 km du 15/10 : 5:11/km en déplacement, FC 161 · cible Nice 3h45 = 5:20"},{"nom":"Endurance facile","val":"5:50-6:25/km","sub":"le socle"},{"nom":"VMA courte","val":"≈4:15/km","sub":"plafond aérobie"}]
+ALLURES=[{"nom":"Seuil 30","val":"≈4:40/km","sub":"~30 min · proche 10 km"},{"nom":"Seuil 60","val":"≈4:55/km","sub":"~60 min · proche semi"},{"nom":"Allure marathon","val":"≈5:18/km","sub":"bloc de 14 km du 15/10 : 5:11/km en déplacement, FC 161 · Nice couru à 5:21/km"},{"nom":"Endurance facile","val":"5:50-6:25/km","sub":"le socle"},{"nom":"VMA courte","val":"≈4:15/km","sub":"plafond aérobie"}]
 ZONES_FC=[{"z":"Z1","nom":"Récupération","bpm":"< 134","pct":"< 70%","col":"#FDE3D3","allure":"≥ 6:45/km"},{"z":"Z2","nom":"Endurance fondamentale","bpm":"134-154","pct":"70-80%","col":"#16a34a","allure":"5:50-6:25/km"},{"z":"Z3","nom":"Tempo / marathon","bpm":"154-167","pct":"80-87%","col":"#CA8A04","allure":"5:05-5:30/km"},{"z":"Z4","nom":"Seuil","bpm":"167-177","pct":"87-92%","col":"#C2410C","allure":"4:40-4:55/km"},{"z":"Z5","nom":"VO2 / VMA","bpm":"177-192","pct":"92-100%","col":"#DC2626","allure":"≤ 4:20/km"}]
 REPLAY={"nom": "Petit Croisse Baulet", "date": "2026-07-12", "km": 11.04, "dplus": 530, "temps": "2h35", "alt": [1910, 1893, 1882, 1866, 1859, 1850, 1840, 1827, 1815, 1808, 1815, 1818, 1820, 1825, 1808, 1800, 1789, 1779, 1765, 1753, 1740, 1731, 1732, 1738, 1748, 1771, 1800, 1828, 1845, 1834, 1814, 1793, 1780, 1797, 1781, 1760, 1746, 1732, 1718, 1745, 1758, 1771, 1764, 1764, 1750, 1735, 1727, 1746, 1768, 1763, 1748, 1728, 1731, 1724, 1737, 1742, 1757, 1783, 1806, 1834, 1864, 1897, 1919, 1945, 1973, 2000, 1982, 1953, 1918, 1887, 1851, 1817, 1788, 1766, 1745, 1742, 1727, 1700, 1669, 1644, 1622, 1601, 1571, 1546, 1520, 1490, 1453, 1423, 1388, 1353, 1324, 1299, 1290, 1283, 1271, 1261, 1251, 1241, 1236, 1230], "dist": [0, 111, 223, 335, 446, 558, 669, 780, 892, 1003, 1115, 1226, 1338, 1449, 1561, 1673, 1784, 1895, 2008, 2118, 2230, 2342, 2454, 2564, 2676, 2788, 2899, 3011, 3123, 3234, 3345, 3457, 3569, 3680, 3792, 3903, 4015, 4126, 4238, 4349, 4460, 4572, 4683, 4795, 4906, 5018, 5130, 5241, 5352, 5464, 5575, 5687, 5799, 5910, 6022, 6134, 6245, 6357, 6468, 6580, 6691, 6802, 6914, 7025, 7136, 7248, 7361, 7471, 7583, 7694, 7806, 7917, 8030, 8140, 8252, 8362, 8475, 8586, 8698, 8810, 8920, 9031, 9144, 9255, 9368, 9478, 9590, 9702, 9813, 9924, 10036, 10148, 10259, 10371, 10482, 10596, 10706, 10816, 10930, 11040], "hr": [91, 93, 90, 93, 85, 87, 87, 84, 87, 93, 118, 93, 99, 121, 92, 87, 90, 83, 85, 82, 84, 89, 84, 99, 116, 152, 157, 160, 113, 101, 98, 106, 120, 111, 107, 101, 106, 115, 106, 158, 150, 141, 120, 122, 137, 136, 122, 164, 155, 125, 131, 140, 140, 125, 148, 136, 154, 163, 169, 168, 172, 172, 162, 162, 162, 137, 142, 148, 142, 141, 140, 142, 146, 133, 141, 158, 154, 142, 144, 146, 145, 150, 140, 141, 146, 138, 156, 149, 157, 144, 144, 140, 143, 153, 156, 162, 165, 164, 166, 166], "pace": [None, 25.25, 15.72, 11.74, 17.01, 12.44, 18.12, None, 16.67, 16.34, 14.37, 11.42, 12.25, 15.72, 13.23, 14.88, 13.23, 18.94, 15.15, 13.44, 12.44, 18.94, 17.73, 14.37, 10.16, 13.02, 17.01, 13.66, 24.51, 16.03, 18.52, 5.67, 21.37, 18.94, 17.73, 11.74, 11.57, 24.51, 9.8, 26.88, 13.89, 8.5, 11.74, 11.74, 6.72, 6.61, 9.47, 15.15, 18.12, 8.42, 8.33, 5.63, 8.59, 11.42, 14.12, 9.36, 13.23, 13.02, 11.74, 16.03, 24.51, 18.12, 25.25, None, 18.52, 9.36, 6.83, 12.44, 17.01, 10.96, 11.57, 15.43, 8.33, 10.96, 7.86, 7.25, 7.72, 8.87, 12.25, 7.65, 10.68, 6.41, 9.26, 7.65, 9.58, 10.16, 7.79, 10.96, 11.11, 19.38, 6.22, 15.72, 5.48, 3.97, 3.82, 4.39, 4.03, 3.75, 4.11, 4.48], "altMin": 1230, "altMax": 2000, "hrMax": 172}
 PROFIL={"prenom":"Loïc","ville":"Lyon","cible_marathon":"3h45","cible_semi":"~1h44","fcmax":192,"poids":84}
 PROJ={"base":13200,"goal":13500,"gmin":12600,"gmax":14400,
       "base_label":"forme de départ (réf. semi 1h52:39 + 16 km progressif du 9 juin à 4:50/km)",
       "mp_goal":"5:20/km"}
-RECORDS=[{"label":"Semi 2022","val":"1h53","sub":"référence"},{"label":"Semi projeté","val":"~1h44","sub":"forme actuelle"},{"label":"Marathon visé","val":"3h45","sub":"objectif Nice"}]
+RECORDS=[{"label":"Semi","val":"1h46","sub":"meilleur effort"},{"label":"Marathon","val":"3h45","sub":"Nice 2026"}]
 VIGILANCE=[{"t":"Dos / lombaires","d":"surveiller en montée de charge"},{"t":"Carburant & électrolytes","d":"protocole validé canicule : électrolytes zéro cal. dès le départ + ~850 ml/h + 1 gel par heure — à combiner avec glucides si sortie > 2h"}]
 S24_REALISE={"km":36.4,"runs":[
  {"iso":"2026-06-09","date":"Mar. 9","titre":"Footing 16 km — finish progressif","desc":"1h26 · 5:22/km · FC 153 (max 171) · charge 164 · Novablast 5","tag":"Endurance",
@@ -2839,6 +2926,16 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":340,"date":"31 decembre 2026","sha":"","tag":"KPI fiabilisés : audit complet, passage à 2027, objectifs de la nouvelle saison","items":[
+    "ANNEE : les compteurs suivent l'annee en cours. Des la premiere sortie de janvier, 2027 repart de zero et 2026 reste affichee a cote.",
+    "FITNESS / FATIGUE : calcul jour par jour depuis janvier 2026, identique sur 2, 4, 8 et 12 semaines (avant : 42, 47, 35 ou 61).",
+    "SAISON EN CHIFFRES : 122 heures et 10 508 m de D+ (avant : 46 heures et 8 335 m).",
+    "PROJECTION MARATHON : ton temps de Nice (3h45:26) est la reference principale ; le footing du 27/10 et la seance du 4/11 n'y comptent plus.",
+    "RECORDS : records et efforts recents (26 semaines) calcules automatiquement ; ajout du marathon. VO2max calculee sur les efforts recents.",
+    "SORTIE FACILE : une seule definition partout (FC moyenne de 154 ou moins, route). Zone grise mesuree sur les 8 dernieres semaines.",
+    "RADAR : indice trail pour le LUT, le Pilatrail et la SainteLyon a la place de l'indice Nice ; discipline d'allure calculee sur tes 8 dernieres seances a cible.",
+    "TEXTES : objectifs, trophees, palmares et aides a jour ; semaines du Cockpit nommees par leur date ; durees affichees en entier.",
+    "CONTROLE : nouvel audit automatique des KPI affiches, avec simulation du mois de janvier suivant."]},
   {"build":339,"date":"31 decembre 2026","sha":"","tag":"Log S53 seance 5 : Footing de reprise après les fêtes du 31/12","items":[
     "SEANCE : S53 seance 5 loggee depuis Strava : Footing de reprise après les fêtes, 8,44 km en 43:09 (5:07/km), FC 157/170, D+ 32 m, 8 °C, Clifton 10.",
     "CHAUSSURES : Clifton 10 a 1331 km.",
@@ -3220,7 +3317,7 @@ CHANGELOG=[
     "A VALIDER : le RPE 3 est une estimation de Claude, a ajuster par Loic.",
   ]},
   {"build":252,"date":"15 octobre 2026","sha":"","tag":"Ton capital : toute la saison depuis le 1er janvier","items":[
-    "CORRIGE : 'Ton capital' ne comptait que depuis le debut de la prepa (15 juin : 830 km, 63 sorties). Il couvre maintenant l'annee depuis le 1er janvier : 2201 km, 172 sorties, 22185 m de D+ (SAISON2026, verifie sur Strava).",
+    "CORRIGE : 'Ton capital' ne comptait que depuis le debut de la prepa (15 juin : 830 km, 63 sorties). Il couvre maintenant l'annee depuis le 1er janvier : 2201 km, 172 sorties, 22185 m de D+ (SAISON_AN, verifie sur Strava).",
     "AJOUTE : records Strava du 1er janvier au 14 juin (1537, releves sur Strava) ajoutes aux records du plan : total 1972. La fiche Records suit et liste aussi les meilleures seances d'avant la prepa.",
     "CORRIGE : le recit etait fige sur 'Lyon -> Barcelone' (532 km) ; jalons ajoutes jusqu'a Le Caire (Munich, Rome, Madrid, Berlin, Lisbonne, Athenes, Istanbul, Helsinki, Moscou, Reykjavik). A 2201 km : Helsinki, prochain Moscou.",
     "CORRIGE : la phrase 'Plus que X km pour l'aller-retour' s'affichait quel que soit le jalon suivant ; elle nomme maintenant la destination. Le compteur de semaines devient un compteur de sorties.",
@@ -3551,8 +3648,8 @@ CHANGELOG=[
   {"build":198,"date":"28 aout 2026","sha":"","tag":"AUDIT : le mois d'aout etait fige au 09/08 -- 105 km manquants","items":[
     "AUDIT COMPLET DEMANDE PAR LOIC. Methode : plutot que relancer les controles existants (tous verts, donc sans valeur probante), les donnees de l'app ont ete CONFRONTEES A STRAVA seance par seance sur 5 semaines.",
     "RESULTAT DE LA CONFRONTATION : 18 seances sur 18 exactes, au centieme de kilometre et a l'unite d'effort relatif pres. Randonnees (Puy Mary, Plomb du Cantal) et sortie velo correctement exclues des KPI course. Total aout : 184,44 km cote app, 184,44 km cote Strava, ecart nul.",
-    "MAIS UN BUG TROUVE, ET IL ETAIT INVISIBLE : le mois d'aout dans MONTHLY etait fige au 09/08 avec 79 km et 6 sorties, alors que 184 km et 15 sorties avaient ete courus. Ecart de 105 km et 9 sorties, propage a SAISON2026 (1696 km affiches au lieu de 1801) et a tous les totaux de saison.",
-    "POURQUOI AUCUN CONTROLE NE L'A VU : audit_kpi verifiait que MONTHLY et SAISON2026 concordent ENTRE EUX. Ils concordaient parfaitement -- sur des donnees fausses toutes les deux. Aucun controle ne confrontait MONTHLY aux seances reellement loguees.",
+    "MAIS UN BUG TROUVE, ET IL ETAIT INVISIBLE : le mois d'aout dans MONTHLY etait fige au 09/08 avec 79 km et 6 sorties, alors que 184 km et 15 sorties avaient ete courus. Ecart de 105 km et 9 sorties, propage a SAISON_AN (1696 km affiches au lieu de 1801) et a tous les totaux de saison.",
+    "POURQUOI AUCUN CONTROLE NE L'A VU : audit_kpi verifiait que MONTHLY et SAISON_AN concordent ENTRE EUX. Ils concordaient parfaitement -- sur des donnees fausses toutes les deux. Aucun controle ne confrontait MONTHLY aux seances reellement loguees.",
     "TROISIEME KPI A DERIVER POUR LA MEME RAISON, apres l'ACWR fige a 0,69 puis fausse par erreur de fenetre. Meme correctif applique : MONTHLY n'est plus saisi a la main pour le mois en cours, il est CALCULE depuis SEANCES_BY_WEEK a chaque build. Les mois de janvier a juillet restent des constantes, verifiees activite par activite sur Strava.",
     "VALEURS CORRIGEES : aout 79 -> 184 km, 6 -> 15 sorties, 853 -> 1206 m. Saison 1696 -> 1801 km, 132 -> 141 sorties, 19880 -> 20233 m.",
     "GARDE-FOU AJOUTE dans audit_kpi.py : chaque mois a partir d'aout est desormais confronte aux seances loguees, avec une tolerance de 2 km. Contre-test realise : en refigeant aout a 79 km, l'audit detecte l'ecart de 105 km et bloque la livraison.",
@@ -3795,11 +3892,11 @@ CHANGELOG=[
   ]},
   {"build":169,"date":"9 aout 2026","sha":"","tag":"Audit complet : MONTHLY purge du non-running","items":[
     "AUDIT ACTIF DEMANDE PAR LOIC. Trois scripts ajoutes dans scripts/ : audit_data.py (coherence donnees + code), audit_runtime.py (ouverture exhaustive des 30 semaines, 132 seances, 5 Rewinds, toutes fenetres Cockpit), test_race.py (reproduction ciblee).",
-    "BUG D1 RESOLU A LA SOURCE. MONTHLY totalisait 1745 km / 138 sorties contre 1696 / 132 dans SAISON2026. Verification activite par activite sur Strava (janvier a mai) : MONTHLY incluait des activites NON-RUNNING.",
+    "BUG D1 RESOLU A LA SOURCE. MONTHLY totalisait 1745 km / 138 sorties contre 1696 / 132 dans SAISON_AN. Verification activite par activite sur Strava (janvier a mai) : MONTHLY incluait des activites NON-RUNNING.",
     "Janvier corrige : 234 km / 21 sorties -> 224 km / 19 sorties (1 randonnee 3,3 km + 1 sortie raquettes 6,0 km retirees). Elev 1579 -> 1342 m, RE 502 -> 2431 (l'ancien RE etait par ailleurs manifestement faux).",
     "Mai corrige : 241 km / 19 sorties -> 202 km / 15 sorties (4 randonnees retirees, 38,7 km et 1878 m). Elev 7856 -> 5978 m, RE 2139 -> 2171.",
     "Fevrier, mars et avril verifies exacts au 0,2 km pres (velo deja correctement exclu) -- aucune correction necessaire.",
-    "Reconciliation totale : MONTHLY et SAISON2026 tombent desormais tous deux sur 1696 km / 132 sorties / 19880 m. Note de perimetre explicitee : course a pied uniquement, randonnees/raquettes/velo exclus.",
+    "Reconciliation totale : MONTHLY et SAISON_AN tombent desormais tous deux sur 1696 km / 132 sorties / 19880 m. Note de perimetre explicitee : course a pied uniquement, randonnees/raquettes/velo exclus.",
     "BUGS IDENTIFIES ET NON ENCORE CORRIGES (en attente d'arbitrage de Loic) : race condition fermer/rouvrir sous 300 ms qui vide la vue ; test_regression T02 qui teste deux onglets inexistants ('seances' et 'courses' au lieu de 'plan' et 'palmares') ; Rewinds S25/S26/S27/S32 sans bouton d'ouverture ; ids de gradient SVG dupliques ; _ckRenderAll qui leve sur les fenetres 26 et 52 semaines."
   ]},
   {"build":168,"date":"9 aout 2026","sha":"","tag":"LA revue de semaine S32 -- au bon endroit cette fois","items":[
@@ -4698,9 +4795,9 @@ PALMARES=[
   {"nom":"Marathon des Alpes-Maritimes Nice-Cannes","alias":"Marathon Nice-Cannes","date":"2026-11-08","lieu":"Nice → Cannes · France","type":"marathon","distance":42.2,"dplus":130,"dminus":None,"temps":"3:45:26","allure":"5:21","classement_gen":3086,"classement_cat":431,"total_finishers":None,"cat":"M0","fc_moy":168,"fc_max":183,"cal":3386,"chaussures":"Novablast 5 V","meteo":"Nuageux · 11 °C","statut":"termine","strava_id":"20906309435","accent":"#f59e0b","bilan":"<strong>Marathon bouclé en 3:45:26, à 26 secondes de l'objectif des 3:45.</strong> Chrono officiel (puce) · 5:21/km · 3086e au général, 431e sur 1113 en catégorie M0H, 2596e homme (dossard 8568). Passages officiels : 10 km en 53:48, semi en 1:52:25, 30 km en 2:40:56, 40 km en 3:34:04. <strong>Course très régulière :</strong> 1re moitié en 1:52:25, 2e moitié en 1:53:01, soit seulement 36 secondes d'écart. FC 168 en moyenne, 183 au maximum, 11 °C, ciel couvert. Strava affiche 3:45:06 en temps de déplacement ; le chrono officiel de référence est 3:45:26. <strong>Premier marathon du palmarès</strong> : il remplace la cible 3h45 par un vrai chrono de référence."},
   {"nom":"Run In Lyon — Semi-Marathon","alias":"Run In Lyon semi","date":"2026-10-04","lieu":"Lyon · France","type":"semi","distance":21.1,"dplus":71,"dminus":None,"temps":"1:52:30","allure":"5:20","classement_gen":None,"classement_cat":None,"total_finishers":None,"cat":None,"fc_moy":177,"fc_max":189,"cal":1767,"chaussures":"Novablast 5 V","meteo":None,"statut":"termine","strava_id":"20443383374","accent":"#F4561D","bilan":"<strong>Semi couru malade, après cinq nuits à 3-4h de sommeil.</strong> 1:52:30 (chrono identique au meilleur effort semi Strava, ramené à 21,1 km : 1:53:29 pour 21,30 km GPS ; non confirmé par la page résultats de l'organisateur) · 5:20/km. Parti seul quand son partenaire s'est arrêté refaire ses lacets : km 1-10 à 5:06/km, km 11-20 à 5:33/km, split positif de 27 s/km. FC 177 en moyenne, 189 au maximum, environ 15 battements au-dessus de la même allure en bonne santé (22/08). <strong>Enseignement :</strong> l'ancrage humain tient la discipline d'allure, son absence se paie en moins de 3 km — le meneur d'allure s'impose pour Nice."},
   {"nom":"Trail Déraille — Lac des Sapins","alias":"Déraille","date":"2026-07-05","lieu":"Lac des Sapins · France","type":"trail","distance":23.3,"dplus":957,"dminus":957,"temps":"2:52:48","allure":"7:12","classement_gen":66,"classement_cat":11,"total_finishers":180,"cat":"M0","fc_moy":168,"fc_max":181,"cal":2388,"chaussures":"Cascadia 19","meteo":"Chaleur intense · exposition forte","statut":"termine","strava_id":"19186067917","accent":"#F4561D","bilan":"<strong>Course de gestion réussie dans des conditions extrêmes.</strong> Réalisée sur ~4h de sommeil (nuit blanche jusqu'à 2h après le match de l'équipe de France), sans aucune préparation trail depuis la Circaète (zéro côte, zéro dénivelé), par forte chaleur. 66e au général sur 180 engagés (top 37%), 11e/18 en catégorie M0.<br><br><strong>La stratégie était la bonne — les données le prouvent :</strong> FC moyenne 168 (88% FCmax) tenue sur 2h52 sans jamais d'explosion. Contrairement à la Circaète, aucun effondrement. Gestion parfaite en montée (marche active sur la Montée des Stèles : +158m à 15,7% de pente au km 13). <strong>Descente exceptionnelle</strong> — km 18 à 4:46/km, vraie signature de force.<br><br><strong>Le mur des 2 derniers km était thermique, pas nutritionnel :</strong> la FC reste haute (170-171) alors que l'allure s'effondre — signature déshydratation + surchauffe, pas de panne de sucre. Nutrition correcte (3 gels + 3L dont 1L électrolytes) mais insuffisante face à la chaleur. Alternance marche/course sur la fin, perte de ~2 min sur le partenaire.<br><br><strong>Objectifs atteints :</strong> relancer la machine, tester la nutrition, courir intelligemment. Zéro séquelle physique ou mentale. <strong>Enseignements pour Nice :</strong> la tête est le meilleur atout, la descente est une arme, la gestion thermique et l'endurance spécifique trail restent à travailler."},
-  {"nom":"Trail - Circaète (Gypaète)","alias":"Circaète","date":"2026-06-06","lieu":"Ardèche · France","type":"trail","distance":29.8,"dplus":1661,"dminus":1661,"temps":"4:57:38","allure":"9:36","classement_gen":182,"classement_cat":None,"total_finishers":None,"cat":"M0","fc_moy":152,"fc_max":178,"cal":3191,"chaussures":"Cascadia 19","meteo":"26-31°C · canicule sèche","statut":"termine","strava_id":"18810734775","accent":"#F4561D","bilan":"Première grande épreuve trail de la saison. Crise électrolytique progressive à partir du km 20 — déshydratation sévère en chaleur extrême. Course terminée en 4:57:38 malgré l'effondrement. <strong>Leçon fondatrice :</strong> intégration systématique de TA Electrolytes dans toutes les sorties et courses depuis. #182 au général."},
+  {"nom":"Trail - Circaète (Gypaète)","alias":"Circaète","date":"2026-06-06","lieu":"Le Grand-Bornand · France","type":"trail","distance":29.8,"dplus":1661,"dminus":1661,"temps":"4:57:38","allure":"9:59","classement_gen":182,"classement_cat":None,"total_finishers":None,"cat":"M0","fc_moy":152,"fc_max":178,"cal":3191,"chaussures":"Cascadia 19","meteo":"26-31°C · canicule sèche","statut":"termine","strava_id":"18810734775","accent":"#F4561D","bilan":"Première grande épreuve trail de la saison. Crise électrolytique progressive à partir du km 20 — déshydratation sévère en chaleur extrême. Course terminée en 4:57:38 malgré l'effondrement. <strong>Leçon fondatrice :</strong> intégration systématique de TA Electrolytes dans toutes les sorties et courses depuis. #182 au général."},
   {"nom":"Run In Lyon 10km","alias":"Run In Lyon 10k","date":"2022-10-02","lieu":"Lyon · France","type":"route","distance":10,"dplus":None,"dminus":None,"temps":"53:58","allure":"5:24","classement_gen":4900,"classement_cat":None,"total_finishers":None,"cat":None,"fc_moy":None,"fc_max":None,"cal":None,"chaussures":None,"meteo":None,"statut":"termine","strava_id":None,"accent":"#CA8A04","bilan":"10km sur les berges de Lyon en 53:58 · allure 5:24/km. #4900 au général sur une très grande course de masse. <strong>Référence pour calibrer la progression :</strong> objectif sub-50 min en 2026-2027."},
-  {"nom":"SaintéLyon — Relais Équipe","alias":"SaintéLyon relay","date":"2022-12-03","lieu":"Yssingeaux → Lyon","type":"trail_nuit","distance":22.77,"dplus":459,"dminus":900,"temps":"2:27:00","allure":"6:28","classement_gen":None,"classement_cat":None,"total_finishers":None,"cat":None,"fc_moy":None,"fc_max":None,"cal":None,"chaussures":None,"meteo":"Nuit · ~4°C · hiver","statut":"termine","strava_id":None,"accent":"#F4561D","bilan":"Relais #4 de l'équipe SaintéLyon. <strong>Référence directe pour la préparation SaintExpress 2026 :</strong> segment km 27-45 du parcours. Allure 6:28/km de nuit avec 459m D+. Validation que le segment final est gérable après km 27 parcourus."},
+  {"nom":"SaintéLyon — Relais Équipe","alias":"SaintéLyon relay","date":"2022-12-03","lieu":"Soucieu-en-Jarrest → Lyon","type":"trail_nuit","distance":22.77,"dplus":459,"dminus":900,"temps":"2:27:00","allure":"6:28","classement_gen":None,"classement_cat":None,"total_finishers":None,"cat":None,"fc_moy":None,"fc_max":None,"cal":None,"chaussures":None,"meteo":"Nuit · ~4°C · hiver","statut":"termine","strava_id":None,"accent":"#F4561D","bilan":"Relais #4 de l'équipe SaintéLyon. <strong>Référence directe pour la préparation SaintExpress 2026 :</strong> segment km 27-45 du parcours. Allure 6:28/km de nuit avec 459m D+. Validation que le segment final est gérable après km 27 parcourus."},
   {"nom":"Trail des Hautes Chaumes","alias":"Hautes Chaumes","date":"2022-05-08","lieu":"Roche · France","type":"trail","distance":6,"dplus":None,"dminus":None,"temps":"46:29","allure":"7:45","classement_gen":44,"classement_cat":None,"total_finishers":None,"cat":"SE","fc_moy":None,"fc_max":None,"cal":None,"chaussures":None,"meteo":None,"statut":"termine","strava_id":None,"accent":"#F4561D","bilan":"Court trail local ~6km · allure 7:45/km. <strong>#44 au général</strong> — excellent classement sur une épreuve technique. Catégorie SE à l'époque."},
   {"nom":"Harmonie Mutuelle Semi de Paris","alias":"Semi de Paris","date":"2022-03-06","lieu":"Paris · France","type":"semi","distance":21.1,"dplus":None,"dminus":None,"temps":"1:53:21","allure":"5:22","classement_gen":27259,"classement_cat":None,"total_finishers":None,"cat":None,"fc_moy":None,"fc_max":None,"cal":None,"chaussures":None,"meteo":None,"statut":"termine","strava_id":None,"accent":"#F4561D","bilan":"Premier grand semi-marathon officiel. 1:53:21 chrono réel · 5:22/km. #27259 au général dans l'une des plus grandes courses de France. <strong>Référence de départ :</strong> objectif 1:44 au Semi de Lyon du 4 oct. 2026 — réalisé en 1:52:30, couru malade (voir la fiche de la course)."}
 ]
@@ -4719,5 +4816,5 @@ for _p in sorted(_glob.glob(_os.path.join('rewind','*.json'))):
   REWIND_SEANCE.append(_k)
 _j.dump({"PHASES":PHASES,"COUL":COUL,"SEMAINES":SEMAINES,"SBW":SEANCES_BY_WEEK,"REWIND_SEANCE":REWIND_SEANCE,"GEAR":GEAR,"RACES":RACES,
   "PROFIL":PROFIL,"PROJ":PROJ,"RECORDS":RECORDS,"VIGILANCE":VIGILANCE,"S24R":S24_REALISE,
-  "HIST":_hist["HIST"],"POLAR":_hist["POLAR"],"ALLURES":ALLURES,"ALLURES_COURSE":ALLURES_COURSE,"ZONES_FC":ZONES_FC,"MONTHLY":MONTHLY,"SAISON2026":SAISON2026,"SAISON_EFF":SAISON_EFF,"COCKPIT_SOURCES":COCKPIT_SOURCES,"ACWR_DATA":ACWR_DATA,"RECORDS_PERF":RECORDS_PERF,"JOURNAL":JOURNAL,"REWINDS":REWINDS,"MAJ":CHANGELOG[0]["date"],"HEATMAP":HEATMAP,"DOSSIERS":DOSSIERS,"PALMARES":PALMARES,"CHANGELOG":CHANGELOG},open('data.json','w',encoding='utf-8'),ensure_ascii=False)
+  "HIST":_hist["HIST"],"POLAR":_hist["POLAR"],"ALLURES":ALLURES,"ALLURES_COURSE":ALLURES_COURSE,"ZONES_FC":ZONES_FC,"MONTHLY":MONTHLY,"SAISON_AN":SAISON_AN,"SAISON_EFF":SAISON_EFF,"COCKPIT_SOURCES":COCKPIT_SOURCES,"ACWR_DATA":ACWR_DATA,"RECORDS_PERF":RECORDS_PERF,"JOURNAL":JOURNAL,"REWINDS":REWINDS,"MAJ":CHANGELOG[0]["date"],"HEATMAP":HEATMAP,"DOSSIERS":DOSSIERS,"PALMARES":PALMARES,"CHANGELOG":CHANGELOG},open('data.json','w',encoding='utf-8'),ensure_ascii=False)
 print("OK")

@@ -238,15 +238,15 @@ info("C3", f"{len(brut)} acces localStorage reperes — verifier qu'ils sont pro
 
 # ══ D. KPI / COHERENCE CHIFFREE ═══════════════════════════════
 MON = d.get("MONTHLY", [])
-SAI = d.get("SAISON2026", {})
+SAI = d.get("SAISON_AN", {})
 som_km = sum(m["km"] for m in MON)
 som_sor = sum(m["sorties"] for m in MON)
 if SAI:
     if abs(som_km - SAI.get("km", 0)) > 40:
-        bug("D1", f"MONTHLY totalise {som_km} km mais SAISON2026 affiche {SAI.get('km')} km "
+        bug("D1", f"MONTHLY totalise {som_km} km mais SAISON_AN affiche {SAI.get('km')} km "
                   f"(ecart {som_km - SAI.get('km',0):+d})")
     if abs(som_sor - SAI.get("sorties", 0)) > 3:
-        bug("D1", f"MONTHLY totalise {som_sor} sorties mais SAISON2026 affiche {SAI.get('sorties')}")
+        bug("D1", f"MONTHLY totalise {som_sor} sorties mais SAISON_AN affiche {SAI.get('sorties')}")
 
 acwr = d.get("ACWR_DATA", {})
 if acwr:

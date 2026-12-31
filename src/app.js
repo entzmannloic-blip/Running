@@ -39,7 +39,32 @@ function isoWeek(d){d=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()
 /* Semaine du plan, numérotation continue : 2026-W49…W53 = S49…S53, puis 2027-W01 = S54… (ancre : lundi 9 mars 2026 = S11). */
 function semPlan(d){d=d?new Date(d):new Date();var day=d.getDay()||7,m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(day-1));return 11+Math.round((m-new Date(2026,2,9))/(7*86400000));}
 /* Libellé affiché : la saison 2026-2027 (S49 et suivantes) se numérote S1, S2… comme le plan (docs/saison-2027). */
+/* ===== SOCLE DES KPI (audit du 31/12/2026) =====
+   LA définition d'une sortie facile, d'une séance de qualité et d'une course. Tous les KPI passent par ici.
+   gen.py pose realise.nature au build (même règle) ; le calcul sert aux séances saisies dans l'app. */
+var _QUAL_RE=/seuil|tempo|vma|vitesse|fraction|fartlek|c[oô]tes?(?![a-zà-ÿ])|intervalle|allure marathon|sp[ée]cifique marathon|longue sp[ée]cifique|allure soutenue|neuromusculaire|(?:^|[^a-zà-ÿ])test(?![a-zà-ÿ])/;
+function _nature(s){
+  var r=s.realise||{};if(r.nature)return r.nature;
+  var ty=String(s.type||'').toLowerCase(),ti=String(s.titre||'').toLowerCase();
+  if(/^course|objectif/.test(ty))return 'course';
+  var nu=ti.replace(/\([^)]*\)/g,''),t=(/\([^)]*remplac/.test(ti)||r.hors_projection)?nu:ty+' '+nu;
+  if(!r.hors_projection&&_QUAL_RE.test(t))return 'qualite';
+  return (r.fc_moy||0)>154?'soutenue':'facile';
+}
+function _estCourue(s){var r=s.realise;return !!(r&&(r.statut==='fait'||r.statut==='partiel')&&r.km>0);}
+function _allureS(a){var m=/(\d):(\d\d)/.exec(a||'');return m?(+m[1])*60+(+m[2]):null;}
+/* sortie facile sur route, comparable d'une semaine à l'autre : Z2 ou moins, 4:45 à 7:00/km, 3 km ou plus, moins de 15 m de D+ par km */
+function _facileRoute(s){var r=s.realise||{},p=_allureS(r.allure);
+  return _estCourue(s)&&_nature(s)==='facile'&&!r.fc_suspecte&&!!r.fc_moy&&p!==null&&p>=285&&p<=420&&r.km>=3&&(r.elevation_gain||0)/r.km<15&&!/trail/i.test((s.type||'')+' '+(s.titre||''));}
 function semLib(n){n=+n;return n>=49?n-48:n;}
+/* nom affiché partout pareil : « S5 » sur l'Accueil comme dans le Cockpit (interne : 53) */
+function semNom(x){return 'S'+semLib(String(x).replace(/^S/,''));}
+/* semaine nommée par la date de son lundi, sans ambiguïté d'une saison à l'autre (« S2 » désignait mars ou décembre) */
+function semDate(x){var d=new Date(2026,2,9+(+String(x).replace(/^S/,'')-11)*7);return d.getDate()+'/'+(d.getMonth()+1);}
+/* année affichée : la plus récente qui a au moins une sortie (SAISON_AN, calculée au build) */
+function _anAff(){return (typeof SAISON_AN!=='undefined'&&SAISON_AN&&SAISON_AN.annee)||new Date().getFullYear();}
+function _hmAn(){var p=_anAff()+'-',o={};Object.keys(HEATMAP).forEach(function(k){if(k.indexOf(p)===0)o[k]=HEATMAP[k];});return o;}
+function _fmtFR(iso){var d=new Date(iso+'T12:00:00');return (d.getDate()===1?'1er':d.getDate())+' '+_AC_M[d.getMonth()];}
 
 /* ===== graphes SVG ===== */
 function chartLine(vals,o){o=o||{};const color=o.color||'#F4561D',h=o.h||150,fmtY=o.fmtY||(v=>v),baseline=o.baseline,todayIdx=o.todayIdx,labels=o.labels;
@@ -214,11 +239,9 @@ function _ckRebuild(){
         if(cv!==null){if(cv<120)cv*=2;cadSum+=cv;cadN++;}
         if(r.allure){var pm=r.allure.match(/(\d+):(\d+)/);if(pm){
           var _ps=(+pm[1])*60+(+pm[2]);paceSum+=_ps;paceN++;
-          // Allure Z2 : uniquement les seances faciles (EF / footing / recuperation)
+          // Allure Z2 : définition unique du socle
           var _t=((s.type||'')+' '+(s.titre||'')).toLowerCase();
-          var _facile=(s.cat==='EF'||s.cat==='ef'||/\bef\b|footing|a[ée]robie|r[ée]cup/.test(_t))
-                      && !/seuil|vma|tempo|fractionn|c[ôo]tes|sp[ée]cifique|vitesse|intervalle/.test(_t)
-                      && !(r.fc_moy&&r.fc_moy>_FC_FACILE_MAX);
+          var _facile=_facileRoute(s);
           /* AUDIT 15/10 : le type EF ne suffit pas. Le 12 et le 13/10, deux seances etiquetees
              « EF » ont ete courues a allure marathon (FC 161) : la mediane « allure Z2 » de S42 etait
              5:14 au lieu de 5:54. Une seance n'est facile que si sa FC moyenne reste en Z2. */
@@ -234,7 +257,7 @@ function _ckRebuild(){
         // Repartition par intensite : zones OFFICIELLES de ZONES_FC (Z1<134, Z2 134-154, Z3 154-167, Z4+ >=167)
         var _mn=(typeof _sessionMin==='function')?_sessionMin(r.temps):null;
         if(r.fc_moy&&_mn){
-          var _z=r.fc_moy<134?'Z1':(r.fc_moy<154?'Z2':(r.fc_moy<167?'Z3':'Z4+'));
+          var _z=r.fc_moy<134?'Z1':(r.fc_moy<=154?'Z2':(r.fc_moy<=167?'Z3':'Z4+'));
           zoneMin[_z]+=_mn;
         }
       }
@@ -361,7 +384,7 @@ function _ckRebuild(){
           re:_reFromSeance(s),fcm:r.fc_moy||null,fcx:r.fc_max||null,
           cad:(typeof r.cadence==='number')?r.cadence:null,
           dp:(typeof r.elevation_gain==='number')?r.elevation_gain:null,
-          cal:r.calories||null,hasStreams:!!oldStreams[rid]});
+          cal:r.kcal||r.calories||null,hasStreams:!!oldStreams[rid]});
       });
     });
     allRuns.sort(function(a,b){return a._sortDate<b._sortDate?1:-1;});
@@ -475,16 +498,16 @@ function _estimVO2(){
       return h*60+m+s/60;
     }
     // poids : le 10 km est l'effort de référence le plus fiable ; le semi (souvent plus ancien/moins optimal) pèse moins
-    const cfg={'5 km':{d:5000,w:1.0},'10 km':{d:10000,w:1.2},'Semi 21,1':{d:21097,w:0.7}};
+    const cfg={'5 km':{d:5000,w:1.0},'10 km':{d:10000,w:1.2},'Semi 21,1':{d:21097,w:0.7},'Marathon':{d:42195,w:1.0}};
     const per=[];let acc=0,wsum=0;
     RECORDS_PERF.forEach(r=>{
       const c=cfg[r.dist];if(!c)return;
-      const tm=toMin(r.temps_rec||r.record);if(!tm||tm<=0)return;
+      const tm=toMin(r.temps_act||r.temps_rec);if(!tm||tm<=0)return; /* forme actuelle : meilleur effort des 26 dernières semaines */
       const v=c.d/tm;
       const vo2=-4.60+0.182258*v+0.000104*v*v;
       const pct=0.8+0.1894393*Math.exp(-0.012778*tm)+0.2989558*Math.exp(-0.1932605*tm);
       const vdot=vo2/pct;
-      per.push({dist:r.dist,temps:r.temps_rec||r.record,vdot:vdot,w:c.w});
+      per.push({dist:r.dist,temps:r.temps_act||r.temps_rec,vdot:vdot,w:c.w});
       acc+=vdot*c.w;wsum+=c.w;
     });
     if(!per.length)return null;
@@ -556,19 +579,12 @@ function computeFormeScore(){
   // punissait donc une bonne decision de pilotage cardiaque.
   const efSess=[];
   Object.entries(SEANCES_BY_WEEK).forEach(([wk,ss])=>ss.forEach(s=>{
-    const r=s.realise;
-    if(!r||!r.allure||r.statut!=='fait')return;
-    const t=((s.type||'')+' '+(s.titre||'')).toLowerCase();
-    if(/seuil|vma|tempo|fractionn|c[ôo]tes|sp[ée]cifique|vitesse|intervalle/.test(t))return;
-    if(!(s.cat==='EF'||s.cat==='ef'||/\bef\b|footing|a[ée]robie|r[ée]cup/.test(t)))return;
-    const p=r.allure.replace('/km','').split(':');
-    if(p.length!==2||!r.fc_moy||r.fc_moy>_FC_FACILE_MAX)return;
-    const pace=+p[0]*60+(+p[1]||0);
-    if(!pace)return;
+    if(!_facileRoute(s))return;
+    const r=s.realise,pace=_allureS(r.allure);
     // efficience = vitesse (m/s) par battement ; plus c'est haut, mieux c'est
     efSess.push({wk:+wk,eff:(1000/pace)/r.fc_moy});
   }));
-  let z2Score=72,z2Label='—';
+  let z2Score=null,z2Label='pas de sortie facile récente';
   const rEf=efSess.filter(x=>x.wk>=curWk-1).map(x=>x.eff);
   const oEf=efSess.filter(x=>x.wk<curWk-1&&x.wk>=curWk-5).map(x=>x.eff);
   if(rEf.length&&oEf.length){
@@ -582,7 +598,8 @@ function computeFormeScore(){
     else{z2Score=32;z2Label=pc+' ↓↓';}
   }
 
-  const score=Math.round(freshScore*.35+acwrScore*.25+adherScore*.20+z2Score*.20);
+  /* sans sortie facile récente, l'efficience est inconnue : son poids est réparti sur les trois autres (avant : 72 points d'office) */
+  const score=Math.round(z2Score===null?(freshScore*.35+acwrScore*.25+adherScore*.20)/.80:freshScore*.35+acwrScore*.25+adherScore*.20+z2Score*.20);
   const color=score>=82?'#F4561D':score>=68?'#16a34a':score>=52?'#CA8A04':'#DC2626';
   const trend=freshScore>=80&&acwrVal<=1.3?'↑':(freshScore<40||acwrVal>1.4?'↓':'→');
   let signal='';
@@ -609,14 +626,17 @@ function _coachNudge(){
     // Toutes les séances réellement loggées, triées par date
     const done=[];
     Object.entries(SEANCES_BY_WEEK).forEach(([wk,ss])=>ss.forEach(s=>{
-      if(s.realise&&s.realise.statut==='fait'&&s.date)done.push({date:s.date,type:(s.type||'')});
+      if(s.realise&&s.realise.statut==='fait'&&s.date)done.push({date:s.date,q:_estCourue(s)&&/^(qualite|course)$/.test(_nature(s)),km:s.realise.km||0});
     }));
     done.sort((a,b)=>b.date.localeCompare(a.date));
     const today=new Date();today.setHours(0,0,0,0);
-    // Jours depuis la dernière séance qualité (seuil / tempo / VMA / fractionné / côtes)
-    const isQuality=t=>/seuil|tempo|vma|fraction|c[ôo]tes?|intervalle|allure/i.test(t);
+    // Jours depuis la dernière séance de qualité ou la dernière course (définition unique : _nature)
     let lastQ=null;
-    for(const d of done){if(isQuality(d.type)){lastQ=d.date;break;}}
+    for(const d of done){if(d.q){lastQ=d.date;break;}}
+    // Prochaine séance de qualité déjà au plan dans les 7 jours : le conseil ne doit pas la doubler
+    let proQ=null;
+    Object.values(SEANCES_BY_WEEK).flat().forEach(s=>{if(!s.date||s.opt||(s.realise&&s.realise.statut&&s.realise.statut!=='a_faire')||_acEstPPG(s)||_nature({type:s.type,titre:s.titre})!=='qualite')return;
+      const j=Math.round((new Date(s.date+'T00:00:00')-today)/86400000);if(j>=0&&j<=7&&(!proQ||j<proQ.j))proQ={j:j,s:s};});
     const daysSinceQ=lastQ?Math.floor((today-new Date(lastQ+'T12:00:00'))/86400000):999;
     const daysSinceAny=done.length?Math.floor((today-new Date(done[0].date+'T12:00:00'))/86400000):999;
     // Semaine de course : le nudge devient un message de course, jamais un rappel d'inactivité.
@@ -638,6 +658,8 @@ function _coachNudge(){
       return {tone:'info',icon:'',mot:'relance',txt:daysSinceAny+' jours sans sortie logg\u00e9e. Tout va bien ? Une sortie facile relancerait la machine.'};
     if(acwr<0.7&&daysSinceAny<5)
       return {tone:'info',icon:'',mot:'marge',txt:'Charge basse (ACWR '+_acNb(acwr,2)+') \u2014 de la marge pour ajouter du volume si la forme suit.'};
+    if(proQ)
+      return {tone:'info',icon:'',mot:'\u00e0 venir',txt:'Prochaine s\u00e9ance de qualit\u00e9 '+(proQ.j===0?'aujourd\u2019hui':proQ.j===1?'demain':_acJour(new Date(proQ.s.date+'T12:00:00'),true))+' : '+proQ.s.titre+'. '+(proQ.j===0?'Pars frais.':'D\u2019ici l\u00e0, reste facile.')};
     if(daysSinceQ>=10&&daysSinceQ<900)
       return {tone:'info',icon:'',mot:'qualit\u00e9 ?',txt:daysSinceQ+' jours sans s\u00e9ance qualit\u00e9. Un seuil ou un tempo ferait progresser ton chrono.'};
     if(forme.score>=85)
@@ -765,6 +787,8 @@ function _acCap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1);}
 var _AC_MET=[['Distance','Distance'],['Durée','Durée'],['Allure','Allure'],['RPE','Effort ressenti'],['Focus','Focus'],['FC','FC']];
 function _acChiffre(cle,v){v=String(v==null?'':v).trim();if(!v)return '';
   var lib=(_AC_MET.filter(function(x){return x[0]===cle;})[0]||[cle,cle])[1];
+  /* « ~1h30 » : heures et minutes ensemble (avant, « 30 » était perdu : « ~1 h ») */
+  if(/^[~≈]?\s?\d+\s?h(\s?\d{1,2}|(\s?\d{1,2})?\s?[-–]\s?\d+\s?h(\s?\d{1,2})?)$/.test(v))return '<div><p class="ac-lb">'+_acEsc(lib)+'</p><p class="ac-n ac-n22">'+_acEsc(v.replace(/\s/g,''))+'</p></div>';
   var m=v.match(/^([~≈]?\s?\d[\d.,:]*(?:\s?[-–]\s?\d[\d.,:]*)?)\s*(\/km|km|min|bpm|h)?(.*)$/);
   if(!m||(!m[2]&&m[3].trim().length>2))return '<div><p class="ac-lb">'+_acEsc(lib)+'</p><p class="ac-txt-v">'+_acEsc(v)+'</p></div>';
   var u=m[2]||(cle==='RPE'?'/10':cle==='FC'?'bpm':'');
@@ -846,7 +870,7 @@ function _acCourseSous(r){
   return s;
 }
 function _acNomCourse(r){return /nice/i.test(r.nom)?'Marathon de Nice':(/saintex/i.test(r.nom)?'SaintExpress':r.nom);}
-function _acCourtCourse(r){return /nice/i.test(r.nom)?'Nice':(/saintex/i.test(r.nom)?'SaintExpress':r.nom);}
+function _acCourtCourse(r){return /nice/i.test(r.nom)?'Nice':(/saintex/i.test(r.nom)?'SaintExpress':String(r.nom).split(' — ')[0]);}
 function _acCourses(courses,pct,nb){
   if(!courses.length)return '';
   var h=courses.slice(0,3).map(function(r,i){
@@ -868,7 +892,7 @@ function _acAnnee(SA){
     +'<div><p class="ac-n ac-n28">'+_acNb(SA.km)+'</p><p class="ac-lb">km</p></div>'
     +'<div><p class="ac-n ac-n28">'+_acNb(SA.sorties)+'</p><p class="ac-lb">sorties</p></div>'
     +'<div><p class="ac-n ac-n28">'+_acNb(dp)+'</p><p class="ac-lb">m de dénivelé</p></div></div>'
-    +(rec.length?'<p class="ac-annee-r">'+_acCap(rec.join(', '))+'.</p>':'')+'</section>';
+    +(rec.length?'<p class="ac-annee-r">'+_acCap(rec.join(', '))+'.</p>':'')+(_anPrec()?'<p class="ac-lb">'+_acEsc(_anPrec().trim())+'</p>':'')+'</section>';
 }
 function renderHeader(){
   /* Accueil (lot 5, maquette validée le 28/10/2026) : en-tête, analyse du coach (RS.carte), prochaine séance,
@@ -879,7 +903,7 @@ function renderHeader(){
   const _ps=prochaineSeance();
   if(_ps)window._psGlobalDiff=Math.round((_ps.d-_t)/86400000);
   const _FORME_=computeFormeScore();
-  const _formeDetail=`<div class="forme-detail" id="forme-detail">${_FORME_.components.map(c=>`<div class="fd-row"><div class="fd-lbl">${c.label==='ACWR'?'Charge':c.label}</div><div class="fd-track"><div class="fd-fill" style="width:${c.score}%;background:${c.score>=65?'var(--ok)':c.score>=50?'var(--warn)':'var(--danger)'}"></div></div><div class="fd-val">${c.detail}</div></div>`).join('')}</div>`;
+  const _formeDetail=`<div class="forme-detail" id="forme-detail">${_FORME_.components.map(c=>`<div class="fd-row"><div class="fd-lbl">${c.label==='ACWR'?'Charge':c.label}</div><div class="fd-track"><div class="fd-fill" style="width:${c.score||0}%;background:${c.score>=65?'var(--ok)':c.score>=50?'var(--warn)':'var(--danger)'}"></div></div><div class="fd-val">${c.detail}</div></div>`).join('')}</div>`;
   /* courses a venir uniquement, compteur via _joursAvant (meme chiffre que toutes les vues, date lue en heure locale) */
   const _COURSES_=(RACES||[]).map(r=>Object.assign({},r,{dn:_joursAvant(r.date)})).filter(r=>r.dn>=0).sort((a,b)=>a.dn-b.dn);
   const _latestBuild=(typeof CHANGELOG!=='undefined'&&CHANGELOG.length)?CHANGELOG[0].build:'—';
@@ -890,7 +914,7 @@ function renderHeader(){
   var _DEB_=24,_FIN_=45;try{var _r0=_COURSES_.filter(function(r){return r.semaine;})[0]||(RACES&&RACES[0]);if(_r0&&_r0.semaine){_FIN_=_r0.semaine;if(_r0.debut)_DEB_=_r0.debut;}}catch(e){}
   var _PCT_=Math.max(0,Math.min(100,Math.round((sc.num-_DEB_)/(_FIN_-_DEB_)*100))),_NB_=0;
   try{Object.keys(SEANCES_BY_WEEK).forEach(function(w){(SEANCES_BY_WEEK[w]||[]).forEach(function(s){var r=s.realise;if(r&&(r.statut==='fait'||r.statut==='partiel')&&r.km)_NB_++;});});}catch(e){}
-  var _SA_=(typeof SAISON2026!=='undefined')?SAISON2026:null,_rc0_=_COURSES_[0],_ph=(PHASES||[]).filter(function(p){return p.id===sc.phase;})[0];
+  var _SA_=(typeof SAISON_AN!=='undefined')?SAISON_AN:null,_rc0_=_COURSES_[0],_ph=(PHASES||[]).filter(function(p){return p.id===sc.phase;})[0];
   document.getElementById('hero-plan').innerHTML='<div class="ac">'
     +'<header class="ac-tete"><div class="ac-tete-l"><p class="ac-date">'+_acCap(_acJour(new Date(),true))+'</p>'
     +(_rc0_?'<span class="ac-puce or">'+_acEsc(_acCourtCourse(_rc0_))+' J-'+_rc0_.dn+'</span>':'')+'</div></header>'
@@ -1084,13 +1108,13 @@ function _ouvrirRecords(){
     Object.keys(SEANCES_BY_WEEK).forEach(function(w){
       (SEANCES_BY_WEEK[w]||[]).forEach(function(s){
         var r=s.realise;
-        if(r&&(r.pr||0)>0)S.push({d:s.date,t:s.titre||s.type,pr:r.pr,km:r.km,al:r.allure});});
+        if(r&&(r.pr||0)>0&&String(s.date||'').indexOf(_anAff()+'-')===0)S.push({d:s.date,t:s.titre||s.type,pr:r.pr,km:r.km,al:r.allure});});
     });
     /* seances d'avant la prepa (1er janvier -> 14 juin), releves Strava */
-    ((typeof SAISON2026!=='undefined'&&SAISON2026.pr_top_avant_plan)||[]).forEach(function(x){S.push({d:x.d,t:x.t,pr:x.pr,km:x.km,al:x.al});});
+    if(_anAff()===2026)((typeof SAISON_AN!=='undefined'&&SAISON_AN.pr_top_avant_plan)||[]).forEach(function(x){S.push({d:x.d,t:x.t,pr:x.pr,km:x.km,al:x.al});});
     S.sort(function(a,b){return b.pr-a.pr||(a.d<b.d?1:-1);});
   }catch(e){}
-  var total=S.reduce(function(a,x){return a+x.pr;},0)+((typeof SAISON2026!=='undefined'&&SAISON2026.pr_avant_plan)||0)-(((typeof SAISON2026!=='undefined'&&SAISON2026.pr_top_avant_plan)||[]).reduce(function(a,x){return a+x.pr;},0));
+  var total=S.reduce(function(a,x){return a+x.pr;},0)+(_anAff()===2026?(SAISON_AN.pr_avant_plan||0)-(SAISON_AN.pr_top_avant_plan||[]).reduce(function(a,x){return a+x.pr;},0):0);
   var top=S.slice(0,6).map(function(x){
     var dt=x.d?new Date(x.d+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'';
     return '<div class="rec-row"><span class="rec-row-n">'+x.pr+'</span>'
@@ -1100,7 +1124,7 @@ function _ouvrirRecords(){
   contenu.innerHTML='<div class="fiche-pad rec-wrap">'
     +'<div class="rec-hero"><div class="rec-hero-n">'+total+'</div><svg class="cel-trait cel-trait-rec" id="rec-burst" viewBox="0 0 120 8" aria-hidden="true"><path d="M3 5.5C40 1.5 80 1.5 117 5.5" pathLength="1"/></svg>'
     +'<div class="rec-hero-l">records personnels</div>'
-    +'<div class="rec-hero-s">battus depuis le 1er janvier</div></div>'
+    +'<div class="rec-hero-s">battus depuis le 1er janvier '+_anAff()+'</div></div>'
     +(refs?'<div class="rec-sec">Tes r\u00e9f\u00e9rences</div><div class="rec-refs">'+refs+'</div>':'')
     +(top?'<div class="rec-sec">Tes s\u00e9ances les plus prolifiques</div>'+top:'')
     +'<p class="rec-note">Un record Strava, c\u2019est ton meilleur temps sur un segment ou une distance. '
@@ -1248,14 +1272,14 @@ function calNav(d){calMonth.setMonth(calMonth.getMonth()+d);const w=document.get
 function hmIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function heatColor(km){if(!km)return 'h0';if(km<6)return 'h1';if(km<12)return 'h2';if(km<20)return 'h3';return 'h4';}
 function hmStats(){
-  const days=Object.keys(HEATMAP).sort();
+  const days=Object.keys(_hmAn()).sort();
   let best=0,cur=0,prev=null;
   days.forEach(iso=>{const d=new Date(iso+'T00:00:00');if(prev&&Math.round((d-prev)/86400000)===1)cur++;else cur=1;if(cur>best)best=cur;prev=d;});
-  const totalKm=(typeof SAISON2026!=='undefined'&&SAISON2026.km!=null)?SAISON2026.km:Object.values(HEATMAP).reduce((a,b)=>a+b,0); /* source unique : SAISON2026.km */
-  return 'Plus longue série : <strong>'+best+' jours</strong> · <strong>'+days.length+'</strong> jours courus · <strong>'+Math.round(totalKm)+' km</strong> en 2026';
+  const totalKm=SAISON_AN.km; /* source unique */
+  return 'Plus longue série : <strong>'+best+' jours</strong> · <strong>'+days.length+'</strong> jours courus · <strong>'+Math.round(totalKm)+' km</strong> en '+_anAff();
 }
 function renderHeatmap(){
-  const year=2026, jan1=new Date(year,0,1);
+  const year=_anAff(), jan1=new Date(year,0,1);
   const start=new Date(jan1); start.setDate(start.getDate()-((start.getDay()+6)%7));
   const todayISO=hmIso(new Date());
   const M=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'];
@@ -1285,17 +1309,19 @@ function hmPick(iso,km){
 }
 
 /* ===== Trophées & métaphores ===== */
+function _hS(t){return String(t||'').split(':').reduce(function(a,x){return a*60+(+x);},0);}
 function dashTotals(){
-  const S=(typeof SAISON2026!=='undefined')?SAISON2026:{km:0,elev:0};
-  const vals=Object.values(HEATMAP);
+  const S=(typeof SAISON_AN!=='undefined')?SAISON_AN:{km:0,elev:0};
+  const H=_hmAn(),vals=Object.values(H);
   const longest=vals.length?Math.max.apply(null,vals):0;
-  const active=Object.keys(HEATMAP).length;
-  const days=Object.keys(HEATMAP).sort();let best=0,cur=0,prev=null;
+  const active=Object.keys(H).length;
+  const days=Object.keys(H).sort();let best=0,cur=0,prev=null;
   days.forEach(iso=>{const d=new Date(iso+'T00:00:00');if(prev&&Math.round((d-prev)/86400000)===1)cur++;else cur=1;if(cur>best)best=cur;prev=d;});
   return {km:S.km,dplus:S.elev,longest:longest,active:active,streak:best};
 }
+function _anPrec(){var p=(SAISON_AN.precedentes||[]).slice(-1)[0];return p?' '+p.annee+' : '+_acNb(p.km)+' km, '+p.sorties+' sorties, '+_acNb(p.elev)+' m de D+.':'';}
 function renderTrophees(){
-  const t=dashTotals();
+  const t=dashTotals(),an=String(_anAff()),pal=PALMARES.filter(p=>p.date.slice(0,4)===an),mar=pal.filter(p=>p.type==='marathon').sort((a,b)=>_hS(a.temps)-_hS(b.temps))[0],nuit=pal.find(p=>p.type==='trail_nuit');
   const fmt=n=>Math.round(n).toLocaleString('fr-FR');
   const B=[
    {i:'course',n:'1 000 km',d:t.km>=1000,s:fmt(t.km)+' km'},
@@ -1303,13 +1329,13 @@ function renderTrophees(){
    {i:'chaussure',n:'Premier 30 km',d:t.longest>=30,s:Math.round(t.longest)+' km max'},
    {i:'serie',n:'Série 7 jours',d:t.streak>=7,s:t.streak+" jours d'affilée"},
    {i:'chrono',n:'100 jours courus',d:t.active>=100,s:t.active+' jours'},
-   {i:'drapeau',n:'Marathon bouclé',d:t.longest>=42,s:'MaraTrail'},
-   {i:'medaille',n:'Marathon < 3h45',d:false,s:'Nice · 8 nov'},
-   {i:'trail',n:'Trail de nuit',d:false,s:'SaintExpress · 28 nov'}
+   {i:'drapeau',n:'Marathon bouclé',d:!!mar,s:mar?mar.alias||mar.nom:'à venir'},
+   {i:'medaille',n:'Marathon < 3h45',d:!!mar&&_hS(mar.temps)<13500,s:mar?mar.temps+' au '+_fmtFR(mar.date):'à venir'},
+   {i:'trail',n:'Trail de nuit',d:!!nuit,s:nuit?nuit.alias||nuit.nom:'à venir'}
   ];
   const cards=B.map(b=>'<div class="tr-badge'+(b.d?' tr-on':'')+'"><div class="tr-i" aria-hidden="true">'+(b.i==='chaussure'?_acIco('chaussure',26):_wrIco(b.i).replace('width="40" height="40"','width="26" height="26"'))+'</div><div class="tr-n">'+b.n+'</div><div class="tr-s">'+b.s+'</div>'+(b.d?'<div class="tr-chk">✓</div>':'<div class="tr-lock" aria-label="À venir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>')+'</div>').join('');
   const maras=t.km/42.195, mb=t.dplus/4807, ev=t.dplus/8849;
-  const meta='<strong>'+fmt(t.km)+' km</strong> en 2026, soit <strong>'+maras.toFixed(0)+' marathons</strong> enchaînés.<br><strong>'+fmt(t.dplus)+' m</strong> de D+, soit <strong>'+mb.toFixed(1)+'× le Mont Blanc</strong> gravi ('+ev.toFixed(1)+"× l'Everest depuis la mer).";
+  const meta='<strong>'+fmt(t.km)+' km</strong> en '+_anAff()+', soit <strong>'+maras.toFixed(0)+' marathons</strong> enchaînés.<br><strong>'+fmt(t.dplus)+' m</strong> de D+, soit <strong>'+mb.toFixed(1)+'× le Mont Blanc</strong> gravi ('+ev.toFixed(1)+"× l'Everest depuis la mer).";
   return '<div class="tr-grid">'+cards+'</div><div class="tr-meta">'+meta+'</div>';
 }
 
@@ -1318,7 +1344,7 @@ const DASH_GROUPS=[
   {id:'cal',ic:'',t:"Aujourd'hui & calendrier"},
   {id:'coach',ic:'',t:'Analyse du coach'},
   {id:'annee',ic:'',t:'Année & trophées'},
-  {id:'saison',ic:'',t:'2026 en chiffres'},
+  {id:'saison',ic:'',t:'L\'année en chiffres'},
   {id:'charge',ic:'',t:'Charge & physiologie'},
   {id:'perf',ic:'',t:'Performances & objectifs'},
   {id:'profil',ic:'',t:'Profil & matériel'},
@@ -1342,7 +1368,8 @@ function jumpToWeek(num,instant){if(typeof _bbHold==='function')_bbHold(1400);if
   const y=el.getBoundingClientRect().top+window.scrollY-(abh+14);window.scrollTo({top:y,behavior:(instant||_reduceMotion())?'auto':'smooth'});
   el.classList.add('wk-flash');setTimeout(()=>el.classList.remove('wk-flash'),1700);}
 let _jumpFabIO=null;
-function _initJumpFabWatch(){
+function _bornesPlan(){var e=document.getElementById('plan-bornes'),n=SEMAINES.map(function(s){return s.num;}),a=Math.min.apply(null,n.concat(24)),f=SEMAINES[SEMAINES.length-1];if(!e)return;var d=function(w,j){var x=new Date(2026,2,9+(w-11)*7+j);return _AC_M[x.getMonth()]+' '+x.getFullYear();};e.textContent=_acCap(d(a,0))+' à '+d(f.num,6);}
+function _initJumpFabWatch(){_bornesPlan();
   // Le bouton "En cours" est disponible en permanence sur l'onglet Séances,
   // mais seulement si la semaine courante existe dans le plan (sinon il ne mènerait nulle part).
   const fab=document.getElementById('fab-jump-week');
@@ -1364,6 +1391,9 @@ function _riegel(km,t){return t*Math.pow(42.195/km,1.07);}
 function marathonEquiv(se){
   const r=se.realise;if(!r||(r.statut!=='fait'&&r.statut!=='partiel'))return null;
   if(r.hors_projection)return null;
+  /* un marathon couru est la meilleure référence : temps officiel du palmarès (Nice était ignoré) */
+  if(_nature(se)==='course'){const P=(typeof PALMARES!=='undefined'?PALMARES:[]).find(p=>p.date===se.date&&p.type==='marathon');
+    const q=P?String(P.temps).split(':').map(Number):null;return q&&q.length===3?{sec:q[0]*3600+q[1]*60+q[2],w:4,label:'Marathon couru',sub:P.temps}:null;}
   const t=se.type,sub=(se.metriques||{}).Type||'',pace=_pace2s(r.allure_travail||r.allure);
   if(t==='Test / recalibrage'){
     const km=parseFloat(String(r.km).replace(',','.'))||10;let tot=null;
@@ -1391,9 +1421,8 @@ function _syncProjection(){
   try{
     if(typeof marathonProjection!=='function'||typeof PROFIL==='undefined'||typeof PROJ==='undefined')return null;
     var P=marathonProjection(),mp=P.sec;
-    var obj=(typeof ALLURES_COURSE!=='undefined'?ALLURES_COURSE:[]).find(function(a){return /objectif/i.test(a.d);})||{d:'Marathon objectif',temps:PROFIL.cible_marathon||'3h45',allure:'5:20/km'};
     var rows=[['5 km',5],['10 km',10],['Semi 21,1 km',21.0975],['30 km',30]].map(function(r){var t=_projAt(P,r[1]);return{d:r[0],temps:'~'+_fmtT(t),allure:'~'+_paceKm(t,r[1])};});
-    rows.push(obj);rows.push({d:'Marathon projeté',temps:'~'+_s2hm(mp),allure:'~'+_paceKm(mp,42.195)});
+    rows.push({d:'Marathon projeté',temps:'~'+_s2hm(mp),allure:'~'+_paceKm(mp,42.195)});
     return {P:P,rows:rows};
   }catch(e){return null;}
 }
@@ -1404,29 +1433,28 @@ function renderCrystalBall(){
   const goalPos=clamp((goal-gmin)/(gmax-gmin)*100);
   const ahead=goal-P.sec;
   const ahMin=Math.round(Math.abs(ahead)/60);
-  const deltaTxt=ahead>=0?`<strong style="color:var(--ok-deux)">${ahMin} min d\u2019avance</strong> sur l\u2019objectif 3h45`
-    :`<strong style="color:var(--warn)">+${ahMin} min</strong> au-dessus de 3h45`;
-  const deltaShort=ahead>=0?`${ahMin} min d'avance sur l'objectif 3h45`:`${ahMin} min au-dessus de 3h45 — le bloc va combler l'écart`;
+  const deltaTxt=ahead>=0?`<strong style="color:var(--ok-deux)">${ahMin} min d\u2019avance</strong> sur ton marathon de Nice (3h45:26)`
+    :`<strong style="color:var(--warn)">+${ahMin} min</strong> de plus qu\u2019\u00e0 Nice (3h45:26)`;
   let clarte;
   if(P.n===0)clarte=`<div class="cb-clarte"><strong>Boule encore voilée.</strong> La projection part de ta forme actuelle (${PROJ.base_label}). Elle s'affinera à chaque séance qualité loguée — le <strong>test 10 km de la S31</strong> sera le premier gros recalibrage, puis chaque seuil et chaque séance d'allure marathon.</div>`;
-  else clarte=`<div class="cb-clarte"><strong>${P.n} séance${P.n>1?'s':''} qualité intégrée${P.n>1?'s':''}.</strong> Plus tu logues de qualité, plus la projection se précise.</div>`;
+  else clarte=`<div class="cb-clarte"><strong>${P.n} références intégrées.</strong> La projection s'affine à chaque séance de qualité et à chaque marathon couru.</div>`;
   const sources=P.n?`<div class="cb-src"><div class="cb-src-t">Ce qui nourrit la projection</div>${P.sources.map(s=>`<div class="cb-src-l"><span>${s.label}${s.sub?` · ${s.sub}`:''}</span><span class="cb-src-v">${_s2hm(s.sec)}</span></div>`).join('')}<div class="cb-src-l cb-src-base"><span>Forme de départ (référence)</span><span class="cb-src-v">${_s2hm(PROJ.base)}</span></div></div>`:'';
   const trend=P.trend.length>=2?`<div class="cb-trend"><div class="cb-src-t">Affinage de la projection séance après séance</div>${chartLine(P.trend.map(v=>v/60),{color:'#F4561D',h:120,fmtY:v=>_s2hm(v*60),baseline:goal/60,annotate:true})}</div>`:'';
   return `<div class="kpi cb">
-    <div class="cb-head"><span class="cb-orb"></span><div><div class="kpi-t" style="margin:0">Projection marathon — boule de cristal</div><div class="kpi-r" style="margin:2px 0 0">Temps projeté sur Nice, recalculé à chaque séance qualité loguée.</div></div></div>
+    <div class="cb-head"><span class="cb-orb"></span><div><div class="kpi-t" style="margin:0">Projection marathon — boule de cristal</div><div class="kpi-r" style="margin:2px 0 0">Ce que tu vaudrais sur marathon aujourd\'hui. Repère : ton temps de Nice, 3h45:26.</div></div></div>
     <div class="cb-big"><div class="cb-time">${_s2hm(P.sec)}</div><div class="cb-delta">${deltaTxt}</div></div>
     <div class="cb-gauge">
       <div class="cb-bar"><div class="cb-fill" style="width:${pos}%"></div>
-        <div class="cb-goal" style="left:${goalPos}%"><span>3h45</span></div>
+        <div class="cb-goal" style="left:${goalPos}%"><span>Nice</span></div>
         <div class="cb-needle" style="left:${pos}%"><span>${_s2hm(P.sec)}</span></div></div>
       <div class="cb-scale"><span>3h30</span><span>4h00</span></div>
     </div>
     ${clarte}${trend}${sources}
-    <div class="cb-method">Méthode : mélange pondéré de ta forme de départ et de tes séances qualité loguées — test 10 km via Riegel (exp. 1,07), allure marathon ×1,015, seuil 30 ×1,12 / seuil 60 ×1,06, projetés sur 42,195 km. Les séances récentes pèsent davantage.</div>
+    <div class="cb-method">Méthode : mélange pondéré de ta forme de départ, de ton marathon couru (poids le plus fort) et de tes séances de qualité — test 10 km via Riegel (exp. 1,07), allure marathon ×1,015, seuil 30 ×1,12 / seuil 60 ×1,06, projetés sur 42,195 km. Les séances récentes pèsent davantage.</div>
   </div>`;
 }
 function renderDash(){const el=document.getElementById('dash-contenu');const _SP=_syncProjection(),_PJ=_SP&&_SP.P;
-  const today=new Date();const _raceJ=function(d){const r=RACES.find(x=>x.dossier===d);return r?Math.max(0,_joursAvant(r.date)):'—';};const cd=[null,_raceJ('nice'),_raceJ('saintexpress')];
+  const today=new Date();const _av=RACES.filter(r=>_joursAvant(r.date)>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3),_pass=PALMARES.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
   const allSe=Object.values(SEANCES_BY_WEEK).flat();const total=allSe.length;
   const faites=allSe.filter(s=>s.realise&&(s.realise.statut==='fait'||s.realise.statut==='partiel')).length;
   const planKm=1947;
@@ -1446,7 +1474,7 @@ function renderDash(){const el=document.getElementById('dash-contenu');const _SP
 
   // Donut polarisation
   const pol=[{label:'Très facile',val:POLAR.tres_facile,color:'#bbf7d0'},{label:'EF facile',val:POLAR.ef,color:'#16a34a'},{label:'Zone grise',val:POLAR.gris,color:'#CA8A04'},{label:'Qualité',val:POLAR.qualite,color:'#DC2626'}];
-  const histKm=HIST.map(h=>h.km);const histRe=HIST.map(h=>h.re);const histLab=HIST.map(h=>h.sem);
+  const histKm=HIST.map(h=>h.km);const histRe=HIST.map(h=>h.re);const histLab=HIST.map(h=>semDate(h.sem));
 
   // Couleur ACWR
   const acwr=ACWR_DATA.acwr;const acwrCol=acwr>1.5?'#DC2626':acwr<0.8?'#F4561D':'#16a34a';
@@ -1473,14 +1501,14 @@ function renderDash(){const el=document.getElementById('dash-contenu');const _SP
     <div class="kpi-r">Ta répartition d'intensité réelle ${POLAR.periode||'sur les 6 derniers mois'} — le diagnostic central de ta préparation.</div>
     <div class="donut-wrap">${svgDonut(pol)}<div class="donut-leg">${pol.map(p=>`<div><i style="background:${p.color}"></i>${p.label} — <strong>${p.val}%</strong></div>`).join('')}</div></div>
     <div class="rev-coach" style="margin-top:14px">
-      <strong>Le verdict :</strong> ${POLAR.gris>=25?`${POLAR.gris}% de tes km en « zone grise » — ni assez lent pour récupérer, ni assez rapide pour progresser. C'est le problème n°1 à corriger.`:`${POLAR.gris}% seulement de tes km en « zone grise » : tes footings sont bien faciles. Le sujet à surveiller se déplace vers la tenue de l'allure sur les séances clés et en course.`}<br>${POLAR.methode?`<span style="font-size:var(--t-data);color:var(--texte-trois)">${POLAR.methode}</span>`:''}<br><br>
+      <strong>Le verdict :</strong> ${POLAR.gris>=25?`${POLAR.gris}% de tes km en « zone grise » — ni assez lent pour récupérer, ni assez rapide pour progresser. C'est le problème n°1 à corriger.`:`${POLAR.gris}% de tes km en « zone grise » : tes footings sont bien faciles. Garde ce dosage.`}<br>${POLAR.methode?`<span style="font-size:var(--t-data);color:var(--texte-trois)">${POLAR.methode}</span>`:''}<br><br>
       <strong>Tes 3 règles pour la prépa :</strong><br>
       ① <strong>Footings faciles : ≥ 6:00/km</strong>, sans négocier. Si tu accélères sans le vouloir, c'est le réflexe zone grise.<br>
       ② <strong>Qualité = 2 séances/semaine max</strong>, distinctes et délibérées (seuil, AM, côtes).<br>
       ③ <strong>Facile vraiment facile, dur vraiment dur</strong> — la polarisation, c'est ça.
     </div>
     <div style="margin-top:14px"><div class="kpi-t" style="font-size:.88rem;margin-bottom:10px">Journal du coach</div>
-    ${JOURNAL.map(j=>`<div class="jour-item"><div class="jour-h">${j.sem} — ${j.theme}</div><div class="jour-x">${j.texte}</div></div>`).join('')}</div>
+    ${JOURNAL.map(j=>`<div class="jour-item"><div class="jour-h">${semNom(j.sem)} — ${j.theme}</div><div class="jour-x">${j.texte}</div></div>`).join('')}</div>
   </div>
 
   </div></section>`+dgrpHead('annee','','Année & trophées')+`
@@ -1494,18 +1522,18 @@ function renderDash(){const el=document.getElementById('dash-contenu');const _SP
   </div>
   <!-- 0c. Trophees -->
   <div class="kpi">
-    <div class="kpi-t">Tes trophées 2026</div>
+    <div class="kpi-t">Tes trophées ${_anAff()}</div>
     ${renderTrophees()}
   </div>
-  </div></section>`+dgrpHead('saison','','2026 en chiffres')+`
+  </div></section>`+dgrpHead('saison','','L\'année en chiffres')+`
   <!-- 1. 2026 en chiffres (depuis le 1er janvier) -->
   <div class="kpi">
-    <div class="kpi-t">Ta saison 2026 en chiffres</div>
-    <div class="kpi-r">Depuis le 1er janvier 2026 · <strong>Run + Trail uniquement</strong>, aligné sur Strava (${SAISON2026.sorties} activités). Hikes et raquettes non inclus dans le compteur Strava running.</div>
+    <div class="kpi-t">Ton année ${_anAff()} en chiffres</div>
+    <div class="kpi-r">Depuis le 1er janvier ${_anAff()} · <strong>Run + Trail uniquement</strong>, aligné sur Strava (${SAISON_AN.sorties} activités). Randonnées, raquettes et vélo non comptés.${_anPrec()}</div>
     <div class="dash-stats" style="margin-bottom:18px">
-      <div class="dstat" style="--accent:#F4561D"><div class="dstat-l">Sorties</div><div class="dstat-v">${SAISON2026.sorties}</div><div class="dstat-s">en ${SAISON2026.mois} mois</div></div>
-      <div class="dstat" style="--accent:#16a34a"><div class="dstat-l">Kilométrage</div><div class="dstat-v">${SAISON2026.km}</div><div class="dstat-s">km parcourus</div></div>
-      <div class="dstat" style="--accent:#CA8A04"><div class="dstat-l">Dénivelé +</div><div class="dstat-v">${SAISON2026.elev.toLocaleString()}</div><div class="dstat-s">mètres</div></div>
+      <div class="dstat" style="--accent:#F4561D"><div class="dstat-l">Sorties</div><div class="dstat-v">${SAISON_AN.sorties}</div><div class="dstat-s">en ${SAISON_AN.mois} mois</div></div>
+      <div class="dstat" style="--accent:#16a34a"><div class="dstat-l">Kilométrage</div><div class="dstat-v">${SAISON_AN.km}</div><div class="dstat-s">km parcourus</div></div>
+      <div class="dstat" style="--accent:#CA8A04"><div class="dstat-l">Dénivelé +</div><div class="dstat-v">${SAISON_AN.elev.toLocaleString()}</div><div class="dstat-s">mètres</div></div>
       <div class="dstat" style="--accent:#F4561D"><div class="dstat-l">Prépa plan</div><div class="dstat-v">${faites}/${total}</div><div class="dstat-s">séances réalisées</div></div>
     </div>
     <div class="kpi-t" style="font-size:.88rem;margin-bottom:8px">Volume mensuel (km)</div>
@@ -1541,7 +1569,7 @@ function renderDash(){const el=document.getElementById('dash-contenu');const _SP
   </div>
 
   <!-- 5. Volume hebdo -->
-  <div class="kpi"><div class="kpi-t">Ton volume — historique 28 semaines</div><div class="kpi-r">Tes vraies semaines Strava. Le plan prend le relais à la S25.</div>${delta(histKm)} ${chartLine(histKm,{color:'#F4561D',labels:histLab,fmtY:v=>Math.round(v)+'km',annotate:true,h:150})}</div>
+  <div class="kpi"><div class="kpi-t">Ton volume, semaine par semaine</div><div class="kpi-r">Toutes tes semaines Strava depuis janvier 2026.</div>${delta(histKm)} ${chartLine(histKm,{color:'#F4561D',labels:histLab,fmtY:v=>Math.round(v)+'km',annotate:true,h:150})}</div>
 
   </div></section>`+dgrpHead('perf','','Performances & objectifs')+renderCrystalBall()+`
   <!-- 7. Allures d'entraînement -->
@@ -1550,19 +1578,19 @@ function renderDash(){const el=document.getElementById('dash-contenu');const _SP
   <!-- 8. Allures de course + records -->
   <div class="kpi">
     <div class="kpi-t">Performances & projections</div>
-    <div class="kpi-r">Meilleurs efforts réels depuis ton Strava · à comparer avec tes projections actuelles. Le semi Run In Lyon 2026 (1h52:30, couru malade) est ta référence de course ; la colonne « Projeté aujourd'hui » vient de la projection marathon en direct.</div>
+    <div class="kpi-r">Meilleurs efforts Strava, y compris pendant l'entraînement ; le marathon est ton temps officiel. « Récent » : les 26 dernières semaines. « Projeté » vient de la projection marathon en direct.</div>
     <table style="width:100%;border-collapse:collapse;font-size:.84rem">
       <thead><tr style="color:var(--texte-trois);font-size:var(--t-data);font-weight:800;text-transform:uppercase;letter-spacing:.06em">
         <th style="text-align:left;padding:8px 6px;border-bottom:1px solid var(--gris-clair)">Distance</th>
-        <th style="text-align:center;padding:8px 6px;border-bottom:1px solid var(--gris-clair)">Record / référence</th>
-        <th style="text-align:center;padding:8px 6px;border-bottom:1px solid var(--gris-clair)">Meilleur effort 2026</th>
-        <th style="text-align:right;padding:8px 6px;border-bottom:1px solid var(--gris-clair)">Projeté aujourd'hui</th>
+        <th style="text-align:center;padding:8px 6px;border-bottom:1px solid var(--gris-clair)">Record</th>
+        <th style="text-align:center;padding:8px 6px;border-bottom:1px solid var(--gris-clair)">Récent</th>
+        <th style="text-align:right;padding:8px 6px;border-bottom:1px solid var(--gris-clair)">Projeté</th>
       </tr></thead>
       <tbody>${RECORDS_PERF.map((r,i)=>`<tr style="border-bottom:1px solid var(--gris-clair)">
         <td style="padding:8px 6px;font-weight:800">${r.dist}</td>
         <td style="padding:8px 6px;text-align:center"><div style="font-weight:700">${r.temps_rec||'—'}</div><div style="font-size:var(--t-data);color:var(--texte-trois)">${r.record_sub}</div>${r.ref_course?`<div style="font-weight:700;margin-top:4px">${r.ref_course}</div><div style="font-size:var(--t-data);color:var(--texte-trois)">${r.ref_course_sub}</div>`:''}</td>
         <td style="padding:8px 6px;text-align:center"><div style="font-weight:700;color:var(--primary-deux)">${r.temps_act}</div><div style="font-size:var(--t-data);color:var(--texte-trois)">${r.actuel_sub}</div></td>
-        <td style="padding:8px 6px;text-align:right">${(function(){const km=({'5 km':5,'10 km':10,'Semi 21,1':21.0975})[r.dist];if(!_PJ||!km)return '<div style="font-weight:700">'+r.actuel+'</div>';const t=_projAt(_PJ,km);return '<div style="font-weight:700">'+_fmtT(t)+'</div><div style="font-size:var(--t-data);color:var(--texte-trois)">'+_paceKm(t,km)+'</div>';})()}</td>
+        <td style="padding:8px 6px;text-align:right">${(function(){const km=({'5 km':5,'10 km':10,'Semi 21,1':21.0975,'Marathon':42.195})[r.dist];if(!_PJ||!km)return '<div style="font-weight:700">'+r.actuel+'</div>';const t=_projAt(_PJ,km);return '<div style="font-weight:700">'+_fmtT(t)+'</div><div style="font-size:var(--t-data);color:var(--texte-trois)">'+_paceKm(t,km)+'</div>';})()}</td>
       </tr>`).join('')}</tbody>
     </table>
     <div style="margin-top:14px"><div class="kpi-t" style="font-size:.88rem;margin-bottom:8px">Allures de course estimées (Riegel)</div>
@@ -1572,23 +1600,14 @@ function renderDash(){const el=document.getElementById('dash-contenu');const _SP
   <!-- 9. Objectifs course -->
   <div class="kpi">
     <div class="kpi-t">Objectifs course</div>
-    <div class="kpi-r">Trois objectifs, trois logiques différentes.</div>
-    <div class="dash-stats">
-      <div class="dstat" style="--accent:#F4561D"><div class="dstat-l">Run In Lyon</div><div class="dstat-v">Fait ✓</div><div class="dstat-s">Semi 21,1 km · 4 oct. · test de discipline d'allure</div></div>
-      <div class="dstat" style="--accent:#CA8A04"><div class="dstat-l">J avant Nice</div><div class="dstat-v">J-${cd[1]}</div><div class="dstat-s">Marathon 8 nov. · objectif 3h45</div></div>
-      <div class="dstat" style="--accent:#F4561D"><div class="dstat-l">J avant SaintExpress</div><div class="dstat-v">J-${cd[2]}</div><div class="dstat-s">45 km night trail 28 nov.</div></div>
-    </div>
-    <div class="rec-grid" style="margin-top:12px">
-      <div class="rec"><div class="rec-v">3h45</div><div class="rec-l">Marathon objectif</div><div class="rec-s">Nice · 8 nov.</div></div>
-      <div class="rec"><div class="rec-v" style="font-size:1.15rem">${_PJ?'~'+_s2hm(_PJ.sec):'—'}</div><div class="rec-l">Marathon projeté</div><div class="rec-s">depuis ta forme actuelle</div></div>
-      <div class="rec"><div class="rec-v">Plaisir</div><div class="rec-l">SaintExpress 45 km</div><div class="rec-s">28 nov.</div></div>
-    </div>
-    <div class="rev-coach" style="margin-top:14px">La stratégie : <strong>cibler 3h45 (5:20/km)</strong> et laisser le corps aller chercher ${_PJ?'~'+_s2hm(_PJ.sec):'mieux'} si tout va bien le jour J. L'erreur classique sur un premier marathon avec objectif ambitieux = partir sur la projection et exploser aux 35 km. Ici on part prudent et on accélère si le corps l'autorise.</div>
+    <div class="kpi-r">Tes prochaines courses, puis tes derniers résultats.</div>
+    <div class="dash-stats">${_av.map(r=>`<div class="dstat" style="--accent:#F4561D"><div class="dstat-l">${_acEsc(_acCourtCourse(r))}</div><div class="dstat-v">J-${_joursAvant(r.date)}</div><div class="dstat-s">${_acEsc(_acCourseSous(r))}</div></div>`).join('')}</div>
+    <div class="rec-grid" style="margin-top:12px">${_pass.map(p=>`<div class="rec"><div class="rec-v">${_acEsc(p.temps)}</div><div class="rec-l">${_acEsc(p.alias||p.nom)}</div><div class="rec-s">${_fmtFR(p.date)} ${p.date.slice(0,4)}</div></div>`).join('')}</div>
   </div>
 
   </div></section>`+dgrpHead('profil','','Profil & matériel')+`
 <!-- 2. Profil de saison -->
-  <div class="kpi"><div class="kpi-t">Le profil de ta saison — plan S25→S53</div><div class="kpi-r">Ta périodisation vue comme une ascension : montée vers le pic 88 km (S42), la vallée USA, puis Nice et la SaintExpress. Touche un sommet pour ouvrir la semaine.</div>${svgMountain()}</div>
+  <div class="kpi"><div class="kpi-t">Le profil de ta saison</div><div class="kpi-r">Ta périodisation vue comme une ascension : le pic de 88 km avant Nice, la vallée USA, la SaintExpress, puis la saison 2027 jusqu'au Pilatrail. Touche un sommet pour ouvrir la semaine.</div>${svgMountain()}</div>
 
   
   <!-- 10. Chaussures -->
@@ -1671,7 +1690,7 @@ function rwOpen(id){rwCur=REWINDS.find(x=>x.id===id);if(!rwCur||!rwCur.slides)re
   try{localStorage.setItem('rw_seen',id);}catch(e){}}
 function rwNext(){if(!rwCur)return;if(rwIdx<rwCur.slides.length-1){rwIdx++;rwRender();}else rwClose();}
 function rwClose(){const o=document.getElementById('rwoverlay');if(o)o.classList.remove('on');document.body.style.overflow='';rwCur=null;}
-function rwAuto(){const last=REWINDS[REWINDS.length-1];if(!last)return;const d=new Date();if(d.getDay()!==1)return;/* 1 = lundi */const wk=isoWeek(d)+'-'+d.getFullYear();try{if(localStorage.getItem('rw_mon')===wk)return;localStorage.setItem('rw_mon',wk);}catch(e){}setTimeout(()=>rwOpen(last.id),900);}
+function rwAuto(){const last=REWINDS[REWINDS.length-1];if(!last)return;const d=new Date();if(d.getDay()!==1)return;/* 1 = lundi */const wk=semPlan(d)+'-plan';try{if(localStorage.getItem('rw_mon')===wk)return;localStorage.setItem('rw_mon',wk);}catch(e){}setTimeout(()=>rwOpen(last.id),900);}
 
 function dosProfilSVG(D,ac){
   const pts=D.profil_pts; if(!pts||!pts.length)return '';
@@ -2132,16 +2151,16 @@ function _replayClose(){if(_replayRAF)cancelAnimationFrame(_replayRAF);const ov=
 const _CK_HELP={
   profil:{t:'Profil de coureur',c:'#F4561D',body:`<p style="font-size:12px;color:var(--texte-trois)">Huit qualités notées sur 99, calculées uniquement sur tes séances réelles.</p>
     <p><strong>Comment lire.</strong> Plus une pointe s'éloigne du centre, plus tu es fort sur cette qualité. La forme du polygone raconte ton profil : un coureur complet a une forme régulière, un spécialiste a une forme allongée dans une direction.</p>
-    <p><strong>Les sept axes :</strong><br>
+    <p><strong>Les huit axes</strong>, calculés sur tes 26 dernières semaines :<br>
     <strong>Vitesse</strong> — ta meilleure pointe sur 30 secondes, mesurée sur tes séances de VMA.<br>
     <strong>Seuil</strong> — la meilleure allure tenue sur un bloc de seuil.<br>
     <strong>Endurance</strong> — ta plus longue sortie et ton volume hebdomadaire moyen sur 4 semaines.<br>
     <strong>Durabilité</strong> — ta capacité à tenir un effort sans que le coût cardiaque grimpe : c'est la médiane de tes découplages mesurés.<br>
-    <strong>Allure marathon</strong> — l'allure que tu produis à FC 148-162, hors séances de qualité. <strong>C'est l'axe le plus important pour Nice</strong> : il mesure directement ta capacité à produire l'allure cible au bon coût cardiaque.<br>
-    <strong>Montagne</strong> — le dénivelé encaissé, utile pour SaintExpress.<br>
-    <strong>Discipline d'allure</strong> — l'écart moyen entre l'allure que je te fixe et celle que tu produis. <strong>C'est le nouvel axe, et le plus prédictif pour Nice</strong> : les autres mesurent ce que tu peux faire, celui-ci mesure si tu tiens le chiffre annoncé. Un marathon n'explose pas par manque de capacité, mais parce qu'on refuse pas d'aller plus vite.<br>
+    <strong>Allure marathon</strong> — l'allure que tu produis à FC 148-162, hors séances de qualité : ta capacité à tenir cette allure sans que le cœur s'emballe.<br>
+    <strong>Montagne</strong> — ta plus grosse sortie en dénivelé et ton D+ cumulé. Le 99 correspond à 2 000 m en une sortie et 15 000 m en 26 semaines.<br>
+    <strong>Discipline d'allure</strong> — la part de tes km courus dans la cible prévue, à 5 secondes près, sur tes 8 dernières séances avec une allure cible.<br>
     <strong>Constance</strong> — ton assiduité (séances par semaine) et la régularité de ton volume.</p>
-    <p><strong>Deux lectures du même radar.</strong> Le <strong>profil général</strong> est la moyenne simple des sept axes. L'<strong>indice Nice</strong> les pondère selon leur importance pour le marathon : allure marathon 25 %, endurance 25 %, durabilité 20 %, seuil 15 %, constance 10 %, vitesse 5 % — et la montagne compte pour zéro, puisqu'elle n'aidera pas le 8 novembre.</p>
+    <p><strong>Deux lectures du même radar.</strong> Le <strong>profil général</strong> est la moyenne simple des huit axes. L'<strong>indice trail</strong> les pondère pour le LUT, le Pilatrail et la SaintéLyon : endurance 24 %, montagne 22 %, durabilité 18 %, constance 14 %, seuil 12 %, discipline 10 %. La vitesse pure et l'allure marathon ne pèsent pas.</p>
     <p><strong>L'échelle.</strong> Les bornes sont celles d'un coureur amateur : <strong>1 correspond à un débutant, 99 à un très bon amateur</strong>. Ce n'est volontairement pas une échelle élite — l'objectif est que la note bouge visiblement quand tu progresses, pas de te comparer à des professionnels.</p>
     <p><strong>Ce que ça n'est pas.</strong> Ni une prédiction de performance, ni une note de valeur. C'est une photo de tes qualités relatives à un instant donné, utile pour voir où concentrer le travail. Les axes reposant sur peu de séances (seuil, montagne) bougeront plus brutalement : regarde la tendance sur plusieurs semaines, pas la variation d'un jour à l'autre.</p>`},
   decoup:{t:'D\u00e9couplage cardiaque',c:'#F4561D',body:`<p style="font-size:12px;color:var(--texte-trois)">Est-ce que ta sortie t'a co\u00fbt\u00e9 plus cher \u00e0 la fin qu'au d\u00e9but ?</p>
@@ -2169,23 +2188,23 @@ const _CK_HELP={
     <p><strong>La correction température :</strong> ta FC de chaque séance est corrigée de la dérive thermique (~1 bpm par °C au-dessus de 15°C) grâce à la météo historique réelle de Lyon au jour et à l'heure de tes sorties (18h par défaut). Sans cette correction, la canicule ferait croire à une régression alors que ton moteur progresse.</p>
     <p><strong>Comment la lire :</strong> la tendance sur 4-8 semaines compte, pas les variations d'une semaine (sommeil, parcours, vent...). Une amélioration de 5-15 s/km par mois en phase de développement est un excellent rythme.</p>`},
   vo2:{t:'VO\u2082max estimé',c:'#F4561D',body:`<p>Le <strong>VO\u2082max</strong> est le débit maximal d'oxygène que ton corps peut consommer à l'effort, exprimé en <strong>ml/kg/min</strong>. C'est une mesure de ta <strong>cylindrée aérobie</strong> : plus il est élevé, plus ton moteur peut fournir d'énergie longtemps.</p>
-    <p>Ici il est <strong>estimé</strong> (pas mesuré en labo) à partir de tes vrais chronos, via la méthode <strong>VDOT de Jack Daniels</strong> — la référence en physiologie de la course. Les trois distances sont combinées, le 10 km pesant le plus (l'effort le plus fiable).</p>
+    <p>Ici il est <strong>estimé</strong> (pas mesuré en labo) à partir de tes vrais chronos, via la méthode <strong>VDOT de Jack Daniels</strong> — la référence en physiologie de la course. Les efforts des 26 dernières semaines sur 5 km, 10 km, semi et marathon sont combinés, le 10 km pesant le plus.</p>
     <div class="ch-rule"><div class="ch-dot" style="background:var(--gris)"></div><div><strong>35-42</strong> : coureur loisir régulier</div></div>
-    <div class="ch-rule"><div class="ch-dot" style="background:var(--primary)"></div><div><strong>42-48</strong> : bon niveau amateur confirmé \u2014 <em>tu es ici</em></div></div>
+    <div class="ch-rule"><div class="ch-dot" style="background:var(--primary)"></div><div><strong>42-48</strong> : bon niveau amateur confirmé</div></div>
     <div class="ch-rule"><div class="ch-dot" style="background:var(--ok)"></div><div><strong>48-55</strong> : coureur performant (clubs, bons classements)</div></div>
     <div class="ch-rule"><div class="ch-dot" style="background:var(--warn)"></div><div><strong>55-65+</strong> : niveau régional à élite</div></div>
     <p style="margin-top:12px"><strong>À retenir :</strong> le VO\u2082max est en partie génétique et bouge lentement. Pour ton marathon, ce qui compte le plus au quotidien c'est ton <strong>seuil</strong> et ta <strong>durabilité</strong>, qui progressent bien plus vite. Ton VO\u2082max ici sert de repère de potentiel \u2014 il montera si tu bats un chrono.</p>`},
   forme:{t:'Forme du jour',c:'#F4561D',body:`<p>La <strong>Forme du jour</strong> est un score de synthèse sur 100 qui résume ton état de préparation actuel, recalculé à chaque ouverture à partir de tes vraies séances loggées.</p>
-    <div class="ch-rule"><div class="ch-dot" style="background:var(--primary)"></div><div><strong>ACWR (30%)</strong> : équilibre entre ta charge récente et ta charge de fond. Le cœur du score.</div></div>
-    <div class="ch-rule"><div class="ch-dot" style="background:var(--ok)"></div><div><strong>Adhérence (25%)</strong> : régularité sur les 2 dernières semaines — as-tu fait ce qui était prévu ?</div></div>
-    <div class="ch-rule"><div class="ch-dot" style="background:var(--primary-deux)"></div><div><strong>Allure Z2 (25%)</strong> : progression de ton allure en endurance fondamentale, l'indicateur n°1 du moteur aérobie.</div></div>
-    <div class="ch-rule"><div class="ch-dot" style="background:var(--warn)"></div><div><strong>Fraîcheur (20%)</strong> : ta charge du moment, pour capter la fatigue accumulée.</div></div>
+    <div class="ch-rule"><div class="ch-dot" style="background:var(--primary)"></div><div><strong>Fraîcheur (35 %)</strong> : ta fatigue restante aujourd'hui, après tes dernières séances.</div></div>
+    <div class="ch-rule"><div class="ch-dot" style="background:var(--ok)"></div><div><strong>ACWR (25 %)</strong> : équilibre entre ta charge des 7 derniers jours et celle des 28 derniers.</div></div>
+    <div class="ch-rule"><div class="ch-dot" style="background:var(--primary-deux)"></div><div><strong>Adhérence (20 %)</strong> : la part des séances prévues que tu as faites sur les 2 dernières semaines.</div></div>
+    <div class="ch-rule"><div class="ch-dot" style="background:var(--warn)"></div><div><strong>Efficience (20 %)</strong> : ton allure par battement de cœur sur les sorties faciles. Sans sortie facile récente, son poids est réparti sur les trois autres.</div></div>
     <div class="ch-tip">Un score élevé = bon moment pour une séance qualité. Un score bas = privilégie la récup ou l'endurance facile.</div>`},
   pmc:{t:'PMC — Fitness · Fatigue · Forme',c:'#F4561D',body:`<p>Le <strong>Performance Management Chart</strong> (PMC) est le graphe fondamental du coaching de haut niveau — c'est ce qu'utilisent les entraîneurs TrainingPeaks. Il montre l'équilibre entre ta construction de forme et ta fatigue.</p>
     <div class="ch-rule"><div class="ch-dot" style="background:var(--primary)"></div><div><strong>CTL — Fitness</strong> : Charge chronique sur 42 jours. Représente ta forme physique accumulée. Monte lentement avec l'entraînement, descend lentement avec le repos.</div></div>
     <div class="ch-rule"><div class="ch-dot" style="background:var(--warn)"></div><div><strong>ATL — Fatigue (orange tirets)</strong> : Charge aiguë sur 7 jours. Réagit vite aux variations de charge. Monte rapidement après une grosse semaine, descend vite avec le repos.</div></div>
     <div class="ch-rule"><div class="ch-dot" style="background:var(--ok)"></div><div><strong>TSB — Forme (barres)</strong> : CTL − ATL. Positif = tu es frais, reposé. Négatif = tu accumules de la fatigue.</div></div>
-    <div class="ch-tip"><strong>Comment lire ce graphe pour Nice :</strong> La CTL doit monter progressivement jusqu'à octobre (pic prévu ~65-70), puis la TSB doit remonter en positif grâce au tapering J-21/J-14/J-7. Le jour de Nice, visée : CTL élevée + TSB entre +5 et +20 = pic de forme.</div>`},
+    <div class="ch-tip"><strong>Comment lire ce graphe :</strong> la CTL monte doucement pendant les blocs de charge, puis la TSB repasse en positif à l'affûtage. Le jour d'une course, vise une TSB entre +5 et +20. La valeur est calculée jour par jour depuis janvier 2026 : elle ne dépend pas du nombre de semaines affichées.</div>`},
   vol:{t:'Volume hebdomadaire',c:'#CA8A04',body:`<p>Kilomètres courus chaque semaine (barres colorées) comparés au volume planifié (barres grises en arrière-plan).</p>
     <div class="ch-rule"><div class="ch-dot" style="background:var(--warn)"></div><div><strong>Barre au-dessus du gris</strong> → tu as sur-performé. Vérifie que ce n'était pas au détriment de la qualité des séances.</div></div>
     <div class="ch-rule"><div class="ch-dot" style="background:var(--gris)"></div><div><strong>Barre en dessous du gris</strong> → semaine incomplète. Normal pendant les allègements ou après une course.</div></div>
@@ -2205,7 +2224,7 @@ const _CK_HELP={
     <div class="ch-rule"><div class="ch-dot" style="background:var(--primary)"></div><div><strong>Semaine route pure</strong> → D+ ≈ 30–80 m (variation naturelle du terrain)</div></div>
     <div class="ch-rule"><div class="ch-dot" style="background:var(--primary)"></div><div><strong>Semaine trail légère</strong> → D+ 200–500 m</div></div>
     <div class="ch-rule"><div class="ch-dot" style="background:var(--warn)"></div><div><strong>Semaine spécifique trail</strong> → D+ 600–1000 m</div></div>
-    <div class="ch-tip">Pour la Déraille (+901m) et SaintExpress, le D+ hebdo doit idéalement atteindre 500–800m dans les 4 semaines précédentes. Ce graphe permet de vérifier que la spécificité trail est bien intégrée.</div>`},
+    <div class="ch-tip">Avant un trail, le D+ hebdo doit idéalement atteindre 500 à 800 m dans les 4 semaines précédentes. Ce graphe permet de vérifier que la spécificité trail est bien intégrée.</div>`},
   z2:{t:'Z2 pace — Allure EF',c:'#F4561D',body:`<p>Allure moyenne de tes footings faciles semaine par semaine. C'est <strong>l'indicateur fondamental</strong> du développement aérobie.</p>
     <p>La Zone 2 = effort où tu peux tenir une conversation. FC entre 134 et 154 bpm pour toi (zone Z2) ; sur un footing, vise 150 maximum.</p>
     <div class="ch-rule"><div class="ch-dot" style="background:var(--primary)"></div><div><strong>Courbe descendante</strong> (allure plus rapide) = ta forme aérobie progresse. Tu vas plus vite sans travailler plus fort.</div></div>
@@ -2219,7 +2238,7 @@ const _CK_HELP={
     <div class="ch-tip">Ce graphe te dit si tes sorties longues sont vraiment "faciles" ou si ton cœur souffre en fin de sortie sans que tu le ressentes. Un découplage élevé en canicule est normal — c'est pour ça qu'on court avant 8h30.</div>`},
   pace:{t:'Progression allure par type',c:'#16a34a',body:`<p>3 courbes d'allure sur la fenêtre sélectionnée — footings faciles (EF), allure marathon (AM) et seuil. Permet de voir si tu progresses sur tous les registres.</p>
     <div class="ch-rule"><div class="ch-dot" style="background:var(--ok)"></div><div><strong>EF</strong> → Allure Z2, footing facile. Doit descendre progressivement toute la saison.</div></div>
-    <div class="ch-rule"><div class="ch-dot" style="background:var(--primary)"></div><div><strong>AM</strong> → Allure marathon cible. Doit converger vers 5:20/km pour Nice (objectif 3h45).</div></div>
+    <div class="ch-rule"><div class="ch-dot" style="background:var(--primary)"></div><div><strong>AM</strong> → Allure marathon cible. Ton repère : 5:21/km, tenus à Nice.</div></div>
     <div class="ch-rule"><div class="ch-dot" style="background:var(--warn)"></div><div><strong>Seuil</strong> → Allure séance AM ou tempo. Reflète ta capacité lactique.</div></div>
     <div class="ch-tip">Glisse le doigt sur le graphe pour voir les 3 valeurs simultanément. L'écart entre EF et seuil = ton amplitude de vitesse. Plus il est grand, meilleur est ton profil de coureur.</div>`},
   fc:{t:'Répartition par intensité',c:'#DC2626',body:`<p>Part de ton <strong>temps de course</strong> passée dans chaque zone d'intensité, sur la fenêtre sélectionnée. C'est la photo de la structure de ton entraînement.</p>
@@ -2468,10 +2487,10 @@ function _wrappedData(){
     if(s.realise&&(s.realise.statut==='fait'||s.realise.statut==='partiel'))done.push(s);
   }));
   const km=Math.round(done.reduce((a,s)=>a+(s.realise.km||0),0));
-  let dplus=0;done.forEach(s=>{const m=(s.realise.commentaire||'').match(/D\+\s*(\d+)\s*m/);if(m)dplus+=+m[1];});
+  const dplus=Math.round(done.reduce((a,s)=>a+(s.realise.elevation_gain||0),0));
   const longest=done.reduce((mx,s)=>(s.realise.km||0)>mx.km?{km:s.realise.km,titre:s.titre}:mx,{km:0,titre:''});
   const pr=done.reduce((a,s)=>a+(parseInt(s.realise.pr,10)||0),0);
-  let min=0;done.forEach(s=>{const t=s.realise.temps||'';const h=t.match(/(\d+)h(\d+)/);const m2=t.match(/(\d+)\s*min/);if(h)min+=(+h[1])*60+(+h[2]);else if(m2)min+=+m2[1];});
+  let min=0;done.forEach(s=>{if(s.realise.km>0)min+=_sessionMin(s.realise.temps)||0;});
   const streak=(typeof _computeStreak==='function')?_computeStreak():0;
   /* « sortie » = seance courue avec kilometrage : meme definition que le compteur de l'accueil (les seances de PPG ou de mobilite ne comptent pas) */
   return {n:done.filter(function(s){return s.realise.km>0;}).length,km:km,dplus:dplus,longest:longest,pr:pr,heures:Math.round(min/60),streak:streak};
@@ -2480,19 +2499,21 @@ function _wrIco(n){var P={course:'<path d="M3 16.5h15.5a2.5 2.5 0 0 0 2.5-2.5c0-
   route:'<path d="M4 20 9 4M20 20 15 4M12 6v2M12 11v2M12 16v2"/>',trail:'<path d="m3 20 6.5-11 4 6.5 2.5-3.5L21 20z"/>',chrono:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/>',
   medaille:'<circle cx="12" cy="15" r="5.5"/><path d="M8.5 10.5 6 3h4l2 4 2-4h4l-2.5 7.5"/>',serie:'<path d="M12 21c4 0 6.5-2.6 6.5-6.2 0-3.4-2.4-5.3-3.5-8.3-.7 2-1.8 3-3 3.6C12.6 7.4 11.4 4.6 9 3c.4 3.5-3.5 5.6-3.5 10.2C5.5 18.1 8.2 21 12 21z"/>',
   drapeau:'<path d="M5 21V4"/><path d="M5 4h11l-2 3 2 3H5"/>'};return '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(P[n]||'')+'</svg>';}
+function _wrFin(){var c=(RACES||[]).filter(function(r){return _joursAvant(r.date)>0;}).sort(function(a,b){return a.date.localeCompare(b.date);})[0];
+  return {bg:'',ico:'drapeau',big:c?_acEsc(_acCourtCourse(c)):'À suivre',unit:'',sub:c?'Prochain chapitre : '+_acEsc(_acNomCourse(c))+', dans '+_joursAvant(c.date)+' jours.':'À toi de choisir le prochain chapitre.',isFinal:true};}
 function openWrapped(){
   const d=_wrappedData();
   const eiffel=(d.dplus/330).toFixed(1); // Tour Eiffel = 330m
   const paris=Math.round(d.km/2.4); // longueur approx d'un tour du périph parisien ~35km... on prend un repère parlant: distance Lyon->? Simplifions: équiv. en % d'un marathon
   const marathons=(d.km/42.195).toFixed(1);
   const cards=[
-    {bg:'',ico:'course',big:d.n,unit:'sorties',sub:'C\u2019est parti pour ta saison en chiffres, depuis la S24'},
+    {bg:'',ico:'course',big:d.n,unit:'sorties',sub:'C\u2019est parti pour ta saison en chiffres, depuis juin 2026'},
     {bg:'',ico:'route',big:d.km,unit:'km parcourus',sub:'Soit '+marathons+' marathons bout \u00e0 bout'},
     {bg:'',ico:'trail',big:d.dplus,unit:'m\u00e8tres de D+',sub:eiffel+'\u00d7 la Tour Eiffel, grimp\u00e9s avec les jambes'},
     {bg:'',ico:'chrono',big:d.heures,unit:'heures d\u2019effort',sub:'De transpiration bien plac\u00e9e'},
     {bg:'',ico:'medaille',big:d.pr,unit:'records battus',sub:'Des segments et des perfos qui tombent'},
     {bg:'',ico:'serie',big:d.streak,unit:'semaines d\u2019affil\u00e9e',sub:'La r\u00e9gularit\u00e9, ton vrai super-pouvoir'},
-    {bg:'',ico:'drapeau',big:'Nice',unit:'',sub:'Prochain chapitre : 3h45 au Marathon de Nice. On y va.',isFinal:true}
+    _wrFin()
   ];
   let idx=0;
   const old=document.getElementById('wrapped-ov');if(old)old.remove();
@@ -2626,14 +2647,23 @@ const _CK={
 };;
 let _ckWin=8;
 /* PMC — Performance Management Chart (Sprint C) */
+/* CTL (42 jours) et ATL (7 jours) calculées JOUR PAR JOUR depuis janvier 2026, puis lues à la fin de chaque semaine
+   affichée. Avant (audit du 31/12/2026) : le calcul repartait de la première semaine de la fenêtre, et la même
+   fitness valait 42, 47, 35 ou 61 selon le bouton choisi. */
+function _pmcJours(){
+  const J=864e5,lun0=new Date(2025,11,29),auj=new Date();auj.setHours(0,0,0,0);
+  const n=Math.round((auj-lun0)/J)+1,re=new Array(Math.max(n,1)).fill(0),premSem=Math.min.apply(null,Object.keys(SEANCES_BY_WEEK).map(Number));
+  (HIST||[]).forEach(h=>{const w=+String(h.sem).slice(1);if(w<premSem)for(let d=0;d<7;d++){const i=(w-1)*7+d;if(i<n)re[i]=h.re/7;}});
+  Object.values(SEANCES_BY_WEEK).flat().forEach(s=>{if(!_estCourue(s)||!s.date)return;const i=Math.round((new Date(s.date+'T00:00:00')-lun0)/J);if(i>=0&&i<n)re[i]+=_reFromSeance(s);});
+  let c=re.slice(0,28).reduce((a,b)=>a+b,0)/28,a=c;const out=[];
+  re.forEach(x=>{c+=(x-c)/42;a+=(x-a)/7;out.push([c,a]);});
+  return out;
+}
 function _pmcCompute(win){
   const re=_CK.RE[win];if(!re)return[];
-  const aC=1-Math.exp(-7/42),aA=1-Math.exp(-7/7);
-  let ctl=re.v[0]/7,atl=re.v[0]/7;
-  return re.v.map((v,i)=>{
-    const d=v/7;if(i>0){ctl=(1-aC)*ctl+aC*d;atl=(1-aA)*atl+aA*d;}
-    return{wk:re.w[i],ctl:+ctl.toFixed(1),atl:+atl.toFixed(1),tsb:+(ctl-atl).toFixed(1)};
-  });
+  const j=_pmcJours();
+  return re.w.map(l=>{const w=+String(l).replace('S',''),v=j[Math.max(0,Math.min(j.length-1,(w-1)*7+6))],ctl=+v[0].toFixed(1),atl=+v[1].toFixed(1);
+    return{wk:l,ctl:ctl,atl:atl,tsb:+(ctl-atl).toFixed(1)};});
 }
 function _pmcRender(win){
   const data=_pmcCompute(win);if(!data.length)return;
@@ -2649,7 +2679,7 @@ function _pmcRender(win){
   const zy=(pt+ch/2).toFixed(1);
   const cP='M'+data.map((d,i)=>`${xS(i).toFixed(1)},${yS(d.ctl).toFixed(1)}`).join('L');
   const aP='M'+data.map((d,i)=>`${xS(i).toFixed(1)},${yS(d.atl).toFixed(1)}`).join('L');
-  const lbls=data.map((d,i)=>(i===0||i===n-1||i===Math.floor(n/2))?`<text x="${xS(i).toFixed(1)}" y="${H-2}" text-anchor="middle" font-size="11" fill="#6B6B74">${d.wk}</text>`:'').join('');
+  const lbls=data.map((d,i)=>(i===0||i===n-1||i===Math.floor(n/2))?`<text x="${xS(i).toFixed(1)}" y="${H-2}" text-anchor="middle" font-size="11" fill="#6B6B74">${semDate(d.wk)}</text>`:'').join('');
   const last=data[n-1];
   const endLbls=`<text x="${(pl+cw+3).toFixed(1)}" y="${yS(last.ctl).toFixed(1)}" font-size="11" fill="#C2410C">${last.ctl.toFixed(0)}</text><text x="${(pl+cw+3).toFixed(1)}" y="${yS(last.atl).toFixed(1)}" font-size="11" fill="#8F5A07">${last.atl.toFixed(0)}</text><text x="${(pl+cw+3).toFixed(1)}" y="${tS(last.tsb).toFixed(1)}" font-size="11" fill="${last.tsb>=0?'#166534':'#B91C1C'}">${last.tsb>=0?'+':''}${last.tsb.toFixed(0)}</text>`;
   svg.innerHTML=`${bars}<line x1="${pl}" y1="${zy}" x2="${pl+cw}" y2="${zy}" stroke="rgba(107,107,116,.3)" stroke-dasharray="3,3" stroke-width="1"/><path d="${cP}" stroke="#F4561D" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="${aP}" stroke="#CA8A04" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="4,2"/>${lbls}${endLbls}`;
@@ -2659,7 +2689,7 @@ function _pmcRender(win){
   const s=document.getElementById('ckPMC-sub');if(s)s.textContent=`Fitness ${last.ctl.toFixed(0)} · Fatigue ${last.atl.toFixed(0)} · Forme ${last.tsb>=0?'+':''}${last.tsb.toFixed(0)}`;
 }
 function _ckSmin(s){if(s==null)return'—';const m=Math.floor(s/60),x=Math.round(s%60);return m+':'+(x<10?'0':'')+x;}
-function _ckXL(id,weeks){const el=document.getElementById(id);if(!el)return;el.innerHTML='';const n=weeks.length;const show=n<=4?weeks.map((_,i)=>i):[0,Math.floor(n/3),Math.floor(2*n/3),n-1];weeks.forEach((wk,i)=>{const sp=document.createElement('span');sp.textContent=show.includes(i)?wk:'';el.appendChild(sp);});}
+function _ckXL(id,weeks){const el=document.getElementById(id);if(!el)return;el.innerHTML='';const n=weeks.length;const show=n<=4?weeks.map((_,i)=>i):[0,Math.floor(n/3),Math.floor(2*n/3),n-1];weeks.forEach((wk,i)=>{const sp=document.createElement('span');sp.textContent=show.includes(i)?(/^S\d+$/.test(wk)?semDate(wk):wk):'';el.appendChild(sp);});}
 function _ckBar(svgId,wrapId,ttId,xlId,data,opt){
   opt=opt||{};const H=opt.h||90,n=data.w.length,gap=300/n,bw=gap*0.6;
   const vals=data.v||data.a;const mx=Math.max(...vals.filter(x=>x!=null),(data.p?Math.max(...data.p):0));
@@ -2722,7 +2752,7 @@ function _ckLine(svgId,wrapId,ttId,xlId,weeks,series,fmt,opt){
     const rect=svg.getBoundingClientRect();const rel=(cx-rect.left)/rect.width*300;
     let idx=Math.round((rel-10)/((300-20)/Math.max(1,n-1)));idx=Math.max(0,Math.min(n-1,idx));
     const sx=xs[idx];document.getElementById(svgId+'sc').setAttribute('x1',sx);document.getElementById(svgId+'sc').setAttribute('x2',sx);document.getElementById(svgId+'sc').setAttribute('opacity','1');
-    let html=`<div style="font-size:var(--t-data);color:var(--texte-trois)">${weeks[idx]}</div>`;
+    let html=`<div style="font-size:var(--t-data);color:var(--texte-trois)">Semaine du ${semDate(weeks[idx])}</div>`;
     series.forEach((s,si)=>{const v=s.v[idx];const dot=document.getElementById(svgId+'dt'+si);
       if(v==null){dot.setAttribute('opacity','0');return;}
       dot.setAttribute('cx',sx);dot.setAttribute('cy',ym(v));dot.setAttribute('opacity','1');
@@ -2965,9 +2995,8 @@ function debugCockpit(opt){
     if(has){var end=new Date(mon1.getTime()+((w-1)*7+6)*DAY);if(end>today)end=today;var a7=0,a28=0;
       faites.forEach(function(x){if(!x.s.date)return;var j=Math.round((end-new Date(x.s.date+'T00:00:00'))/DAY);if(j<0)return;if(j<=6)a7+=reOf(x.s);if(j<=27)a28+=reOf(x.s);});
       chk('ACWR S'+w,_CK.ACWR[12].v[i],a28>0?+(a7/(a28/4)).toFixed(2):null);}
-    /* allure facile : FC moyenne <= 154, sinon la seance n'est pas facile */
-    var fac=rs.filter(function(x){var s=x.s,r=s.realise,t=((s.type||'')+' '+(s.titre||'')).toLowerCase();
-      return paceOf(r.allure)&&(s.cat==='EF'||s.cat==='ef'||/\bef\b|footing|a[ée]robie|r[ée]cup/.test(t))&&!/seuil|vma|tempo|fractionn|c[ôo]tes|sp[ée]cifique|vitesse|intervalle/.test(t)&&!(r.fc_moy&&r.fc_moy>154);})
+    /* allure facile : définition unique (_facileRoute) */
+    var fac=rs.filter(function(x){return _facileRoute(x.s);})
       .map(function(x){return paceOf(x.s.realise.allure);});
     chk('Allure facile S'+w,_CK.Z2[12].v[i],fac.length?Math.round(med(fac)):null,1);
     chk('Allure facile (graphe type) S'+w,_CK.PACE[12].ef[i],fac.length?Math.round(med(fac)):null,1);
@@ -2975,7 +3004,7 @@ function debugCockpit(opt){
   /* --- 3. Zones FC (fenetre 12) --- */
   var Z={Z1:0,Z2:0,Z3:0,'Z4+':0},tot=0;
   faites.forEach(function(x){if(W.indexOf(x.wk)<0)return;var r=x.s.realise,m=minOf(r.temps);if(!r.fc_moy||!m)return;
-    var z=r.fc_moy<134?'Z1':r.fc_moy<154?'Z2':r.fc_moy<167?'Z3':'Z4+';Z[z]+=m;tot+=m;});
+    var z=r.fc_moy<134?'Z1':r.fc_moy<=154?'Z2':r.fc_moy<=167?'Z3':'Z4+';Z[z]+=m;tot+=m;});
   if(tot&&_CK.FCZ&&_CK.FCZ[12])['Z1','Z2','Z3','Z4+'].forEach(function(k,i){chk('Zone '+k+' (12 sem.)',_CK.FCZ[12][i][2],Math.round(Z[k]/tot*100),1);});
   /* --- 4. Fraicheur (fatigue sRPE) --- */
   var ss=faites.filter(function(x){return x.s.date;}).map(function(x){var r=x.s.realise,m=minOf(r.temps);
@@ -2988,8 +3017,8 @@ function debugCockpit(opt){
     if(capEl){var cb=capEl.querySelectorAll('b');
       var ckm=0,cpr=0,cdp=0,cw={};faites.forEach(function(x){var r=x.s.realise;ckm+=r.km;cw[x.wk]=1;});
       all.forEach(function(x){var r=x.s.realise;if(r&&(r.statut==='fait'||r.statut==='partiel')){cpr+=(r.pr||0);cdp+=(r.elevation_gain||0);}});
-      var SA=(typeof SAISON2026!=='undefined')?SAISON2026:null;
-      chk('Capital : km en 2026',+cb[0].textContent,SA?Math.round(SA.km):Math.round(ckm),0.5);
+      var SA=(typeof SAISON_AN!=='undefined')?SAISON_AN:null;
+      chk('Capital : km de l\'annee',+cb[0].textContent,SA?Math.round(SA.km):Math.round(ckm),0.5);
       chk('Capital : records',parseInt(cb[1].textContent,10),cpr+((SA&&SA.pr_avant_plan)||0),0);
       chk('Capital : sorties',parseInt(cb[2].textContent,10),SA?SA.sorties:Object.keys(cw).length,0);
       var ev=document.querySelector('.cap-recit-2 strong');
@@ -3010,7 +3039,7 @@ function debugCockpit(opt){
     if(ad>14)alerte('Derive cardiaque (decouplage) : derniere valeur du '+dc[dc.length-1]+' ('+ad+' jours) — les seances plus recentes n\'ont pas ete analysees, la carte « Derniere sortie analysee » est perimee.');}
   else alerte('Aucun decouplage enregistre.');
   var nb=faites.length;var elS=document.querySelector('.acc-stat .av');
-  if(typeof SAISON2026!=='undefined')alerte('Info : SAISON2026 = '+SAISON2026.sorties+' sorties / '+SAISON2026.km+' km (source Strava, instantane du build) ; plan = '+nb+' sorties logguees.');
+  if(typeof SAISON_AN!=='undefined')alerte('Info : SAISON_AN = '+SAISON_AN.sorties+' sorties / '+SAISON_AN.km+' km (source Strava, instantane du build) ; plan = '+nb+' sorties logguees.');
   if(typeof console!=='undefined'){
     console.log('%cdebugCockpit : '+(out.ok?'OK':out.ecarts.length+' ECART(S)')+' · '+out.controles.length+' controles · '+out.alertes.length+' alerte(s)','font-weight:bold;color:'+(out.ok?'#16a34a':'#DC2626'));
     if(out.ecarts.length&&console.table)console.table(out.ecarts);
@@ -3030,7 +3059,7 @@ function _vo2Reveal(force){
   if(v.vo2>=55)qual='niveau performant';else if(v.vo2>=48)qual='très bon niveau';else if(v.vo2>=42)qual='bon niveau amateur';else if(v.vo2>=38)qual='coureur régulier';else qual='en construction';
   let maraStr='';
   if(v.vo2>=46)maraStr='~3h20-3h35';else if(v.vo2>=42)maraStr='~3h35-3h50';else if(v.vo2>=38)maraStr='~3h50-4h10';else maraStr='~4h10+';
-  const footHTML=`<div class="vo2-range">fourchette ${v.lo}\u2013${v.hi} · profil ${v.profil}</div><div class="vo2-qual">${qual} · marathon théorique ${maraStr}</div>`;
+  const footHTML=`<div class="vo2-range">fourchette ${v.lo}\u2013${v.hi} · profil ${v.profil}</div><div class="vo2-qual">${qual}</div>`;
   if(reduce){
     arc.style.strokeDashoffset=LEN*(1-frac);val.textContent=v.vo2;foot.innerHTML=footHTML;return;
   }
@@ -3051,20 +3080,9 @@ function _effSessions(){
   const out=[];
   function paceMin(p){const m=/(\d+):(\d+)\s*\/km/.exec(p||'');return m?(+m[1]+ +m[2]/60):null;}
   Object.entries(SEANCES_BY_WEEK).forEach(([wk,ss])=>ss.forEach(s=>{
-    const r=s.realise||{};
-    if(r.statut!=='fait'||s.sport==='Trail')return;
-    // Exclure les séances de qualité : leur allure rapide n'a rien à voir avec l'aisance aérobie EF
-    const t=((s.type||'')+' '+(s.titre||'')).toLowerCase();
-    if(/seuil|vma|tempo|fractionn|intervalle|sp[ée]cifique|allure marathon|c[ôo]tes|vitesse|fartlek/.test(t))return;
-    const pace=paceMin(r.allure),fc=r.fc_moy;
-    if(!pace||!fc||fc>=162||!s.date)return;
-    // Garde-fou : une vraie séance EF ne descend pas sous ~4:45/km à FC<162 (sinon reliquat de qualité)
-    if(pace<4.75)return;
-    // Non comparables a une sortie facile sur le plat : fort denivele (>= 15 m/km), course-marche, allure de marche
-    const km=parseFloat(String(r.km).replace(',','.'))||0;
-    if(km>0&&(r.elevation_gain||0)/km>=15)return;
-    if(/run\/marche|course[- ]marche|run\s*&\s*walk|marche/i.test((s.titre||'')+' '+(s.type||'')))return;
-    if(pace>7.5)return;
+    if(!_facileRoute(s)||!s.date)return; /* définition unique du socle */
+    const r=s.realise,pace=paceMin(r.allure),fc=r.fc_moy;
+    if(!pace)return;
     out.push({wk:+wk,date:s.date,pace:pace,fc:fc,temp:r.temp||null});
   }));
   try{(S24R.runs||[]).forEach(run=>{
@@ -3125,16 +3143,16 @@ async function _effRender(){
   const ref=series.length>=4?series[series.length-4]:series[0];
   function pace145(ef){const p=1000/(ef*145);return Math.floor(p)+':'+String(Math.round((p%1)*60)).padStart(2,'0');}
   const deltaSec=Math.round((1000/(ref.ef*145)-1000/(cur.ef*145))*60);
-  const deltaTxt=deltaSec>3?`▲ ${deltaSec} s/km gagnées à effort égal depuis S${ref.wk}`:deltaSec<-3?`▼ ${-deltaSec} s/km perdues depuis S${ref.wk} (fatigue ou données bruitées)`:`stable depuis S${ref.wk}`;
+  const deltaTxt=deltaSec>3?`▲ ${deltaSec} s/km gagnées à effort égal depuis la semaine du ${semDate(ref.wk)}`:deltaSec<-3?`▼ ${-deltaSec} s/km perdues depuis la semaine du ${semDate(ref.wk)} (fatigue ou données bruitées)`:`stable depuis la semaine du ${semDate(ref.wk)}`;
   const deltaCol=deltaSec>3?'#16a34a':deltaSec<-3?'#CA8A04':'var(--texte-trois)';
   // sparkline
   const efs=series.map(s=>s.ef),mn=Math.min(...efs),mx=Math.max(...efs),rg=(mx-mn)||1;
   const W=280,H=44;
   const pts=series.map((s,i)=>`${(i/(series.length-1))*W},${H-4-((s.ef-mn)/rg)*(H-10)}`).join(' ');
   el.innerHTML=`
-    <div class="eff-main"><span class="eff-val">${pace145(cur.ef)}<span class="eff-unit">/km</span></span><span class="eff-lbl">à 145 bpm cette semaine</span></div>
+    <div class="eff-main"><span class="eff-val">${pace145(cur.ef)}<span class="eff-unit">/km</span></span><span class="eff-lbl">à 145 bpm, semaine du ${semDate(cur.wk)}</span></div>
     <svg viewBox="0 0 ${W} ${H}" class="eff-spark"><polyline points="${pts}" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/><circle cx="${W}" cy="${H-4-((cur.ef-mn)/rg)*(H-10)}" r="3.5" fill="var(--primary)"/></svg>
-    <div class="eff-weeks">${series.map(s=>'S'+s.wk).join(' · ')}</div>
+    <div class="eff-weeks">${series.length} semaines avec une sortie facile, du ${semDate(series[0].wk)} au ${semDate(cur.wk)}</div>
     <div class="eff-delta" style="color:${_tc(deltaCol)}">${deltaTxt}</div>
     ${corrected?'':'<div class="eff-warn">Météo historique indisponible — courbe non corrigée de la chaleur, à lire avec prudence.</div>'}`;
 }
@@ -3276,20 +3294,16 @@ function _profilNote(v,pire,mieux){
   return Math.max(1,Math.min(99,Math.round((v-pire)/(mieux-pire)*99)));
 }
 function _profilPaceS(a){var m=/(\d+):(\d+)/.exec(a||'');return m?(+m[1])*60+(+m[2]):null;}
-function _profilEstQualite(s){
-  var t=((s.type||'')+' '+(s.titre||'')).toLowerCase();
-  return /seuil|vma|vitesse|fractionn|intervalle|c[ôo]tes|tempo/.test(t);
-}
 function _profilAxes(){
   var S=[];
   Object.keys(SEANCES_BY_WEEK).forEach(function(wk){
     (SEANCES_BY_WEEK[wk]||[]).forEach(function(s){
       var r=s.realise;
-      if(r&&r.statut==='fait'&&r.km)S.push({w:+wk,s:s,r:r});
+      if(_estCourue(s)&&+wk>_curWeek()-26)S.push({w:+wk,s:s,r:r,n:_nature(s)}); /* 26 dernières semaines, séances écourtées comprises */
     });
   });
   if(S.length<5)return null;
-  var CUR=Math.max.apply(null,S.map(function(x){return x.w;}));
+  var CUR=_curWeek();
   var med=function(a){if(!a.length)return null;var b=a.slice().sort(function(x,y){return x-y;});
     var n=b.length,h=Math.floor(n/2);return n%2?b[h]:(b[h-1]+b[h])/2;};
   var moy=function(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:0;};
@@ -3300,7 +3314,7 @@ function _profilAxes(){
   // On extrait TOUTES les allures du commentaire et on garde la plus rapide :
   // la premiere occurrence est souvent celle de l'echauffement, pas la pointe.
   var pointes=[];
-  S.filter(function(x){return /vma|vitesse/i.test((x.s.type||'')+(x.s.titre||''));})
+  S.filter(function(x){return x.n==='qualite'&&/vma|vitesse/i.test((x.s.type||'')+(x.s.titre||''));})
    .forEach(function(x){
      var txt=x.r.commentaire||'',m,re=/(\d):(\d\d)\/km/g,loc=[];
      while((m=re.exec(txt))!==null){var v=(+m[1])*60+(+m[2]);if(v>=150&&v<=400)loc.push(v);}
@@ -3310,7 +3324,7 @@ function _profilAxes(){
   var vit=pointe?_profilNote(pointe,270,170):50;
 
   // 2. SEUIL — meilleure allure tenue sur un bloc seuil
-  var seuils=S.filter(function(x){return /seuil/i.test((x.s.type||'')+(x.s.titre||''));})
+  var seuils=S.filter(function(x){return x.n==='qualite'&&/seuil/i.test((x.s.type||'')+(x.s.titre||''));})
     .map(function(x){return _profilPaceS(x.r.allure);}).filter(Boolean);
   var seu=seuils.length?_profilNote(Math.min.apply(null,seuils),360,240):50;
 
@@ -3336,16 +3350,17 @@ function _profilAxes(){
   //    C'est l'axe le plus important pour Nice : il mesure directement
   //    la capacite a produire l'allure cible au bon cout cardiaque.
   var amc=S.filter(function(x){
-      return !_profilEstQualite(x.s)&&x.r.fc_moy&&x.r.fc_moy>=148&&x.r.fc_moy<=162
+      return /^(facile|soutenue)$/.test(x.n)&&x.r.fc_moy&&x.r.fc_moy>=148&&x.r.fc_moy<=162
              &&_profilPaceS(x.r.allure)&&x.w>=CUR-7;})
     .map(function(x){return _profilPaceS(x.r.allure);});
   var amp=amc.length?med(amc):null;
   var am=amp!==null?_profilNote(amp,370,300):50;
 
-  // 6. MONTAGNE — pour SaintExpress, sans poids dans l'indice Nice
+  // 6. MONTAGNE
   var dmax=Math.max.apply(null,S.map(function(x){return x.r.elevation_gain||0;}));
   var dtot=S.reduce(function(a,x){return a+(x.r.elevation_gain||0);},0);
-  var mon=Math.round(_profilNote(dmax,50,1000)*0.6+_profilNote(dtot,300,5000)*0.4);
+  /* échelle portée au niveau d'un trail long (2 000 m en une sortie, 15 000 m en 26 semaines) : l'ancienne plafonnait à 99 */
+  var mon=Math.round(_profilNote(dmax,50,2000)*0.6+_profilNote(dtot,1000,15000)*0.4);
 
   // 7. CONSTANCE — assiduite + regularite du volume (remplace l'ecart-type de
   //    cadence de la v1, qui variait legitimement selon le type de seance)
@@ -3358,25 +3373,12 @@ function _profilAxes(){
   var cv=moy(vols)>0?ecart(vols)/moy(vols)*100:40;
   var con=Math.round(_profilNote(moy(nbs),2,5.5)*0.6+_profilNote(cv,40,10)*0.4);
 
-  /* 8. DISCIPLINE D'ALLURE — l'axe le plus predictif pour Nice.
-     Les sept autres axes mesurent ce que Loic PEUT produire. Celui-ci
-     mesure s'il tient le chiffre annonce, ce qui est une competence
-     distincte : la capacite a courir 5:20 a ete prouvee le 13/08, mais
-     un marathon explose quand on refuse pas d'aller plus vite.
-     Mesure : ecart absolu moyen entre allure cible et allure realisee,
-     sur les seances ou une cible chiffree existait. Barème : 0 s d'ecart
-     = 99, 30 s d'ecart = 1. */
-  var DISC_REF=[
-    {d:'2026-08-13',cible:320,reel:317,lib:'bloc 6 km allure marathon'},
-    {d:'2026-08-18',cible:320,reel:309,lib:'tempo 12 km, cible 5:20'},
-    {d:'2026-08-19',cible:220,reel:158,lib:'8x100 m, cible 22,0 s'},
-    {d:'2026-08-11',cible:369,reel:369,lib:'EF plafonnee FC 140'},
-    {d:'2026-08-07',cible:360,reel:358,lib:'EF retenue cardiaque'}
-  ];
-  var ecarts=DISC_REF.map(function(x){return Math.abs(x.reel-x.cible);});
-  var ecMoy=moy(ecarts);
-  var dis=_profilNote(ecMoy,30,0);
-  var nTenu=ecarts.filter(function(e){return e<=5;}).length;
+  /* 8. DISCIPLINE D'ALLURE — part des km courus dans leur cible, à 5 s près, sur les 8 dernières séances
+     dont la cible est lisible (realise.disc, calculé au build ; même règle que « Où j'en suis »).
+     Avant : note figée sur cinq séances d'août écrites en dur. */
+  var dsc=S.filter(function(x){return Array.isArray(x.r.disc)&&x.r.disc[1]>0;}).sort(function(a,b){return a.s.date<b.s.date?-1:1;}).slice(-8);
+  var dIn=dsc.reduce(function(a,x){return a+x.r.disc[0];},0),dTot=dsc.reduce(function(a,x){return a+x.r.disc[1];},0);
+  var dPct=dTot?Math.round(dIn/dTot*100):null,dis=dPct===null?50:_profilNote(dPct,0,100);
 
   var axes=[
     {k:'VITESSE',v:vit,d:pointe?('pointe '+fmt(pointe)+'/km sur 30 sec'):'—'},
@@ -3386,17 +3388,14 @@ function _profilAxes(){
     {k:'ALLURE MARATHON',v:am,d:amp!==null?(fmt(amp)+'/km à FC 148-162 · '+amc.length+' sorties'):'—'},
     {k:'MONTAGNE',v:mon,d:dmax+' m D+ max · '+dtot+' m cumulés'},
     {k:'CONSTANCE',v:con,d:moy(nbs).toFixed(1).replace('.',',')+' séances/sem · volume ±'+Math.round(cv)+' %'},
-    {k:"DISCIPLINE D'ALLURE",v:dis,d:'écart moyen '+Math.round(ecMoy)+' s/km à la cible · '+nTenu+'/'+DISC_REF.length+' séances tenues'}
+    {k:"DISCIPLINE D'ALLURE",v:dis,d:dPct===null?'—':dPct+' % des km dans la cible · '+dsc.length+' dernières séances'}
   ];
-  /* Ponderation Nice revue : la discipline d'allure passe devant, car
-     c'est elle qui decide d'un marathon une fois la capacite acquise.
-     La vitesse pure reste affichee mais ne pese plus rien : un score
-     eleve n'aide pas sur 42 km, et le valoriser entretiendrait
-     exactement le reflexe qu'on cherche a corriger. */
-  var POIDS={"DISCIPLINE D'ALLURE":.25,'ALLURE MARATHON':.22,'ENDURANCE':.20,'DURABILITÉ':.16,'SEUIL':.10,'CONSTANCE':.07,'VITESSE':0,'MONTAGNE':0};
+  /* INDICE TRAIL : pondération pour les objectifs 2027 (LUT, Pilatrail, SaintéLyon). L'allure marathon et la vitesse
+     pure restent affichées sans peser. L'indice Nice a été retiré une fois le marathon couru. */
+  var POIDS={'ENDURANCE':.24,'MONTAGNE':.22,'DURABILITÉ':.18,'CONSTANCE':.14,'SEUIL':.12,"DISCIPLINE D'ALLURE":.10,'VITESSE':0,'ALLURE MARATHON':0};
   return {axes:axes,
           general:Math.round(moy(axes.map(function(a){return a.v;}))),
-          nice:Math.round(axes.reduce(function(a,x){return a+x.v*(POIDS[x.k]||0);},0))};
+          indice:Math.round(axes.reduce(function(a,x){return a+x.v*(POIDS[x.k]||0);},0))};
 }
 function _profilCouleur(v){return v>=85?'#F4561D':v>=70?'#16a34a':v>=55?'#16a34a':v>=40?'#CA8A04':'#DC2626';}
 /* Ouverture facon pack : l'enveloppe se dechire le long d'un trace cardiaque,
@@ -3451,31 +3450,31 @@ function _profilRender(){
   A.forEach(function(a,i){
     var p=pt(i,R+20),an='middle';
     if(p[0]>CX+12)an='start';else if(p[0]<CX-12)an='end';
-    var court=a.k==='ALLURE MARATHON'?'ALL. MARATHON':a.k;
+    var court=a.k==='ALLURE MARATHON'?'ALL. MARATHON':a.k==="DISCIPLINE D'ALLURE"?'DISCIPLINE':a.k;
     svg+='<text class="pr-lbl" x="'+p[0].toFixed(1)+'" y="'+p[1].toFixed(1)+'" text-anchor="'+an+'">'+court+'</text>';
     svg+='<text class="pr-val" x="'+p[0].toFixed(1)+'" y="'+(p[1]+11).toFixed(1)+'" text-anchor="'+an+'" style="fill:'+_tc(_profilCouleur(a.v))+'">'+a.v+'</text>';});
   var tri=A.slice().sort(function(x,y){return y.v-x.v;});
   var scelle=false; /* lot 5 : la carte de profil s'affiche d'emblée (plus de sceau ni d'animation en boucle) */
   var rangs=[[90,'Élite'],[80,'Compétiteur'],[65,'Affûté'],[50,'Régulier'],[0,'Coureur']];
-  var rang=rangs.filter(function(r){return P.nice>=r[0];})[0][1];
+  var rang=rangs.filter(function(r){return P.indice>=r[0];})[0][1];
   var faible=tri[N-1];
 
   var carte=
-    '<div class="pr-glob"><div class="pr-gnum chiffre" id="pr-score" data-cible="'+P.nice+'">'+(scelle?0:P.nice)+'</div>'+
+    '<div class="pr-glob"><div class="pr-gnum chiffre" id="pr-score" data-cible="'+P.indice+'">'+(scelle?0:P.indice)+'</div>'+
       '<div class="pr-gtxt">'+
         '<span class="pr-rang">'+rang+'</span>'+
-        '<div class="pr-gt">Indice Nice</div>'+
-        '<div class="pr-gs">Profil général '+P.general+' · pondéré pour le marathon<br>'+
+        '<div class="pr-gt">Indice trail</div>'+
+        '<div class="pr-gs">Profil général '+P.general+' · pondéré pour tes trails 2027<br>'+
         'Fort : <strong>'+tri[0].k.toLowerCase()+'</strong> · À travailler : <strong>'+faible.k.toLowerCase()+'</strong></div>'+
       '</div></div>'+
-    '<svg viewBox="-32 0 364 272" class="pr-svg">'+svg+'</svg>'+
+    '<svg viewBox="-45 0 390 272" class="pr-svg">'+svg+'</svg>'+
     '<div class="pr-list">'+A.map(function(a){var c=_profilCouleur(a.v);
       return '<div class="pr-row"><div class="pr-n" style="color:'+c+'">'+a.k+'</div>'+
         '<div class="pr-track"><div class="pr-fill" data-w="'+a.v+'" style="width:'+(scelle?0:a.v)+'%;background:'+c+'"></div></div>'+
         '<div class="pr-v" style="color:'+_tc(c)+'">'+a.v+'</div></div>'+
         '<div class="pr-d">'+a.d+'</div>';}).join('')+'</div>'+
     '<div class="dc-note">Échelle amateur : <strong>1 = débutant, 99 = très bon amateur</strong>. '+
-    'L\'indice Nice pondère les axes selon leur importance pour le marathon — la montagne y compte pour zéro. '+
+    'L\'indice trail pondère les axes pour le LUT, le Pilatrail et la SaintéLyon : endurance et montagne d\'abord. '+
     '</div>';
 
   el.innerHTML=
@@ -3537,8 +3536,8 @@ function _ckAujourdhui(){
   g+='</g>';var bars='',xl='';
   ws.forEach(function(o,i){var x=L+i*bw+bw*0.18,ww=bw*0.64,enc=o.w===cur;
     bars+=o.km>0?'<rect class="tr-b" style="--i:'+i+'" x="'+x.toFixed(1)+'" y="'+y(o.km).toFixed(1)+'" width="'+ww.toFixed(1)+'" height="'+(y(0)-y(o.km)).toFixed(1)+'" rx="3"'+(enc?' fill-opacity=".35"':'')+'/>':'<rect x="'+x.toFixed(1)+'" y="'+(y(0)-2).toFixed(1)+'" width="'+ww.toFixed(1)+'" height="2" fill="#D4D4D8"/>';
-    if((cur-o.w)%2===0)xl+='<text x="'+(x+ww/2).toFixed(1)+'" y="'+(H-6)+'"'+(enc?' fill="#C2410C"':'')+'>S'+o.w+'</text>';});
-  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" class="ck-semsvg" role="img" aria-label="Kilomètres par semaine de S'+ws[0].w+' à S'+cur+' : '+ws.map(function(o){return _acNb(o.km);}).join(', ')+' (en cours)">'+g
+    if((cur-o.w)%2===0)xl+='<text x="'+(x+ww/2).toFixed(1)+'" y="'+(H-6)+'"'+(enc?' fill="#C2410C"':'')+'>'+semDate(o.w)+'</text>';});
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" class="ck-semsvg" role="img" aria-label="Kilomètres par semaine, du '+semDate(ws[0].w)+' au '+semDate(cur)+' : '+ws.map(function(o){return _acNb(o.km);}).join(', ')+' (en cours)">'+g
     +'<g class="ck-ax" text-anchor="end">'+lab+'</g><g fill="var(--primary)">'+bars+'</g><g class="ck-ax" text-anchor="middle">'+xl+'</g></svg>';
   var lg=document.getElementById('ck-sem-leg');if(lg)lg.textContent='Barre pâle : semaine en cours ('+_acNb(ws[ws.length-1].km,1)+' km).';
 }
@@ -3626,9 +3625,9 @@ function renderCockpit(){
   <p class="ck-phrase" id="ckc-phrase"></p>
 </section>
 ${_v?`<section class="ck-c" aria-labelledby="ckv-h">
-  <div class="ck-c-t ck-c-b"><div><h2 class="ac-h2" id="ckv-h">VO₂max estimée <button class="vo2-help" onclick="openCkHelp('vo2')" aria-label="Qu'est-ce que la VO2max ?">?</button></h2><p class="ac-lb">D’après tes records 5 km, 10 km et semi</p></div>
+  <div class="ck-c-t ck-c-b"><div><h2 class="ac-h2" id="ckv-h">VO₂max estimée <button class="vo2-help" onclick="openCkHelp('vo2')" aria-label="Qu'est-ce que la VO2max ?">?</button></h2><p class="ac-lb">Efforts des 26 dernières semaines</p></div>
   <p class="ck-vo2 ac-n"><span id="vo2-val">${_v.vo2}</span><span class="ac-u">ml/kg/min</span></p></div>
-  <p class="ck-phrase" id="vo2-foot">Fourchette ${_v.lo}–${_v.hi} · ${_vq.qual} · marathon théorique ${_vq.mara}.</p>
+  <p class="ck-phrase" id="vo2-foot">Fourchette ${_v.lo}–${_v.hi} · ${_vq.qual}.</p>
 </section>`:''}
 <section class="ck-c" aria-labelledby="ck-fen-t">
   <h2 class="ac-h2" id="ck-fen-t">${_ckWin} dernières semaines</h2>
@@ -3647,7 +3646,7 @@ ${_v?`<section class="ck-c" aria-labelledby="ckv-h">
   <div class="eff-body" id="decoup-body"></div>
 </section>
 </div><div class="ck-zone" data-zone="4" style="display:none">
-<section class="ck-c" aria-labelledby="ckr-h"><h2 class="ac-h2" id="ckr-h">Records</h2><div class="ckr-liste">${(typeof RECORDS_PERF!=='undefined'?RECORDS_PERF:[]).map(function(r){var sous=r.temps_act&&r.temps_act!==r.temps_rec?'Meilleur 2026 : '+r.temps_act:(r.record_sub?_ck(r.record_sub):'');
+<section class="ck-c" aria-labelledby="ckr-h"><h2 class="ac-h2" id="ckr-h">Records</h2><div class="ckr-liste">${(typeof RECORDS_PERF!=='undefined'?RECORDS_PERF:[]).map(function(r){var sous=r.temps_act&&r.temps_act!==r.temps_rec?(r.record_sub?_ck(r.record_sub)+' · ':'')+'récent : '+r.temps_act:(r.record_sub?_ck(r.record_sub):'');
     return '<div class="ckr-r"><p class="ckr-d">'+String(r.dist).replace(/^Semi.*/,'Semi')+'</p><p class="ckr-s">'+sous+'</p><p class="ac-n ckr-t">'+(r.temps_rec||r.record)+'</p></div>';}).join('')}</div>
   <button type="button" class="ac-btn ac-btn-2 ckr-btn" onclick="_ouvrirRecords()">Les records de la saison</button></section>
 </div>`+`
@@ -3661,7 +3660,7 @@ ${_v?`<section class="ck-c" aria-labelledby="ckv-h">
   <button class="ck-tg" onclick="ckWin(12,this)">12 sem.</button>
 </div>
 <div class="eff-card" id="profil-card">
-  <div class="vo2-top"><span class="vo2-lbl">Profil de coureur <button class="vo2-help" onclick="openCkHelp('profil')" aria-label="Comment lire le profil ?">?</button></span><span class="vo2-src">7 axes · notés sur 99</span></div>
+  <div class="vo2-top"><span class="vo2-lbl">Profil de coureur <button class="vo2-help" onclick="openCkHelp('profil')" aria-label="Comment lire le profil ?">?</button></span><span class="vo2-src">8 axes · notés sur 99</span></div>
   <div class="eff-body" id="profil-body"></div>
 </div>
 <div class="eff-card" id="eff-card">
@@ -4007,7 +4006,7 @@ const COACH_THEORY={
  ef:{nom:'Endurance fondamentale',
    pourquoi:"Construire le moteur aérobie qui porte tout le reste : densifier mitochondries et capillaires, et apprendre au corps à brûler les graisses. C'est 80 % de ton volume — sans cette base large, pas de seuil élevé ni de tenue sur marathon.",
    comment:"Allure conversationnelle, FC en zone Z2 (134-154), plafond 150 sur un footing. Si tu peux parler en phrases complètes, c'est bon. Ralentis sans ego : trop vite = zone grise, ton ennemi n°1. Foulée souple, respiration facile par le nez.",
-   theorie:"<p><strong>Le principe du 80/20 (polarisation).</strong> Les coureurs qui progressent le plus courent ~80 % de leur volume très facile et ~20 % vraiment dur. Le piège, c'est la « zone grise » : ni assez lent pour récupérer et construire, ni assez rapide pour stimuler — c'est ton point faible historique (53 % de tes km y passaient).</p><p><strong>Ce qui se passe physiologiquement.</strong> À basse intensité, tu recrutes les fibres lentes (type I) et tu stimules la <em>biogenèse mitochondriale</em> : plus de « centrales énergétiques » dans tes muscles. Tu densifies aussi ton réseau capillaire (plus d'oxygène livré) et tu améliores l'<em>oxydation des lipides</em> — apprendre à brûler le gras épargne ton glycogène, la clé pour ne pas taper le mur à Nice.</p><p><strong>Pourquoi si lent ?</strong> Ces adaptations dépendent du <em>volume</em> et de la <em>durée</em>, pas de l'intensité. Courir plus vite ne les accélère pas — ça ajoute juste de la fatigue qui t'empêche de bien faire tes séances qualité. Facile vraiment facile, dur vraiment dur.</p>",
+   theorie:"<p><strong>Le principe du 80/20 (polarisation).</strong> Les coureurs qui progressent le plus courent ~80 % de leur volume très facile et ~20 % vraiment dur. Le piège, c'est la « zone grise » : ni assez lent pour récupérer et construire, ni assez rapide pour stimuler — c'est ton point faible historique.</p><p><strong>Ce qui se passe physiologiquement.</strong> À basse intensité, tu recrutes les fibres lentes (type I) et tu stimules la <em>biogenèse mitochondriale</em> : plus de « centrales énergétiques » dans tes muscles. Tu densifies aussi ton réseau capillaire (plus d'oxygène livré) et tu améliores l'<em>oxydation des lipides</em> — apprendre à brûler le gras épargne ton glycogène, la clé pour tenir sur les formats longs.</p><p><strong>Pourquoi si lent ?</strong> Ces adaptations dépendent du <em>volume</em> et de la <em>durée</em>, pas de l'intensité. Courir plus vite ne les accélère pas — ça ajoute juste de la fatigue qui t'empêche de bien faire tes séances qualité. Facile vraiment facile, dur vraiment dur.</p>",
    lecture:{fcBand:[0,150],fcLabel:"≤ 150 (78 % FCmax)"}},
  seuil:{nom:'Seuil',
    pourquoi:"Repousser ton seuil lactique — le point où le lactate s'accumule plus vite que tu ne l'élimines. Plus ton seuil est haut, plus tu cours vite longtemps sans « exploser ». C'est le déterminant n°1 de ta perf du 10 km au marathon.",
@@ -4015,12 +4014,12 @@ const COACH_THEORY={
    theorie:"<p><strong>Qu'est-ce que le seuil ?</strong> À l'effort, tes muscles produisent du lactate. Tant que tu l'élimines (le « clearance ») aussi vite que tu le produis, tu tiens. Au-delà du seuil, il s'accumule, l'acidité monte, et tu dois ralentir. Entraîner le seuil, c'est déplacer ce plafond <em>plus haut</em>.</p><p><strong>Pourquoi « confortablement dur » et pas plus ?</strong> Le seuil se travaille <em>à</em> l'intensité du seuil, pas au-dessus. Si tu pars trop vite (FC > 180), tu bascules en VO2max : plus fatigant, moins spécifique, et tu rates la cible physiologique. Le contrôle de l'allure est toute la séance.</p><p><strong>Seuil 30 vs 60.</strong> Le « seuil 30 » (allure tenable ~30 min en course) est légèrement plus rapide et plus dur ; le « seuil 60 » (~allure semi) est un poil plus lent mais en blocs plus longs. Les deux poussent le même plafond par deux angles. C'est la séance qui fait le plus progresser ton chrono marathon par heure investie.</p>",
    lecture:{fcBand:[169,177],fcLabel:"169-177 (88-92 % FCmax)"}},
  am:{nom:'Allure marathon',
-   pourquoi:"Apprendre à ton corps à tenir précisément l'allure de Nice (5:20/km pour 3h45) et à brûler efficacement à cette intensité. C'est la spécificité absolue : le geste, l'allure, le fueling, répétés à l'identique du jour J.",
+   pourquoi:"Apprendre à ton corps à tenir précisément l'allure marathon (5:20/km, soit 3h45) et à brûler efficacement à cette intensité. C'est la spécificité absolue : le geste, l'allure, le fueling, répétés à l'identique du jour J.",
    comment:"5:10-5:20/km, FC ~80-85 % FCmax (154-163). Ça doit sembler « facile-modéré » au début — si c'est dur d'entrée, tu es trop rapide. Cale respiration et foulée, et profites-en pour tester ton fueling de course. Régularité absolue.",
    theorie:"<p><strong>La spécificité.</strong> Plus tu approches de la course, plus l'entraînement doit ressembler à la course. Tenir 5:20/km en séance apprend à ton système nerveux le <em>geste exact</em> et à ton métabolisme le bon <em>mix énergétique</em> à cette intensité (un mélange de glucides et de graisses propre à l'allure marathon).</p><p><strong>Le glycogène et le mur.</strong> À allure marathon, tu puises majoritairement dans le glycogène — un stock limité (~90-120 min). Le « mur » du marathon, c'est l'épuisement de ce stock. Deux parades que cette séance entraîne : mieux oxyder les graisses (épargner le glycogène) et <em>apprendre à manger en courant</em> pour recharger.</p><p><strong>Pourquoi répéter l'allure exacte ?</strong> Le jour J, partir 10 sec/km trop vite ruine la fin de course. Répéter 5:20 jusqu'à ce que ce soit gravé dans les jambes te protège de l'erreur la plus coûteuse du marathon : partir trop vite.</p>",
    lecture:{fcBand:[154,163],fcLabel:"154-163 (80-85 % FCmax)"}},
  cotes:{nom:'Côtes',
-   pourquoi:"Développer la force spécifique et l'économie de course sans le stress articulaire de la vitesse à plat. La côte recrute plus de fibres et renforce tes chaînes — utile pour le marathon, indispensable pour le trail SaintExpress.",
+   pourquoi:"Développer la force spécifique et l'économie de course sans le stress articulaire de la vitesse à plat. La côte recrute plus de fibres et renforce tes chaînes — utile pour le marathon, indispensable pour tes trails.",
    comment:"Effort vif et constant en montée (pas un sprint), FC qui monte haut en fin de côte. Foulée courte et active, regard 5 m devant. Descente en récup totale, jamais en force — tu protèges quadris et lombaires.",
    theorie:"<p><strong>Pourquoi la côte plutôt que la muscu ?</strong> Monter, c'est de la musculation spécifique : tu pousses contre la gravité avec exactement le geste de la course. Tu recrutes davantage de fibres rapides, tu renforces fessiers, mollets et tendons — sans charger une barre ni casser ta semaine.</p><p><strong>L'économie de course.</strong> La côte améliore la <em>raideur tendineuse</em> (stiffness) : tes tendons stockent et restituent mieux l'énergie élastique à chaque foulée, comme un ressort. Résultat : tu cours plus vite pour le même coût énergétique. C'est un gain « gratuit » de performance.</p><p><strong>Le lien trail.</strong> Pour SaintExpress (45 km de D+ nocturne), la force en côte et le geste de descente relâché sont déterminants. La descente en récup totale n'est pas une pause : c'est de la technique, et la protection de ton dos.</p>",
    lecture:{fcBand:[0,0],fcLabel:"variable (effort, pas allure)"}},
@@ -4035,7 +4034,7 @@ const COACH_THEORY={
    theorie:"<p><strong>Pourquoi tester ?</strong> Les allures cibles dérivent quand la forme évolue. Un test recale tout : tes zones FC, tes allures de seuil et de marathon, et la boule de cristal. Sans recalibrage, tu t'entraînes sur des chiffres périmés.</p><p><strong>La prédiction de performance.</strong> Un 10 km bien couru prédit assez bien le marathon via des modèles comme Riegel (le temps grandit avec la distance selon un exposant ~1,07). C'est ce qui nourrit ta projection : un 10 km plus rapide tire la projection marathon vers le bas.</p><p><strong>Le pacing fausse tout.</strong> Parti trop vite, tu finis en marchant et le chrono <em>sous-estime</em> ta forme. En négatif split, le chrono reflète ton vrai niveau. Le test mesure autant ta forme que ta gestion d'allure — deux choses qui comptent le jour J.</p>",
    lecture:{fcBand:[0,0],fcLabel:"proche max sur la fin"}},
  trail:{nom:'Spécifique trail',
-   pourquoi:"Le trail ne se court pas à l'allure mais à l'effort. Ces séances préparent SaintExpress (45 km de nuit, ton objectif plaisir) : le relief, la technique de descente, et la gestion d'effort sur la longue durée.",
+   pourquoi:"Le trail ne se court pas à l'allure mais à l'effort. Ces séances préparent le LUT, le Pilatrail et la SaintéLyon : le relief, la technique de descente, et la gestion d'effort sur la longue durée.",
    comment:"Montée en effort constant (marche rapide si ça pique, souvent plus économique), descente <strong>relâchée</strong> et cadence rapide pour protéger ton dos. Fueling et hydratation à intervalles réguliers à la montre, pas à la sensation. L'allure n'est pas un repère.",
    theorie:"<p>Le trail ajoute le relief, la technique et une gestion mentale plus longue. La montée se gère en effort (power hiking assumé), la descente est une compétence à part entière. Le fueling longue durée — ton limiteur — devient critique, surtout de nuit au froid où la soif est masquée.</p>",
    lecture:{fcBand:[0,0],fcLabel:"variable (effort / relief)"}}
@@ -4160,7 +4159,7 @@ const RICH_THEORY={
    {h:'Les 3 erreurs classiques',html:`<p><strong>1. L'ego du chrono.</strong> Courir « pas trop lent pour ne pas avoir honte » = zone grise garantie.<br><strong>2. Accélérer sur la fin.</strong> Finir vite un footing flatte, mais ajoute de la fatigue parasite.<br><strong>3. Sauter l'EF parce que « c'est juste un footing ».</strong> C'est la séance qui construit le plus, justement parce qu'elle est facile.</p>`}],
    coach:`<p>Loïc, sur tes footings, l'objectif n'est jamais la distance ni l'allure : c'est de <strong>tenir le réflexe « facile = vraiment facile »</strong>. FC plafonnée à 150, allure ≥ 6:00/km, sans négocier — c'est ton antidote à la zone grise qui te plombait. Quand un footing inclut des lignes droites, ce sont 6 accélérations courtes et <strong>relâchées</strong>, juste pour réveiller la foulée : jamais un travail de vitesse, jamais en force, pour préserver ton dos.</p>`},
  am:{titre:'Allure marathon',icone:'',sections:[
-   {h:'La spécificité : t\'entraîner comme tu courses',html:`<p>Plus tu approches de Nice, plus l'entraînement doit <strong>ressembler à la course</strong>. Tenir précisément 5:20/km en séance apprend deux choses à ton corps : à ton <em>système nerveux</em>, le geste exact à cette allure ; à ton <em>métabolisme</em>, le bon mélange de carburants. C'est la définition de la spécificité — et c'est pour ça que ces séances montent en volume à mesure que la course approche.</p>`},
+   {h:'La spécificité : t\'entraîner comme tu courses',html:`<p>Plus tu approches d'un marathon, plus l'entraînement doit <strong>ressembler à la course</strong>. Tenir précisément 5:20/km en séance apprend deux choses à ton corps : à ton <em>système nerveux</em>, le geste exact à cette allure ; à ton <em>métabolisme</em>, le bon mélange de carburants. C'est la définition de la spécificité — et c'est pour ça que ces séances montent en volume à mesure que la course approche.</p>`},
    {h:'Le métabolisme à allure marathon',html:`<p>À 5:20/km, tu brûles un <strong>mélange de glucides et de graisses</strong>. Le glycogène (sucre stocké dans les muscles et le foie) est ton carburant rapide, mais limité : ~90 à 120 minutes de stock. Au-delà, si tu n'as pas rechargé, c'est la panne.</p>`+svgGlycogen()+`<p>D'où les deux parades que cette séance entraîne : mieux <strong>oxyder les graisses</strong> (pour épargner le glycogène) et <strong>apprendre à manger en courant</strong>.</p>`},
    {h:'Le mur, expliqué',html:`<p>« Le mur » du marathon (souvent vers 30-35 km) n'est pas une faiblesse mentale : c'est <strong>l'épuisement du glycogène</strong>. Ton cerveau et tes muscles manquent brutalement de carburant rapide, l'allure s'effondre. La séance d'allure marathon, en répétant l'intensité exacte de la course, repousse ce seuil — et te force à roder ton plan nutrition.</p>`},
    {h:'Pourquoi 5:20/km, à la seconde près',html:`<p>Pour viser <strong>3h45</strong>, il faut tenir <strong>5:20/km</strong>. L'erreur la plus coûteuse du marathon, c'est de partir 10 sec/km trop vite : tu « gagnes » 2 minutes au début que tu rends au prix de 5-6 minutes à la fin. Répéter 5:20 jusqu'à ce que ce soit gravé dans tes jambes, c'est ta meilleure assurance.</p><table class="theo-tab"><tr><th>Point</th><th>Temps cible</th></tr><tr><td>5 km</td><td>26:40</td></tr><tr><td>10 km</td><td>53:20</td></tr><tr><td>Semi (21,1)</td><td>1:52:30</td></tr><tr><td>30 km</td><td>2:40:00</td></tr><tr><td>Arrivée</td><td>3:45:00</td></tr></table>`},
@@ -4171,8 +4170,8 @@ const RICH_THEORY={
    {h:'Glycogène, capillaires, durée',html:`<p>Passé ~90 minutes, ton corps s'adapte : il apprend à stocker plus de glycogène et à mieux brûler les graisses pour l'épargner. C'est l'adaptation clé du marathonien.</p>`+svgGlycogen()+`<p>C'est aussi pour ça que la durée compte plus que l'allure : courir lentement <strong>longtemps</strong> bat courir vite <strong>court</strong>.</p>`},
    {h:'Le fueling, ton limiteur n°1',html:`<p class="theo-perso">C'est <strong>ton</strong> point faible identifié. À La Circaète, tu t'es effondré au km 20-21 : pas par manque de jambes, mais par <strong>déficit d'eau et d'électrolytes</strong> par 26-31°C. Yannis t'a relancé avec une pastille de sodium.</p><p>La sortie longue est <em>l'</em>occasion de répéter ton plan, jamais de l'improviser le jour J :</p><p><strong>• Électrolytes :</strong> 1 pastille toutes les 45 min sur effort long ou par chaleur, sans attendre.<br><strong>• Hydratation :</strong> boire <strong>avant</strong> d'avoir soif (~500-600 ml/h).<br><strong>• Glucides :</strong> 1 gel testé toutes les 40-45 min (4Endurance Pro, Nduranz NRGY — déjà validés en training).<br><strong>• Règle d'or :</strong> rien de nouveau le jour de la course.</p>`},
    {h:'L\'endurance mentale (la durabilité)',html:`<p>Au-delà du physique, la sortie longue entraîne ta <strong>durabilité</strong> : ta capacité à garder une foulée efficace quand la fatigue s'installe. Deux coureurs avec le même VO2max ne finissent pas pareil un marathon — c'est la durabilité qui les sépare. Et ça, ça ne se travaille qu'en accumulant des kilomètres fatigués.</p>`},
-   {h:'Le finish allure marathon',html:`<p>Quand la sortie longue se termine par quelques km à 5:20/km sur des jambes déjà entamées, tu répètes <strong>exactement le 35e km de Nice</strong>. C'est dur, c’est volontaire, et c'est ce qui fait la différence entre finir solide et marcher. Garde toujours du jus pour ce finish : tu dois le terminer en contrôle, pas cramé.</p>`}],
-   coach:`<p>Loïc, sur tes sorties longues, deux non-négociables. <strong>Un : le fueling, dès le départ et même sans « besoin »</strong> — c'est l'automatisme à graver après ta défaillance de juin (pastilles d'électrolytes + gels testés, boire avant la soif). <strong>Deux : la régularité de l'allure</strong>, en EF (≤ 150) sur le corps. Quand un finish allure marathon est prévu, garde du jus pour le tenir en contrôle : c'est la répétition exacte du 35e km de Nice. Plus tard, ces longues iront jusqu'à 30 km avec 14 km de finish AM — la vraie séance reine de ta prépa.</p>`},
+   {h:'Le finish allure marathon',html:`<p>Quand la sortie longue se termine par quelques km à 5:20/km sur des jambes déjà entamées, tu répètes <strong>exactement le 35e km d'un marathon</strong>. C'est dur, c’est volontaire, et c'est ce qui fait la différence entre finir solide et marcher. Garde toujours du jus pour ce finish : tu dois le terminer en contrôle, pas cramé.</p>`}],
+   coach:`<p>Loïc, sur tes sorties longues, deux non-négociables. <strong>Un : le fueling, dès le départ et même sans « besoin »</strong> — c'est l'automatisme à graver après ta défaillance de juin (pastilles d'électrolytes + gels testés, boire avant la soif). <strong>Deux : la régularité de l'allure</strong>, en EF (≤ 150) sur le corps. Quand un finish allure marathon est prévu, garde du jus pour le tenir en contrôle : c'est la répétition exacte du 35e km d'un marathon. Plus tard, ces longues iront jusqu'à 30 km avec 14 km de finish AM — la vraie séance reine de ta prépa.</p>`},
  seuil:{titre:'Seuil',icone:'',sections:[
    {h:'Qu\'est-ce que le seuil ?',html:`<p>À l'effort, tes muscles produisent du <em>lactate</em>. Tant que ton corps l'élimine (la « clairance ») aussi vite qu'il le produit, tu tiens. Au-delà d'une certaine intensité — ton <strong>seuil lactique</strong> — le lactate s'accumule, l'acidité monte, et tu dois ralentir.</p>`+svgLactate()+`<p>Entraîner le seuil, c'est déplacer ce point de bascule <strong>plus haut</strong> : courir plus vite, plus longtemps, avant de « cramer ».</p>`},
    {h:'Le déterminant n°1 de ton chrono',html:`<p>Plus que le VO2max (largement génétique), c'est ton seuil qui décide de ta performance du 10 km au marathon. C'est aussi la qualité qui répond le plus vite à l'entraînement : <strong>quelques semaines de seuil bien fait font gagner des minutes</strong>. C'est ton meilleur retour sur investissement par heure courue.</p>`},
@@ -4185,7 +4184,7 @@ const RICH_THEORY={
    {h:'L\'économie de course (le ressort)',html:`<p>La côte améliore la <em>raideur tendineuse</em> (stiffness) : tes tendons stockent et restituent mieux l'énergie élastique à chaque foulée, comme un ressort. Résultat concret : tu cours <strong>plus vite pour le même coût énergétique</strong>. C'est un gain « gratuit » de performance qui se transfère au plat.</p>`},
    {h:'Pourquoi la côte plutôt que la muscu',html:`<p>La salle développe la force, mais la côte développe la force <em>utilisable en courant</em> — le bon angle, la bonne chaîne, le bon timing. Et sans le stress articulaire de la vitesse à plat : tu montes vite mais tu n'encaisses pas d'impacts violents. Idéal quand on a un dos à ménager.</p>`},
    {h:'La descente : récup ET technique',html:`<p class="theo-perso">La descente n'est <strong>jamais</strong> en force. Tu redescends en récupération totale, foulée souple, pour deux raisons : laisser le cœur redescendre avant la côte suivante, et <strong>protéger tes quadriceps et tes lombaires</strong> des impacts excentriques. C'est une consigne clé pour toi.</p>`},
-   {h:'Le lien avec SaintExpress',html:`<p>Pour ton trail de nuit de 45 km, la force en côte et un geste de descente relâché sont déterminants. Ces séances construisent les jambes qui encaisseront le D+ — et la technique de descente que tu rejoueras dans le Pilat.</p>`}],
+   {h:'Le lien avec tes trails',html:`<p>Pour le Pilatrail et la SaintéLyon, la force en côte et un geste de descente relâché sont déterminants. Ces séances construisent les jambes qui encaisseront le D+ — et la technique de descente que tu rejoueras dans le Pilat.</p>`}],
    coach:`<p>Loïc, en côte : <strong>effort vif et constant en montée</strong> (pas un sprint de départ qui meurt à mi-pente), foulée courte et active, regard 5 m devant. L'idéal, c'est que ta dernière côte ressemble à la première — si elles s'effondrent, tu es parti trop fort. Et je le répète parce que c'est ton point : <strong>descente totalement relâchée</strong>, pour le cœur et pour le dos. Si tu sens une raideur lombaire après, c'est que tu as freiné en force en descente : allège.</p>`},
  test:{titre:'Test / recalibrage',icone:'',sections:[
    {h:'Pourquoi tester ?',html:`<p>Tes allures cibles dérivent quand ta forme évolue. Un test <strong>recale tout</strong> : tes zones FC, tes allures de seuil et de marathon, et ta projection. Sans recalibrage régulier, tu t'entraînes sur des chiffres périmés — trop faciles ou trop durs.</p>`},
@@ -4195,12 +4194,12 @@ const RICH_THEORY={
    {h:'Ce que le test recalibre',html:`<p>Après un test : on remonte (ou ajuste) tes zones FC, tes allures de seuil et marathon, et la projection se met à jour. C'est ton <strong>juge de paix périodique</strong> — la vérité du terrain, sans ego ni sensation trompeuse.</p>`}],
    coach:`<p>Loïc, un test, ça se respecte : échauffement sérieux, pacing maîtrisé, et tu logues bien le résultat (distance + temps) — la boule de cristal se réactualise toute seule et tes allures cibles suivent. Pars sur un négatif split : c'est le meilleur moyen d'obtenir ton <strong>vrai</strong> niveau, pas un chrono gâché par un départ trop ambitieux. Et compare au test précédent : une allure qui progresse = des zones à remonter.</p>`},
  trail:{titre:'Spécifique trail',icone:'',sections:[
-   {h:'Le trail, une autre discipline',html:`<p>Le trail ne se court pas comme la route. L'allure ne veut plus rien dire (le relief commande), c'est l'<strong>effort</strong> qui se gère. On ajoute la technique (pieds, équilibre, lecture du terrain), le dénivelé, et une gestion mentale plus longue. Tes séances spécifiques trail préparent <strong>SaintExpress</strong> : 45 km de nuit, ton objectif plaisir.</p>`},
+   {h:'Le trail, une autre discipline',html:`<p>Le trail ne se court pas comme la route. L'allure ne veut plus rien dire (le relief commande), c'est l'<strong>effort</strong> qui se gère. On ajoute la technique (pieds, équilibre, lecture du terrain), le dénivelé, et une gestion mentale plus longue. Tes séances spécifiques trail préparent <strong>le LUT, le Pilatrail et la SaintéLyon</strong>.</p>`},
    {h:'Économie en montée et descente',html:`<p>La montée se gère en <strong>effort constant</strong>, quitte à marcher vite (power hiking) quand ça devient raide — souvent plus économique que courir. La descente, elle, est une compétence à part entière : relâchement, cadence rapide, petits pas.</p>`+svgCote()},
    {h:'La gestion d\'effort',html:`<p>Sur un long trail, partir « aux sensations » est un piège : le relief te fait surpayer le moindre excès. La règle : rester en deçà de ce que tu pourrais faire, surtout en début de course. <strong>Le trail se gagne en seconde moitié</strong>, sur ceux qui ont gardé des jambes.</p>`},
-   {h:'Fueling longue durée — et de nuit',html:`<p class="theo-perso">C'est <strong>ton</strong> limiteur, et SaintExpress l'amplifie : 45 km, plusieurs heures, de nuit, au froid. Le froid masque la soif → tu bois moins → risque de défaillance comme à La Circaète. Plan : <strong>boire et manger à intervalles réguliers à la montre</strong> (pas à la sensation), électrolytes même par temps frais, et des apports solides en plus des gels sur cette durée.</p>`},
+   {h:'Fueling longue durée — et de nuit',html:`<p class="theo-perso">C'est <strong>ton</strong> limiteur, et la SaintéLyon l'amplifie : 80 km, une nuit entière, au froid. Le froid masque la soif → tu bois moins → risque de défaillance comme à La Circaète. Plan : <strong>boire et manger à intervalles réguliers à la montre</strong> (pas à la sensation), électrolytes même par temps frais, et des apports solides en plus des gels sur cette durée.</p>`},
    {h:'Technique de descente & ton dos',html:`<p>En descente, <strong>ne freine pas en force</strong> : tu déroules, cadence élevée, buste légèrement en avant. Freiner avec les quadris contractés, c'est l'impact excentrique qui martèle tes lombaires — ton point de vigilance. Une descente relâchée protège ton dos <em>et</em> va plus vite.</p>`}],
-   coach:`<p>Loïc, SaintExpress est ton objectif <strong>plaisir</strong>, 3 semaines après Nice : aucune pression chrono, c'est l'expérience du nocturne hivernal et du relief. Ces séances trail construisent les jambes (force, descente) et rodent ta logistique de nuit (frontale, couches, fueling au froid). Reste prudent sur les descentes pour le dos, et traite chaque sortie comme une répétition de gestion d'effort longue durée. Le Pilat est ton terrain — profites-en.</p>`}
+   coach:`<p>Loïc, la SaintExpress t'a donné l'expérience de la nuit et du froid. Le LUT et le Pilatrail construisent la suite, jusqu'aux 80 km de la SaintéLyon. Ces séances trail construisent les jambes (force, descente) et rodent ta logistique de nuit (frontale, couches, fueling au froid). Reste prudent sur les descentes pour le dos, et traite chaque sortie comme une répétition de gestion d'effort longue durée. Le Pilat est ton terrain — profites-en.</p>`}
 };
 function theoryPanelHTML(tag){const T=RICH_THEORY[tag];if(!T)return '';
   const secs=T.sections.map((s,i)=>`<div class="theo-sec" id="tsec-${i}"><div class="theo-sec-h"><span class="theo-sec-n">${i+1}</span>${s.h}</div><div class="theo-sec-b">${s.html}</div></div>`).join('');
@@ -4754,8 +4753,7 @@ function monte(els,base=0){if(RM())return;els.forEach((e,i)=>e.animate([{transfo
 /* ---------- données de l'app ---------- */
 const ZB=()=>(window.ZONES_FC||[]).map((z,i,arr)=>{const r=String(z.bpm).match(/(\d+)\s*-\s*(\d+)/),lt=String(z.bpm).match(/<\s*(\d+)/);
   return {z:z.z,nom:z.nom,lo:r?+r[1]:0,hi:i===arr.length-1?Infinity:(r?+r[2]:(lt?+lt[1]:0))};});
-const FACILES=new Set(['EF aérobie','EF + technique','Récupération active','Sortie longue','EF retenue']);
-const facile=x=>FACILES.has(x.type)||/^footing/i.test(x.titre||'');
+const facile=x=>x.facile; /* définition unique : _facileRoute */
 const comparable=x=>!!(x.t&&x.km&&x.fc)&&facile(x)&&!x.trail&&x.t/x.km>=300&&x.t/x.km<=420&&x.t>=1800&&!(x.temp!=null&&x.temp>=24)&&!(x.dplus!=null&&x.dplus/x.km>15);
 const p145=x=>60000/((x.km*1000/(x.t/60))/x.fc*145);
 function tempsS(t){t=String(t||'').split('(')[0].trim();let m=t.match(/^(\d+)h(\d\d)(?::(\d\d))?$/);
@@ -4767,7 +4765,7 @@ function cibleDe(s){const r=s.realise||{};if(r.cible)return r.cible;
   const f=String((s.metriques||{}).FC||'').trim().match(/^(\d{3})\s*[-–]\s*(\d{3})$/);if(f){c.fc_min=+f[1];c.fc_max=+f[2];}return c;}
 function histo(){const out=[];Object.entries(window.SEANCES_BY_WEEK||{}).forEach(([w,arr])=>arr.forEach(s=>{const r=s.realise||{};
   if((r.statut!=='fait'&&r.statut!=='partiel')||!r.km)return;const titre=s.titre||'';
-  out.push({cle:`${w}-${s.id}`,sem:+w,date:s.date||'',type:s.type||'',titre,km:r.km,t:tempsS(r.temps),fc:r.fc_moy||null,temp:r.temp!=null?r.temp:null,
+  out.push({cle:`${w}-${s.id}`,sem:+w,date:s.date||'',type:s.type||'',titre,km:r.km,t:tempsS(r.temps),fc:r.fc_moy||null,facile:_facileRoute(s),temp:r.temp!=null?r.temp:null,
     dplus:r.elevation_gain!=null?r.elevation_gain:null,trail:/trail/i.test((s.type||'')+' '+titre),cible:cibleDe(s),
     splits:(r.splits||[]).filter(x=>/^\d:\d\d$/.test(x.allure||'')).map(x=>[sec(x.allure),x.fc]),decouplage:r.decouplage||null});}));
   return out.sort((a,b)=>(a.date+'|'+pad(a.sem)+'-'+pad(+a.cle.split('-')[1])).localeCompare(b.date+'|'+pad(b.sem)+'-'+pad(+b.cle.split('-')[1])));}
@@ -5069,8 +5067,8 @@ function img9(se,a){
     ws.forEach((w,i)=>{const x=L+xw*i+(xw-bw)/2;if(i<ws.length-1)barres.push(bar(x,y(w.km),base,'#FCCDB0',true));labs.append(sv('text',{x:x+bw/2,y:Hh-6,class:'rs-ax','text-anchor':'middle'},w.sem));});
     const x=L+xw*(ws.length-1)+(xw-bw)/2,avant=Math.max(0,cur.km-k),b1=bar(x,y(avant),base,'#FCCDB0',false),b2=bar(x,y(cur.km),y(avant)-2,'#F4561D',true);
     const lab=sv('text',{x:x+bw/2,y:y(cur.km)-8,class:'rs-ax rs-ax-fort','text-anchor':'middle'},fN(cur.km,1));
-    g=sv('svg',{viewBox:`0 0 ${W} ${Hh}`,class:'rs-g',role:'img','aria-label':`Volume par semaine, ${cur.sem} : ${fN(cur.km,1)} km dont ${fN(k,2)} km pour cette sortie`},grille,...barres,b1,b2,labs,lab);
-    ti=h('h2',{class:'rs-titre'},`Semaine ${se.sem} : ${fN(cur.km,1)} km`);
+    g=sv('svg',{viewBox:`0 0 ${W} ${Hh}`,class:'rs-g',role:'img','aria-label':`Volume par semaine, semaine du ${semDate(cur.sem)} : ${fN(cur.km,1)} km dont ${fN(k,2)} km pour cette sortie`},grille,...barres,b1,b2,labs,lab);
+    ti=h('h2',{class:'rs-titre'},`Semaine ${semLib(se.sem)} : ${fN(cur.km,1)} km`);
     cap=h('p',{class:'rs-cap'},`Cette sortie ajoute ${fN(k,2)} km (la part claire). Elle ne se compare pas à tes sorties faciles : la courbe d'efficacité ne prend que les sorties faciles sur route, entre 5:00 et 7:00/km et de 30 min ou plus.`);
     anim=()=>{monte([...barres,b1],D_ETAT);if(!RM())b2.animate([{opacity:0,transform:'translateY(-18px)'},{opacity:1,transform:'none'}],{duration:D_ECRAN,delay:D_ETAT+barres.length*D_PRESS+D_ECRAN,easing:EASE,fill:'backwards'});apparait([lab],D_ETAT+barres.length*D_PRESS+2*D_ECRAN);};
   }
@@ -5166,14 +5164,14 @@ function construitOu(liste){
   const H2=histo(),anims=[],cartes=[],auj=new Date();
   const parSem=()=>{const s=new Map();H2.forEach(x=>{if(!s.has(x.sem))s.set(x.sem,[]);s.get(x.sem).push(x);});return [...s.entries()].sort((a,b)=>a[0]-b[0]);};
   // 1. Allure facile par semaine (HIST.easy_pace n'est plus renseigné depuis S24 : recalculée sur les séances loguées)
-  const sem=parSem().map(([w,xs])=>{const f=xs.filter(x=>facile(x)&&!x.trail&&x.t&&x.km&&x.t/x.km>=300&&x.t/x.km<=420&&x.t>=1200),km=f.reduce((s,x)=>s+x.km,0),t=f.reduce((s,x)=>s+x.t,0),fcs=f.filter(x=>x.fc);
+  const sem=parSem().map(([w,xs])=>{const f=xs.filter(x=>facile(x)&&x.t&&x.km),km=f.reduce((s,x)=>s+x.km,0),t=f.reduce((s,x)=>s+x.t,0),fcs=f.filter(x=>x.fc);
     return {w,p:km?t/km:null,fc:fcs.length?fcs.reduce((s,x)=>s+x.fc*x.t,0)/fcs.reduce((s,x)=>s+x.t,0):null,n:f.length};}).filter(o=>o.p!=null);
   if(sem.length>=2){const d3=sem.slice(-3),a3=sem.slice(-6,-3),dp=a3.length?moy(d3.map(o=>o.p))-moy(a3.map(o=>o.p)):null,dfc=a3.length?moy(d3.map(o=>o.fc||0))-moy(a3.map(o=>o.fc||0)):0;
     const v=dp==null?verdict(null):Math.abs(dp)<5?{cle:'stable',txt:'Stable'}:(dp<0&&dfc<=2)?{cle:'progresse',txt:'Progresse'}:(dp>0&&dfc>=-2)?{cle:'recule',txt:'Recule'}:{cle:'stable',txt:'Stable'};
-    const c=courbe({vals:sem.map(o=>o.p),labs:sem.map(o=>'S'+o.w),inverse:true,fmt:fA,pas:15,anims}),der=sem[sem.length-1];
-    const k=carteOu('Allure facile par semaine',v,`<b>${fA(der.p)}/km</b> en S${der.w}${der.fc?`, FC ${Math.round(der.fc)}`:''} · 3 dernières semaines : ${fA(moy(d3.map(o=>o.p)))}/km`,c.g,
-      `Sorties faciles sur route, pondérées par la distance (S${sem[0].w} à S${der.w}). 3 dernières semaines face aux 3 précédentes : ${dp==null?'—':(dp<0?'':'+')+Math.round(dp)+' s/km'}, FC ${dfc<0?'':'+'}${fN(dfc,1)}. Progresse seulement si l'allure baisse d'au moins 5 s/km sans que la FC monte.`);
-    lecteur(c.g,c.xs,sem.map(o=>`<b>S${o.w}</b> : ${fA(o.p)}/km${o.fc?`, FC ${Math.round(o.fc)}`:''} (${o.n} sortie${o.n>1?'s':''})`),k._lect,c.W,c.T,c.Hh-c.B);cartes.push(k);}
+    const c=courbe({vals:sem.map(o=>o.p),labs:sem.map(o=>semDate(o.w)),inverse:true,fmt:fA,pas:15,anims}),der=sem[sem.length-1];
+    const k=carteOu('Allure facile par semaine',v,`<b>${fA(der.p)}/km</b> la semaine du ${semDate(der.w)}${der.fc?`, FC ${Math.round(der.fc)}`:''} · 3 dernières semaines avec une sortie facile : ${fA(moy(d3.map(o=>o.p)))}/km`,c.g,
+      `Sorties faciles sur route (FC moyenne de 154 ou moins), pondérées par la distance (semaines du ${semDate(sem[0].w)} au ${semDate(der.w)}). 3 dernières semaines face aux 3 précédentes : ${dp==null?'—':(dp<0?'':'+')+Math.round(dp)+' s/km'}, FC ${dfc<0?'':'+'}${fN(dfc,1)}. Progresse seulement si l'allure baisse d'au moins 5 s/km sans que la FC monte.`);
+    lecteur(c.g,c.xs,sem.map(o=>`<b>${semDate(o.w)}</b> : ${fA(o.p)}/km${o.fc?`, FC ${Math.round(o.fc)}`:''} (${o.n} sortie${o.n>1?'s':''})`),k._lect,c.W,c.T,c.Hh-c.B);cartes.push(k);}
   // 2. Efficacité à 145 bpm (SAISON_EFF)
   const E=((window.SAISON_EFF||{}).points)||[];
   if(E.length>=2){const de=E[E.length-1],ref=E.slice(0,-1).filter(p=>!p.corr),dE=ref.length?de.pace_s-moy(ref.map(p=>p.pace_s)):null,v=verdict(dE,5,-1);
@@ -5191,21 +5189,21 @@ function construitOu(liste){
   // 4. Discipline d'allure par semaine
   const ds=parSem().map(([w,xs])=>{let inn=0,tot=0;xs.forEach(x=>{const e=evalSeance(x);if(e){inn+=e.inn;tot+=e.tot;}});return {w,inn,tot};}).filter(o=>o.tot>0);
   if(ds.length){const pool=a=>a.length?a.reduce((s,o)=>s+o.inn,0)/a.reduce((s,o)=>s+o.tot,0)*100:null,d3=ds.slice(-3),a3=ds.slice(-6,-3),dd=a3.length?pool(d3)-pool(a3):null,v=verdict(dd,5,1);
-    const b=barres({vals:ds.map(o=>o.inn/o.tot*100),labs:ds.map(o=>'S'+o.w),max:100,pas:25,fmt:v=>v+' %'});
-    const k=carteOu('Discipline d\'allure par semaine',v,`<b>${Math.round(pool(d3))} %</b> des km dans la cible sur les 3 dernières semaines avec une cible (${d3.map(o=>'S'+o.w).join(', ')})`,b.g,
+    const b=barres({vals:ds.map(o=>o.inn/o.tot*100),labs:ds.map(o=>semDate(o.w)),max:100,pas:25,fmt:v=>v+' %'});
+    const k=carteOu('Discipline d\'allure par semaine',v,`<b>${Math.round(pool(d3))} %</b> des km dans la cible sur les 3 dernières semaines avec une cible (semaines du ${d3.map(o=>semDate(o.w)).join(', ')})`,b.g,
       `Part des km dans leur cible, à 5 s près, sur les séances dont la cible d'allure est lisible (plage « a-b/km » du plan ou cible appliquée au log).${a3.length?` 3 dernières semaines face aux 3 précédentes (${Math.round(pool(a3))} %) : ${dd>0?'+':''}${Math.round(dd)} points.`:''}`);
-    lecteur(b.g,b.xs,ds.map(o=>`<b>S${o.w}</b> : ${o.inn} km sur ${o.tot} dans la cible (${Math.round(o.inn/o.tot*100)} %)`),k._lect,b.W,b.T,b.Hh-b.B);anims.push(()=>monte(b.bs));cartes.push(k);}
+    lecteur(b.g,b.xs,ds.map(o=>`<b>${semDate(o.w)}</b> : ${o.inn} km sur ${o.tot} dans la cible (${Math.round(o.inn/o.tot*100)} %)`),k._lect,b.W,b.T,b.Hh-b.B);anims.push(()=>monte(b.bs));cartes.push(k);}
   // 5. Volume et charge
   const hs0=(window.HIST||[]).slice(-14),hs=[];hs0.forEach((w,i)=>{if(i){const a=+String(hs0[i-1].sem).slice(1),b=+String(w.sem).slice(1);for(let s=a+1;s<b&&b-a<6;s++)hs.push({sem:'S'+s,km:0,re:0});}hs.push(w);});hs.splice(0,Math.max(0,hs.length-12));
   if(hs.length>=2){const courante=hs[hs.length-1],enCours=courante.sem==='S'+semPlan(auj)&&auj.getDay()!==0,completes=enCours?hs.slice(0,-1):hs;
     const dv=completes.length>=6?moy(completes.slice(-3).map(w=>w.km))/moy(completes.slice(-6,-3).map(w=>w.km))-1:null,v=dv==null||!isFinite(dv)?verdict(null):Math.abs(dv)<.1?{cle:'stable',txt:'Stable'}:{cle:dv>0?'hausse':'baisse',txt:dv>0?'En hausse':'En baisse'};
-    const b5=barres({vals:hs.map(w=>w.km),labs:hs.map(w=>w.sem),pas:20,fmt:v=>String(v),pale:enCours?[hs.length-1]:[]}),b6=barres({vals:hs.map(w=>w.re),labs:hs.map(w=>w.sem),Hh:96,pas:500,fmt:v=>String(v),pale:enCours?[hs.length-1]:[]});
+    const b5=barres({vals:hs.map(w=>w.km),labs:hs.map(w=>semDate(w.sem)),pas:20,fmt:v=>String(v),pale:enCours?[hs.length-1]:[]}),b6=barres({vals:hs.map(w=>w.re),labs:hs.map(w=>semDate(w.sem)),Hh:96,pas:500,fmt:v=>String(v),pale:enCours?[hs.length-1]:[]});
     const semN=+String(courante.sem).slice(1),ph=(SEMAINES.find(s=>s.num===semN)||{}).phase,phNom=((window.PHASES||[]).find(p=>p.id===ph)||{}).nom||'',ac=window.ACWR_DATA||{},dern=completes[completes.length-1];
     const vol=h('div',{class:'rs-ou-vol'},h('p',{class:'rs-ou-regle rs-ou-sous'},'Kilomètres par semaine'),b5.g,h('p',{class:'rs-ou-regle rs-ou-sous'},'Charge : effort relatif Strava par semaine'),b6.g);
-    const k=carteOu('Volume et charge',v,`<b>${fN(dern.km,1)} km</b> en ${dern.sem}${enCours?` · ${courante.sem} en cours : ${fN(courante.km,1)} km`:''}${ac.acwr!=null?` · ACWR ${fN(ac.acwr,2)}`:''}`,vol,
+    const k=carteOu('Volume et charge',v,`<b>${fN(dern.km,1)} km</b> la semaine du ${semDate(dern.sem)}${enCours?` · semaine en cours : ${fN(courante.km,1)} km`:''}${ac.acwr!=null?` · ACWR ${fN(ac.acwr,2)}`:''}`,vol,
       `3 dernières semaines complètes face aux 3 précédentes, semaines sans sortie comptées à 0 : ${dv==null||!isFinite(dv)?'—':(dv>0?'+':'')+Math.round(dv*100)+' %'} de km (stable sous 10 %). Une hausse ou une baisse se lit avec la phase du plan.${enCours?' Barre pâle : semaine en cours, hors verdict.':''}${phNom?` Phase actuelle : ${phNom}.`:''}`,
       ac.interpretation?String(ac.interpretation).split('. ')[0]+'.':null);
-    lecteur(b5.g,b5.xs,hs.map(w=>`<b>${w.sem}</b> : ${fN(w.km,1)} km, effort relatif ${w.re}`),k._lect,b5.W,b5.T,b5.Hh-b5.B);anims.push(()=>{monte(b5.bs);monte(b6.bs,4*D_PRESS);});cartes.push(k);}
+    lecteur(b5.g,b5.xs,hs.map(w=>`<b>Semaine du ${semDate(w.sem)}</b> : ${fN(w.km,1)} km, effort relatif ${w.re}`),k._lect,b5.W,b5.T,b5.Hh-b5.B);anims.push(()=>{monte(b5.bs);monte(b6.bs,4*D_PRESS);});cartes.push(k);}
   cartes.forEach(c=>liste.append(c));apparait(cartes,D_ETAT,D_PRESS);anims.forEach((f,i)=>setTimeout(f,D_ETAT+i*D_PRESS));
 }
 const OU=(function(){const f=feuille('Où j\'en suis');
