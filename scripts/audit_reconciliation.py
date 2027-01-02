@@ -59,6 +59,7 @@ GEAR_STRAVA = dict(_REF["chaussures"])
 # que les seances a partir de juin ET que MONTHLY n'etait confronte a
 # rien pour les mois anterieurs.
 MOIS_STRAVA = {k: tuple(v) for k, v in _REF["mois"].items()}
+MOIS_ANNEE = _REF["mois_annee"]   # MONTHLY repart de zero chaque annee : ne comparer que la meme annee
 
 TOL_KM, TOL_ELEV, TOL_GEAR, TOL_MOIS = 0.06, 2, 5, 3
 
@@ -129,7 +130,19 @@ for g in d.get("GEAR", []):
         OK.append(f"GEAR {g['modele']} conforme ({g['km']} km)")
 
 # ══ A3 — totaux mensuels des mois clos ══════════════════════════════
-for m in d.get("MONTHLY", []):
+_sa = d.get("SAISON_AN") or {}
+if _sa.get("annee") != MOIS_ANNEE:
+    # annee de reference close : son total archive = mois verifies sur Strava + sorties des autres mois
+    _lib = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"]
+    _act = [v for k, v in _REF["activites"].items()
+            if k[:4] == str(MOIS_ANNEE) and _lib[int(k[5:7]) - 1] not in MOIS_STRAVA]
+    _att = sum(v[0] for v in MOIS_STRAVA.values()) + sum(v[0] for v in _act)
+    _arc = next((p for p in _sa.get("precedentes", []) if p.get("annee") == MOIS_ANNEE), None)
+    if not _arc or abs(_arc["km"] - _att) > 12:
+        ECARTS.append(f"A3 · SAISON_AN {MOIS_ANNEE} archivee : {(_arc or {}).get('km')} km dans l'app vs {_att:.0f} km sur Strava")
+    else:
+        OK.append(f"SAISON_AN {MOIS_ANNEE} archivee conforme ({_arc['km']} km)")
+for m in d.get("MONTHLY", []) if _sa.get("annee") == MOIS_ANNEE else []:
     ref = MOIS_STRAVA.get(m["m"])
     if ref is None:
         continue          # mois en cours : deja couvert par A0/A1

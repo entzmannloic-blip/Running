@@ -248,3 +248,8 @@ Les fichiers de travail `/tmp` sont volatils. Pour repartir :
 - **Constat** : 22 erreurs visibles (fitness qui changeait avec la fenêtre, 46 h d'effort au lieu de 122, footing compté comme un seuil, « meilleur 2026 » faux, compteurs bloqués sur 2026, textes de Nice au futur) alors que toute la porte de livraison était verte.
 - **Cause** : les contrôles vérifiaient les données et quelques KPI, jamais l'écran entier. Cinq définitions différentes d'une « sortie facile » cohabitaient, et des valeurs étaient écrites en dur (année, records, séances de référence, course cible).
 - **Correctif** : définitions uniques (`_nature`, `_facileRoute`), valeurs calculées au build, et `scripts/audit_affichage.py` (porte de livraison et job `verify`) : recalcul indépendant de chaque KPI affiché, puis même audit sur une app reconstruite avec une sortie fictive de l'année suivante.
+
+## 02/01/2027 — Audits bloqués au premier log de l'année (build 341)
+- **Symptôme** : `release.py` rouge (audit KPI et réconciliation Strava) dès la première sortie de 2027, alors que l'app était juste.
+- **Cause** : les deux audits comparaient `MONTHLY` par nom de mois, sans l'année (janvier 2027 face à janvier 2026 ; août à décembre 2026 « absents »).
+- **Correctif** : `audit_kpi.py` suit `SAISON_AN.annee` ; `strava_reference.json` porte `mois_annee`, et la réconciliation vérifie alors le total archivé de cette année-là.

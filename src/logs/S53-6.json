@@ -1,0 +1,149 @@
+{
+ "seance": {
+  "chaussure_realise": "ASICS Novablast 5 V",
+  "date": "2027-01-02",
+  "titre": "Run à deux avec Damien, par Sainte-Foy et Fourvière",
+  "sous": "14,85 km vallonnés en discutant, à la place de la sortie longue des Monts d'Or",
+  "segments": [
+   {
+    "nom": "Les quais jusqu'à la Mulatière",
+    "role": "4 km a 5:15/km, FC 152.",
+    "duree": 1259,
+    "couleur": "bleu",
+    "bloc": "—",
+    "hauteur": 60
+   },
+   {
+    "nom": "Montée de Sainte-Foy",
+    "role": "4 km a 5:54/km, FC 168.",
+    "duree": 1418,
+    "couleur": "orange",
+    "bloc": "—",
+    "hauteur": 72
+   },
+   {
+    "nom": "Descente vers Saint-Irénée",
+    "role": "2 km a 5:12/km, FC 157.",
+    "duree": 625,
+    "couleur": "bleu",
+    "bloc": "—",
+    "hauteur": 60
+   },
+   {
+    "nom": "Montée des Minimes à Fourvière",
+    "role": "Km 11 a 5:47/km, FC 164.",
+    "duree": 347,
+    "couleur": "orange",
+    "bloc": "—",
+    "hauteur": 72
+   },
+   {
+    "nom": "Descente sur la Saône",
+    "role": "Km 12 a 6:17/km, FC 147.",
+    "duree": 375,
+    "couleur": "vert",
+    "bloc": "—",
+    "hauteur": 40
+   },
+   {
+    "nom": "Retour par Bellecour et le Rhône",
+    "role": "3 km a 5:37/km, FC 153.",
+    "duree": 962,
+    "couleur": "vert",
+    "bloc": "—",
+    "hauteur": 40
+   }
+  ]
+ },
+ "realise": {
+  "statut": "fait",
+  "temp": 6,
+  "km": 14.85,
+  "temps": "1:23:04",
+  "allure": "5:36/km",
+  "fc_moy": 158,
+  "fc_max": 185,
+  "re": 196,
+  "cadence": 172,
+  "elevation_gain": 235,
+  "kcal": 1188,
+  "terrain": "trail",
+  "commentaire": "Réalisé : 14,85 km en 1:23:04 de déplacement (1:27:49 écoulées), 5:36/km, FC 158 moy / 185 max, D+ 235 m, 6 °C, pluie, ASICS Novablast 5 V. Deux activités Strava réunies en une (21559694282 et 21559697270) : montre arrêtée par erreur au km 12, effort relatif additionné (167 + 29).",
+  "pr": 25,
+  "ach": 25,
+  "pr_detail": [],
+  "splits": [
+   {
+    "km": 1,
+    "allure": "4:59",
+    "fc": 136
+   },
+   {
+    "km": 2,
+    "allure": "5:09",
+    "fc": 154
+   },
+   {
+    "km": 3,
+    "allure": "5:16",
+    "fc": 162
+   },
+   {
+    "km": 4,
+    "allure": "5:35",
+    "fc": 157
+   },
+   {
+    "km": 5,
+    "allure": "5:51",
+    "fc": 165
+   },
+   {
+    "km": 6,
+    "allure": "5:41",
+    "fc": 170
+   },
+   {
+    "km": 7,
+    "allure": "6:33",
+    "fc": 170
+   },
+   {
+    "km": 8,
+    "allure": "5:33",
+    "fc": 168
+   },
+   {
+    "km": 9,
+    "allure": "5:06",
+    "fc": 163
+   },
+   {
+    "km": 10,
+    "allure": "5:19",
+    "fc": 151
+   },
+   {
+    "km": 11,
+    "allure": "5:47",
+    "fc": 164
+   },
+   {
+    "km": 12,
+    "allure": "6:17",
+    "fc": 147
+   },
+   {
+    "km": 13,
+    "allure": "5:42",
+    "fc": 153
+   },
+   {
+    "km": 14,
+    "allure": "5:33",
+    "fc": 152
+   }
+  ],
+  "strava_id": "21559694282"
+ }
+}

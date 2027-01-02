@@ -138,13 +138,14 @@ if ad.get("charge7j") and ad.get("charge28j"):
 # etaient courus -- 105 km d'ecart, invisible pendant trois semaines.
 _LIB = {1:"Jan",2:"Fév",3:"Mar",4:"Avr",5:"Mai",6:"Juin",
         7:"Juil",8:"Août",9:"Sep",10:"Oct",11:"Nov",12:"Déc"}
+_an = (D.get("SAISON_AN") or {}).get("annee") or 2026   # MONTHLY = l'annee la plus recente courue
 _reel = {}
 for _s in seances:
     if not _s["date"]:
         continue
     _d = dt.date.fromisoformat(_s["date"])
-    if _d.year != 2026 or _d.month < 8:
-        continue          # jan-juil sont des constantes verifiees sur Strava
+    if _d.year != _an or (_an == 2026 and _d.month < 8):
+        continue          # jan-juil 2026 sont des constantes verifiees sur Strava
     _k = _reel.setdefault(_LIB[_d.month], {"km":0.0,"n":0})
     _k["km"] += _s["km"]
     _k["n"]  += 1
