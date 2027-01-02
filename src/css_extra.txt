@@ -2049,7 +2049,7 @@ svg.tr-go .tr-b{animation:trBarre var(--d-ecran) var(--ease) both;animation-dela
 /* annee */
 .ac-annee{margin:14px 0 0}
 .ac-annee .ac-n28{margin:0}
-.ac-annee .ac-lb{margin-top:4px}
+.ac-annee .ac-lb{margin-top:4px}p.ac-prec{font-size:var(--t-caption)}
 .ac-annee-r{margin-top:14px!important;font-size:15px;line-height:1.5;color:var(--texte-deux)}
 @media (prefers-reduced-motion:reduce){.ac-btn,.ac-anneau-fg{transition:none!important;animation:none!important}}
 

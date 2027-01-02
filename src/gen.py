@@ -2314,7 +2314,7 @@ COUL={p["id"]:p["c"] for p in PHASES}
 GEAR=[
   {"marque":"HOKA","modele":"Clifton 10","km":1331},
   {"marque":"ASICS","modele":"Novablast 5 J","km":942},
-  {"marque":"ASICS","modele":"Novablast 5 V","km":283},
+  {"marque":"ASICS","modele":"Novablast 5 V","km":298},
   {"marque":"ASICS","modele":"Gel Pulse 16","km":240},
   {"marque":"Brooks","modele":"Cascadia 19","km":363},
   {"marque":"ASICS","modele":"Magic Speed 4","km":103},
@@ -2926,6 +2926,10 @@ for _wk,_ss in SEANCES_BY_WEEK.items():
         if _r.get("statut") in ("fait","partiel") and _r.get("km") and _se.get("date"):
             HEATMAP[_se["date"]]=HEATMAP.get(_se["date"],0)+_r["km"]
 CHANGELOG=[
+  {"build":341,"date":"2 janvier 2027","sha":"","tag":"Log S53 seance 6 : Run à deux avec Damien, par Sainte-Foy et Fourvière du 02/01","items":[
+    "SEANCE : S53 seance 6 loggee depuis Strava : Run à deux avec Damien, par Sainte-Foy et Fourvière, 14,85 km en 1:23:04 (5:36/km), FC 158/185, D+ 235 m, 6 °C, Novablast 5 V.",
+    "CHAUSSURES : Novablast 5 V a 298 km.",
+    "CONTROLES : les audits KPI et Strava comparent les mois de la même année (premier log de 2027). Le bilan 2026 affiché sous l'année est un peu plus grand."]},
   {"build":340,"date":"31 decembre 2026","sha":"","tag":"KPI fiabilisés : audit complet, passage à 2027, objectifs de la nouvelle saison","items":[
     "ANNEE : les compteurs suivent l'annee en cours. Des la premiere sortie de janvier, 2027 repart de zero et 2026 reste affichee a cote.",
     "FITNESS / FATIGUE : calcul jour par jour depuis janvier 2026, identique sur 2, 4, 8 et 12 semaines (avant : 42, 47, 35 ou 61).",

@@ -892,7 +892,7 @@ function _acAnnee(SA){
     +'<div><p class="ac-n ac-n28">'+_acNb(SA.km)+'</p><p class="ac-lb">km</p></div>'
     +'<div><p class="ac-n ac-n28">'+_acNb(SA.sorties)+'</p><p class="ac-lb">sorties</p></div>'
     +'<div><p class="ac-n ac-n28">'+_acNb(dp)+'</p><p class="ac-lb">m de dénivelé</p></div></div>'
-    +(rec.length?'<p class="ac-annee-r">'+_acCap(rec.join(', '))+'.</p>':'')+(_anPrec()?'<p class="ac-lb">'+_acEsc(_anPrec().trim())+'</p>':'')+'</section>';
+    +(rec.length?'<p class="ac-annee-r">'+_acCap(rec.join(', '))+'.</p>':'')+(_anPrec()?'<p class="ac-lb ac-prec">'+_acEsc(_anPrec().trim())+'</p>':'')+'</section>';
 }
 function renderHeader(){
   /* Accueil (lot 5, maquette validée le 28/10/2026) : en-tête, analyse du coach (RS.carte), prochaine séance,
